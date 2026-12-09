@@ -1,0 +1,253 @@
+import type { TeamDocument } from "../types";
+import { PENDING_STATEMENT } from "./provenance";
+
+/**
+ * Source: dossier page 11, «FICHA TÉCNICA». Names, roles and spellings are
+ * reproduced exactly as printed. The dossier has no individual biographies, so
+ * every `statement` is the explicit placeholder from `provenance.ts` and the
+ * card back says so instead of inventing a person.
+ *
+ * Assistants, tutorship and the professional-practice students are credits, not
+ * cards: `docs/content-models.md` forbids turning every credit into a profile.
+ * They stay listed in `credits.ts`.
+ */
+export const teamSeeds: TeamDocument[] = [
+  {
+    id: "team-hora-french",
+    schemaVersion: 1,
+    slug: "hora-french",
+    publishedAt: null,
+    content: {
+      name: "Hora French",
+      role: "Dirección",
+      statement: PENDING_STATEMENT,
+      cardRatio: "portrait",
+      featured: true,
+      position: 1,
+    },
+  },
+  {
+    id: "team-luz-novillo-corvalan",
+    schemaVersion: 1,
+    slug: "luz-novillo-corvalan",
+    publishedAt: null,
+    content: {
+      name: "Luz Novillo Corvalán",
+      role: "Curaduría",
+      statement: PENDING_STATEMENT,
+      cardRatio: "square",
+      featured: false,
+      position: 2,
+    },
+  },
+  {
+    id: "team-emilia-benzo",
+    schemaVersion: 1,
+    slug: "emilia-benzo",
+    publishedAt: null,
+    content: {
+      name: "Emilia Benzo",
+      role: "Producción general",
+      statement: PENDING_STATEMENT,
+      cardRatio: "portrait",
+      featured: false,
+      position: 3,
+    },
+  },
+  {
+    id: "team-gaston-revol",
+    schemaVersion: 1,
+    slug: "gaston-revol",
+    publishedAt: null,
+    content: {
+      name: "Gastón Revol",
+      role: "Producción ejecutiva",
+      statement: PENDING_STATEMENT,
+      cardRatio: "square",
+      featured: false,
+      position: 4,
+    },
+  },
+  {
+    id: "team-daniel-santos",
+    schemaVersion: 1,
+    slug: "daniel-santos",
+    publishedAt: null,
+    content: {
+      name: "Daniel Santos",
+      role: "Producción y Comunicación",
+      statement: PENDING_STATEMENT,
+      cardRatio: "landscape",
+      featured: false,
+      position: 5,
+    },
+  },
+  {
+    id: "team-camila-jorquera-vocos",
+    schemaVersion: 1,
+    slug: "camila-jorquera-vocos",
+    publishedAt: null,
+    content: {
+      name: "Camila Jorquera Vocos",
+      role: "Producción y Comunicación",
+      statement: PENDING_STATEMENT,
+      cardRatio: "portrait",
+      featured: false,
+      position: 6,
+    },
+  },
+  {
+    id: "team-noe-de-los-pajaros",
+    schemaVersion: 1,
+    slug: "noe-de-los-pajaros",
+    publishedAt: null,
+    content: {
+      name: "Noe de los Pájaros",
+      role: "Coordinación Sala Solarpunk",
+      statement: PENDING_STATEMENT,
+      cardRatio: "square",
+      featured: false,
+      position: 7,
+    },
+  },
+  {
+    id: "team-pablo-lavezzari",
+    schemaVersion: 1,
+    slug: "pablo-lavezzari",
+    publishedAt: null,
+    content: {
+      name: "Pablo Lavezzari",
+      role: "Coordinación Arte Cinético",
+      statement: PENDING_STATEMENT,
+      cardRatio: "portrait",
+      featured: false,
+      position: 8,
+    },
+  },
+  {
+    id: "team-nicolas-cabral",
+    schemaVersion: 1,
+    slug: "nicolas-cabral",
+    publishedAt: null,
+    content: {
+      name: "Nicolás Cabral",
+      role: "Coordinación Maqueta Sala 1",
+      statement: PENDING_STATEMENT,
+      cardRatio: "square",
+      featured: false,
+      position: 9,
+    },
+  },
+  {
+    id: "team-natalia-fernandez",
+    schemaVersion: 1,
+    slug: "natalia-fernandez",
+    publishedAt: null,
+    content: {
+      name: "Natalia Fernández",
+      role: "Coordinación Organismos Vivos",
+      statement: PENDING_STATEMENT,
+      cardRatio: "portrait",
+      featured: false,
+      position: 10,
+    },
+  },
+  {
+    id: "team-sebastian-ferrero",
+    schemaVersion: 1,
+    slug: "sebastian-ferrero",
+    publishedAt: null,
+    content: {
+      name: "Sebastián Ferrero",
+      role: "Iluminación",
+      statement: PENDING_STATEMENT,
+      cardRatio: "landscape",
+      featured: false,
+      position: 11,
+    },
+  },
+  {
+    id: "team-juan-pablo-peralta",
+    schemaVersion: 1,
+    slug: "juan-pablo-peralta",
+    publishedAt: null,
+    content: {
+      name: "Juan Pablo Peralta",
+      role: "Escultura",
+      statement: PENDING_STATEMENT,
+      cardRatio: "square",
+      featured: false,
+      position: 12,
+    },
+  },
+  {
+    id: "team-federica-jachymiak",
+    schemaVersion: 1,
+    slug: "federica-jachymiak",
+    publishedAt: null,
+    content: {
+      name: "Federica Jachymiak",
+      role: "Escultura",
+      statement: PENDING_STATEMENT,
+      cardRatio: "portrait",
+      featured: false,
+      position: 13,
+    },
+  },
+  {
+    id: "team-gino-trefilio",
+    schemaVersion: 1,
+    slug: "gino-trefilio",
+    publishedAt: null,
+    content: {
+      name: "Gino Trefilio",
+      role: "Dibujo",
+      statement: PENDING_STATEMENT,
+      cardRatio: "square",
+      featured: false,
+      position: 14,
+    },
+  },
+  {
+    id: "team-jorge-adalpi",
+    schemaVersion: 1,
+    slug: "jorge-adalpi",
+    publishedAt: null,
+    content: {
+      name: "Jorge Adalpi",
+      role: "Dibujo",
+      statement: PENDING_STATEMENT,
+      cardRatio: "landscape",
+      featured: false,
+      position: 15,
+    },
+  },
+  {
+    id: "team-lucas-aguirre",
+    schemaVersion: 1,
+    slug: "lucas-aguirre",
+    publishedAt: null,
+    content: {
+      name: "Lucas Aguirre",
+      role: "Artista invitado · video",
+      statement: PENDING_STATEMENT,
+      cardRatio: "portrait",
+      featured: false,
+      position: 16,
+    },
+  },
+  {
+    id: "team-octavio-revol-molina",
+    schemaVersion: 1,
+    slug: "octavio-revol-molina",
+    publishedAt: null,
+    content: {
+      name: "Octavio Revol Molina",
+      role: "Artista invitado · hologramas",
+      statement: PENDING_STATEMENT,
+      cardRatio: "square",
+      featured: false,
+      position: 17,
+    },
+  },
+];

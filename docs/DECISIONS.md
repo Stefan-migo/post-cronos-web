@@ -1,0 +1,143 @@
+# Decisiones de implementación
+
+Registro de las decisiones tomadas al construir el sitio, incluyendo las desviaciones respecto de
+`docs/content-models.md` y `docs/content-contract.md`. Cada una dice qué se hizo, por qué y qué la
+reemplazaría.
+
+## D1. Next.js 16 + React 19 + Tailwind 4, scaffold manual
+
+El directorio ya contenía `docs/`, `tmp/` y `.atl/`, así que `create-next-app` no era aplicable. El
+scaffold se escribió a mano con versiones fijadas. Tailwind 4 mediante `@tailwindcss/postcss`, con los
+tokens de diseño en `src/app/globals.css`.
+
+Sin ESLint: el proyecto verifica con `tsc --noEmit`, `vitest` y `next build`. Si se agrega lint, que sea
+con una configuración flat explícita y en un commit propio.
+
+## D2. Fuentes auto-hospedadas
+
+Anton (display) e Inter (texto), subconjunto latino, en `src/fonts/` mediante `next/font/local`. Un build
+no depende de la red y la primera pintura no abre conexiones a terceros. Se descartaron los subconjuntos
+`latin-ext` porque el castellano entra completo en `latin`.
+
+## D3. El hero no usa el compuesto del dossier
+
+Los originales separados no existen: `ENCABEZADO FB -p.png` es un PNG de 1,56 MB **sin canal alfa** que
+mezcla campo estrellado, símbolo, casco y marca en una sola imagen opaca. Usarlo como hero haría
+imposible la composición por capas que pide el encargo.
+
+| Capa | Decisión |
+| --- | --- |
+| Campo estrellado | SVG generado con PRNG determinista (190 + 70 estrellas). Sin licencia que verificar, sin bytes de imagen, sin desajuste de hidratación. |
+| Símbolo | `ISOTIPO.svg` inlineado como `currentColor`, al 7 % de opacidad, con deriva lenta. |
+| Marca | `LOGO - SIMPLIFICADO.svg` inlineado con `fill="currentColor"`. Los SVG originales se pintan negros sin `fill`, así que no sirven como `<img>` sobre fondo oscuro. |
+| Casco | **Provisional**: dibujo vectorial propio, marcado `data-provisional="helmet"`. |
+| Haz | SVG recalculado desde el centro del visor hasta el centro de la marca en cada resize, con respiración suave de opacidad y apertura. |
+
+El campo estrellado de stock (`vast-star-…jpg`) queda en `docs/` sin usar: su licencia no está
+verificada y es sólo vertical.
+
+**Qué lo reemplaza**: cuando exista `home.helmetUrl` como URL absoluta HTTPS, el hero renderiza esa
+imagen en lugar del dibujo. Lo mismo aplica a `symbolUrl`, `wordmarkUrl` y `backgroundUrl` (hoy sin usar
+porque las capas locales ya cubren el diseño).
+
+## D4. Recursos editoriales opcionales (desviación del inventario)
+
+`docs/content-models.md` marca como obligatorios `helmetUrl`, `symbolUrl`, `wordmarkUrl`,
+`backgroundUrl`, `imageUrl` de salas y equipo, y `imageUrl`/`imageAlt`/dimensiones de la galería. Hoy no
+existe ninguno de esos recursos en el repositorio, y el inventario tampoco está registrado en HandCode.
+
+`src/content/schemas.ts` los acepta como opcionales y los componentes tienen un estado explícito para la
+ausencia. La consecuencia está a la vista: `/escuadrona` avisa cuántas tarjetas esperan contenido y la
+galería muestra su estado vacío. `npm run check:launch` los cuenta como bloqueantes.
+
+**Qué lo revierte**: cuando exista la biblioteca de medios (HC-05), esos campos vuelven a `required` en
+los esquemas y el contenido se carga desde HandCode.
+
+## D5. Seeds en TypeScript, no JSON
+
+Los seeds son módulos `.ts` con `satisfies`/tipos derivados y comentarios de procedencia. Un JSON no se
+tipa, no admite comentarios y deriva en silencio del contrato. La exportación para la importación a
+HandCode se hace desde el mismo módulo cuando exista el contrato de importación (HC-08).
+
+## D6. Formato del cuerpo del newsletter
+
+Decisión pendiente (HC-06). Mientras tanto, `body` es una unión validada de bloques
+`paragraph | heading | quote | list`: sin HTML arbitrario, sin JSON escondido en un `textarea` y con un
+único renderizador compartido entre web y email (`src/components/newsletter/edition-body.tsx` y
+`src/lib/newsletter/render.ts`). Un bloque de tipo desconocido no compila ni valida.
+
+## D7. Portón de liberación de ediciones (arreglo de seguridad)
+
+Un portón en el proveedor, no en la interfaz: `src/content/newsletter-release.ts` sólo devuelve una
+edición cuando tiene `sentAt` **y** `releasedAt`, el envío no es posterior a la liberación y la fecha de
+liberación ya pasó.
+
+Consecuencias verificadas: la edición no aparece en el archivo, no entra en el sitemap, no aparece en
+metadata, y su URL directa responde 404 sin revelar que existe. El intervalo entre envío y publicación es
+una decisión abierta: el portón lee los timestamps editoriales y no asume 48 horas.
+
+El proveedor `handcode` **se niega** a servir newsletters: la API pública actual no tiene frontera de
+liberación, así que pedirlas sería filtrar bytes que después no se pueden recuperar.
+
+## D8. SEO desde la misma fuente editorial
+
+`generateMetadata` de cada página lee el mismo documento validado que la página. Los títulos editoriales
+(`teamSeoTitle`, `newsletterSeoTitle`, `seoTitle`) son títulos completos, por eso se emiten con
+`title: { absolute }` y no se les vuelve a pegar el nombre del sitio.
+
+## D9. Sin Google login
+
+El ingreso con Google es una opción adicional y no un requisito: no se implementó. La suscripción no
+necesita cuenta, y ninguna ruta pública concede permisos editoriales. Cuando exista, deberá ser un
+método más de la misma suscripción y no un atajo de acceso al CMS.
+
+## D10. Credenciales ausentes = estado explícito
+
+| Falta | Respuesta |
+| --- | --- |
+| `RESEND_API_KEY` o remitente | `503 not_configured` en suscripción y contacto; la interfaz lo dice y ofrece el correo de contacto. |
+| `NEWSLETTER_TOKEN_SECRET` | `not_configured`; no se escribe nada en el almacén. |
+| Almacén durable en producción | `createSubscriberStore()` rechaza el archivo JSON: en producción no hay almacén, y se dice. |
+| Endpoint de globals en HandCode | error de configuración con la referencia HC-02. |
+
+Ningún camino devuelve éxito sin haber enviado o guardado algo.
+
+## D11. Prevención de duplicados
+
+Cada envío lleva una `Idempotency-Key` derivada de (propósito, correo normalizado, estado del registro),
+y el contacto deriva la suya del contenido de la consulta. Un reintento del usuario o del cliente HTTP
+no produce un segundo correo.
+
+## D12. Límite de tasa en proceso
+
+Suscripción (5/10 min) y contacto (3/15 min) usan una ventana deslizante en memoria, por proceso. Es una
+mitigación básica, no un control de borde: en un despliegue multi-instancia debe complementarse con un
+límite en el proxy/CDN. Está documentado en el propio módulo.
+
+## D13. Optimización de imágenes desactivada
+
+`images.unoptimized` está activo hasta que se acuerde el origen de medios (HC-05): sin orígenes
+conocidos, `next/image` sobre URLs editoriales arbitrarias es una superficie de SSRF y de configuración
+frágil. Los componentes usan `<img>` con `width`/`height` explícitos para no producir saltos de layout.
+
+## D14. Analítica y cookies: ninguna
+
+No hay cookies de seguimiento ni analítica de terceros, así que tampoco hay banner. La política de
+privacidad describe exactamente eso.
+
+## D15. Git
+
+El directorio no era un repositorio Git al comenzar el trabajo. No se inicializó uno: la elección de
+remoto, rama y política de commits es del equipo. Como consecuencia no hay commits por unidad de trabajo
+ni revisión nativa sobre un rango commiteado; queda como paso siguiente.
+
+## Pendientes que requieren decisión humana
+
+1. Envío general por calendario o secuencia por alta (recomendación inicial: bienvenida + envíos generales).
+2. Intervalo entre envío y liberación pública (las 48 h son un ejemplo, no una regla).
+3. Formato editorial definitivo del cuerpo (D6).
+4. Almacén durable de suscriptores y ubicación de los datos operativos.
+5. Alcance y caducidad del acceso anticipado («ver en navegador»).
+6. Hosting, dominio, remitente autenticado y buzón corporativo.
+7. Licencia del campo estrellado de stock y derechos de las imágenes citadas de obras.
+8. Revisión legal del texto de privacidad.

@@ -1,0 +1,255 @@
+@import "tailwindcss";
+
+@theme {
+  /* Night sky, light and the three rooms. */
+  --color-void: #04050a;
+  --color-night: #080a12;
+  --color-dust: #10131d;
+  --color-line: #232735;
+  --color-starlight: #f3f5fa;
+  --color-muted: #98a1b1;
+  --color-ember: #f0dcb2;
+  --color-dystopia: #8e7cc3;
+  --color-solar: #7fd1ae;
+  --color-desire: #e4a45b;
+  --color-warning: #e8b06a;
+
+  --font-display: var(--font-anton), "Anton", "Arial Narrow", system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --tracking-meta: 0.22em;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  * {
+    border-color: var(--color-line);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scrollbar-gutter: stable;
+  }
+
+  body {
+    background-color: var(--color-void);
+    color: var(--color-starlight);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    font-synthesis-weight: none;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    text-transform: uppercase;
+    line-height: 0.92;
+    letter-spacing: 0.005em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: var(--color-ember);
+    color: var(--color-void);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ember);
+    outline-offset: 3px;
+  }
+
+  a,
+  button,
+  [role="button"] {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+@layer components {
+  .container-pc {
+    width: 100%;
+    max-width: 78rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 48rem) {
+    .container-pc {
+      padding-inline: 2.5rem;
+    }
+  }
+
+  @media (min-width: 90rem) {
+    .container-pc {
+      padding-inline: 3.5rem;
+    }
+  }
+
+  .eyebrow {
+    font-family: var(--font-sans);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: var(--tracking-meta);
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .display-xl {
+    font-size: clamp(3.2rem, 13vw, 11rem);
+  }
+
+  .display-lg {
+    font-size: clamp(2.4rem, 6.5vw, 4.75rem);
+  }
+
+  .display-md {
+    font-size: clamp(1.9rem, 4vw, 3rem);
+  }
+
+  .prose-pc {
+    max-width: 42rem;
+    font-size: 1.0625rem;
+    line-height: 1.75;
+    color: var(--color-muted);
+  }
+
+  .prose-pc p + p {
+    margin-top: 1.15em;
+  }
+
+  .hairline {
+    height: 1px;
+    background-color: var(--color-line);
+  }
+
+  .link-underline {
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.35em;
+    text-decoration-color: color-mix(in srgb, var(--color-starlight) 30%, transparent);
+    transition: text-decoration-color 200ms ease, color 200ms ease;
+  }
+
+  .link-underline:hover {
+    color: var(--color-ember);
+    text-decoration-color: var(--color-ember);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Motion. Everything decorative lives behind prefers-reduced-motion so the
+   page is fully readable, complete and stable without it.
+   --------------------------------------------------------------------------- */
+
+@keyframes pc-twinkle {
+  0%,
+  100% {
+    opacity: var(--pc-star-min, 0.35);
+  }
+  50% {
+    opacity: var(--pc-star-max, 0.95);
+  }
+}
+
+@keyframes pc-drift-slow {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(-1.2%, 0.8%, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes pc-drift-slower {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(1.4%, -1%, 0) rotate(1.2deg);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+}
+
+@keyframes pc-bob {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -2.2%, 0);
+  }
+}
+
+@keyframes pc-beam-breathe {
+  0%,
+  100% {
+    opacity: 0.32;
+    transform: scaleY(0.92);
+  }
+  40% {
+    opacity: 0.62;
+    transform: scaleY(1.06);
+  }
+  70% {
+    opacity: 0.45;
+    transform: scaleY(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate-twinkle {
+    animation: pc-twinkle var(--pc-twinkle-duration, 7s) ease-in-out infinite;
+    animation-delay: var(--pc-twinkle-delay, 0s);
+  }
+
+  .animate-drift-slow {
+    animation: pc-drift-slow 42s ease-in-out infinite;
+  }
+
+  .animate-drift-slower {
+    animation: pc-drift-slower 68s ease-in-out infinite;
+  }
+
+  .animate-bob {
+    animation: pc-bob 13s ease-in-out infinite;
+  }
+
+  .animate-beam {
+    animation: pc-beam-breathe 9s ease-in-out infinite;
+  }
+}
+
+/* A reduced-motion visitor still gets every layer, just held still. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-twinkle,
+  .animate-drift-slow,
+  .animate-drift-slower,
+  .animate-bob,
+  .animate-beam {
+    animation: none !important;
+  }
+}

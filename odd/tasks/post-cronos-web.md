@@ -1,0 +1,281 @@
+# Post-Cronos Web — sitio preparado para HandCode
+
+Greenfield Next.js site for the Post-Cronos installation (Hora French, Córdoba 2060).
+Contracts live in `docs/`; this file tracks delivery. Read until `## Log` before working.
+
+## Specs
+
+S1 — Stack. `Usen **Next.js y TypeScript** como base propuesta, salvo que la inspección del proyecto revele una razón concreta para ajustarla.` No CMS, editorial panel, media library or MCP server inside Post-Cronos.
+
+S2 — Public routes. `/` landing, `/escuadrona` team + Hora French + process gallery, `/newsletter` archive and subscription, `/newsletter/[edicion]` edition reading. `Incluyan las páginas auxiliares necesarias para privacidad y gestión de suscripciones.` `No creen páginas individuales para cada sala o integrante sin una necesidad concreta.`
+
+S3 — Landing order. `1. Hero. 2. Qué es Post-Cronos y recorrido por las tres salas. 3. Introducción a Escuadrona. 4. Suscripción y últimas newsletters públicas. 5. Contacto.` Rooms are `La distopía`, `La utopía` and `La tienda de los deseos`.
+
+S4 — Hero layers. Background star field; large semi-transparent Post-Cronos symbol; graphic mark; floating astronaut helmet; light beam leaving the visor that stays oriented toward the mark. Helmet reacts to the mouse with `repulsión suave, con inercia y desplazamiento limitado`. Helmet and mark have `movimientos lentos diferenciados`. Light `variará suavemente su intensidad y apertura`. `En móvil, la escena tendrá movimiento autónomo.` `Respeten movimiento reducido y mantengan estables los textos informativos y botones.`
+
+S5 — Graphics. `Busquen los recursos gráficos disponibles. Si faltan originales separados, construyan la estructura de capas y una alternativa provisional claramente identificada. No inventen una nueva marca ni presenten recursos provisionales como definitivos.`
+
+S6 — Escuadrona cards. Masonry / Pinterest grid with mixed proportions and progressive appearance on scroll. Each card: front photograph + name + role; back statement or short bio + optional links. `Giro por clic, toque o teclado.` `Una sola tarjeta abierta a la vez.` `Dimensiones estables al girar, sin reorganizar la cuadrícula.` `No dependan exclusivamente de hover.` `Separen la animación de entrada de la transformación del flip.` Reverse legibility on mobile verified.
+
+S7 — Escuadrona extras. Featured Hora French presentation and a process gallery modelled on Flex Carousel. Gallery: pause, accessible navigation, and distinct states by photograph count.
+
+S8 — Data boundary. `Componentes de Post-Cronos → Proveedor de contenido validado → Contenido local inicialmente / API pública de HandCode después`. Content separate from components, runtime validation, stable IDs and controlled slugs, local and remote providers behind the same contract, explicit origin selection, SEO derived from the same editorial source, explicit handling of gaps, errors and incompatible versions.
+
+S9 — Newsletter. One editorial source shared by web and email. Resend integration prepared for: subscription with confirmation, explicit consent, welcome, edition sends, unsubscribes and bounce handling, duplicate-send prevention, public publication after send. `El ingreso con Google es una opción adicional; no debe ser obligatorio para suscribirse ni conceder permisos editoriales.`
+
+S10 — Newsletter release boundary. `Las ediciones anticipadas no pueden filtrarse mediante API pública, URL directa, cachés, metadatos o sitemap.` `"Ver en navegador" antes de la liberación requiere un mecanismo privado acordado.` `Las 48 horas mencionadas son un ejemplo, no una regla aprobada.`
+
+S11 — Contact. Classify prensa, sponsors, colaboraciones and other queries, with validation, abuse protection and clear submission states.
+
+S12 — Out of scope. `La ciudad dibuja su futuro`; recreating the exhibition's interactive installations; Substack social, payments or paid subscriptions; a parallel CMS or MCP.
+
+S13 — No invention. `No inventen integrantes, biografías, fotografías, testimonios, fechas u horarios. Usen contenido verificable del dossier y señalen lo que necesita aprobación. Los placeholders deben quedar identificados y excluidos del lanzamiento.`
+
+S14 — Missing credentials. `Si faltan credenciales o contratos, implementen las interfaces y estados necesarios, documenten el bloqueo y continúen con las partes independientes. No simulen envíos o suscripciones exitosas.`
+
+S15 — Delivery limits. `No desplieguen públicamente, envíen campañas reales ni modifiquen DNS sin autorización específica.` Do not modify HandCode; do not build a second CMS.
+
+S16 — Verification. Check mobile, keyboard, reduced motion, long texts, missing images, empty collections and service failures; run the project's appropriate checks.
+
+## Tasks
+
+| ID | Task | Specs | Route | State |
+|---|---|---|---|---|
+| T1 | Scaffold: Next.js 16 + TS + Tailwind 4, tokens, layout, self-hosted fonts | S1 | inline | done |
+| T2 | Content contract: zod schemas, types, seeds + provenance, local + HandCode providers, explicit source selection, launch gate | S8, S13 | inline | done |
+| T3 | Hero: five layers, mouse repulsion with inertia, beam aimed at the mark, reduced motion, mobile autonomy | S4, S5 | inline | done |
+| T4 | Landing sections: project, three rooms, Escuadrona intro, newsletter, contact | S3 | inline | done |
+| T5 | Escuadrona: Pinterest masonry with accessible flip cards | S6 | writer | done |
+| T6 | Process gallery (0 / 1 / many) + Hora French feature | S7 | writer | done |
+| T7 | Newsletter: block render shared by web and email, tokens, not-configured states, API routes, release gate | S9, S10, S14 | writer | done |
+| T8 | Contact: classification, validation, honeypot + dwell + rate limit, explicit states | S11 | writer | done |
+| T9 | Auxiliary pages: privacy, subscription management, 404, error, sitemap, robots | S2 | inline | done |
+| T10 | Verification and docs | S16, S12 | inline | done |
+
+Commits: the working copy is not a Git repository (`.git` absent at session start), so work-unit commits are not available. Tracked as a pending decision for the user, not as a delivered step.
+
+## Log
+
+L1 — Original request, verbatim:
+
+> Podés copiar este prompt directamente. Está pensado para un agente o equipo que trabaje dentro de `D:\proyect\Post-CronosWeb` y tenga acceso a los archivos del proyecto.
+>
+> ---
+>
+> Construyan la web de **Post-Cronos** siguiendo las decisiones y los contratos documentados en este repositorio. **Esta instrucción autoriza comenzar la implementación**, incluyendo estructura del proyecto, diseño, componentes, contenido inicial y proveedor local validado.
+>
+> ### 1. Lean primero el contexto
+>
+> Directorio del proyecto:
+>
+> ```text
+> D:\proyect\Post-CronosWeb
+> ```
+>
+> Documentación que deben leer antes de implementar:
+>
+> ```text
+> docs/README.md
+> docs/content-models.md
+> docs/content-contract.md
+> docs/handcode-integration.md
+> docs/DOSSIER POST-CRONOS  (1).pdf
+> ```
+>
+> Respeten las instrucciones aplicables del repositorio. El dossier es una fuente de contenido y dirección artística; no todas sus propuestas forman parte del alcance de la web.
+>
+> ### 2. Objetivo y alcance
+>
+> Post-Cronos es una instalación inmersiva de Hora French que imagina la Córdoba de 2060 mediante arte, tecnología y participación colectiva.
+>
+> Construyan una web visualmente impactante, accesible y adaptable a móviles, que permita:
+>
+> - Presentar la muestra y sus tres salas.
+> - Mostrar al equipo y el proceso creativo.
+> - Recibir suscripciones y publicar newsletters.
+> - Recibir consultas de prensa, sponsors y colaboradores.
+> - Consumir contenido de HandCode CMS cuando su integración esté disponible.
+>
+> Estructura pública acordada:
+>
+> ```text
+> /                         Landing principal
+> /escuadrona               Equipo, Hora French y galería del proceso
+> /newsletter               Archivo público y suscripción
+> /newsletter/[edicion]     Lectura de cada edición
+> ```
+>
+> Incluyan las páginas auxiliares necesarias para privacidad y gestión de suscripciones. No creen páginas individuales para cada sala o integrante sin una necesidad concreta.
+>
+> ### 3. Diseño y contenido
+>
+> La identidad debe surgir del dossier: universo estrellado, oscuridad, luz, exploración temporal, arte y futuros posibles para Córdoba. Eviten una apariencia genérica de plantilla tecnológica.
+>
+> **Hero**
+>
+> Construyan una composición por capas con:
+>
+> - Fondo estrellado.
+> - Símbolo de Post-Cronos grande y semitransparente.
+> - Marca gráfica.
+> - Casco de astronauta flotando.
+> - Haz luminoso que sale del visor y permanece orientado hacia la marca.
+>
+> El casco reaccionará al mouse mediante una repulsión suave, con inercia y desplazamiento limitado. Casco y marca tendrán movimientos lentos diferenciados. La luz variará suavemente su intensidad y apertura.
+>
+> En móvil, la escena tendrá movimiento autónomo. Respeten movimiento reducido y mantengan estables los textos informativos y botones. Prioricen rendimiento y legibilidad.
+>
+> Busquen los recursos gráficos disponibles. Si faltan originales separados, construyan la estructura de capas y una alternativa provisional claramente identificada. No inventen una nueva marca ni presenten recursos provisionales como definitivos.
+>
+> **Landing**
+>
+> Ordenen el recorrido así:
+>
+> 1. Hero.
+> 2. Qué es Post-Cronos y recorrido por las tres salas.
+> 3. Introducción a Escuadrona.
+> 4. Suscripción y últimas newsletters públicas.
+> 5. Contacto.
+>
+> Las salas son **La distopía**, **La utopía** y **La tienda de los deseos**. Adapten el contenido del dossier a textos web breves; no conviertan cada página del PDF en una sección.
+>
+> **Escuadrona**
+>
+> Referencia:
+>
+> https://www.reactbits.dev/components/masonry
+>
+> Adapten Masonry a una cuadrícula tipo Pinterest, con distintas proporciones y aparición progresiva al recorrer la página.
+>
+> Cada integrante tendrá una tarjeta con:
+>
+> - Frente: fotografía, nombre y rol.
+> - Reverso: statement o biografía breve y enlaces opcionales.
+> - Giro por clic, toque o teclado.
+> - Una sola tarjeta abierta a la vez.
+> - Dimensiones estables al girar, sin reorganizar la cuadrícula.
+>
+> No dependan exclusivamente de hover. Separen la animación de entrada de la transformación del flip. Verifiquen legibilidad del reverso en móvil.
+>
+> Incluyan una presentación destacada de Hora French y una galería del proceso basada en:
+>
+> https://www.reactbits.dev/components/flex-carousel
+>
+> La galería debe admitir pausa, navegación accesible y distintos estados según la cantidad de fotografías.
+>
+> ### 4. Arquitectura y HandCode CMS
+>
+> Usen **Next.js y TypeScript** como base propuesta, salvo que la inspección del proyecto revele una razón concreta para ajustarla.
+>
+> La arquitectura acordada es:
+>
+> ```text
+> Componentes de Post-Cronos
+>           ↓
+> Proveedor de contenido validado
+>           ↓
+> Contenido local inicialmente / API pública de HandCode después
+> ```
+>
+> Implementen los modelos y la frontera de datos descritos en la documentación:
+>
+> - Contenido separado de los componentes.
+> - Validación en runtime.
+> - IDs estables y slugs controlados.
+> - Proveedores local y remoto con el mismo contrato.
+> - Selección explícita del origen.
+> - SEO derivado de la misma fuente editorial.
+> - Manejo explícito de vacíos, errores y versiones incompatibles.
+>
+> El proyecto local de HandCode está en:
+>
+> ```text
+> D:\proyect\HandcodeCMS\handcode-cms
+> ```
+>
+> Pueden revisarlo en modo lectura para comprobar los contratos vigentes. La documentación se basó en el commit:
+>
+> ```text
+> f7034514813c797bc2a0c59811893b40a324a7fa
+> ```
+>
+> HandCode está en construcción. No supongan que sus capacidades futuras ya existen.
+>
+> **No construyan otro CMS, panel editorial, biblioteca multimedia o servidor MCP dentro de Post-Cronos. No modifiquen HandCode como parte de este encargo sin coordinar ese trabajo.**
+>
+> Las necesidades de modelos, endpoints, multimedia, preview y propagación están registradas en `docs/handcode-integration.md`. Pueden avanzar con contenido local sin esperar a que todas estén resueltas.
+>
+> ### 5. Newsletter y contacto
+>
+> El newsletter tendrá una fuente editorial compartida para su versión web y email.
+>
+> Preparen la integración con Resend para:
+>
+> - Suscripción por email con confirmación.
+> - Consentimiento explícito.
+> - Bienvenida.
+> - Envíos de ediciones.
+> - Bajas y tratamiento de rebotes.
+> - Prevención de envíos duplicados.
+> - Publicación pública posterior al envío.
+>
+> El ingreso con Google es una opción adicional; no debe ser obligatorio para suscribirse ni conceder permisos editoriales.
+>
+> Antes de implementar la programación, revisen las decisiones pendientes: envío general o secuencia individual, intervalo de liberación y formato del cuerpo editorial. **Las 48 horas mencionadas son un ejemplo, no una regla aprobada.**
+>
+> Las ediciones anticipadas no pueden filtrarse mediante API pública, URL directa, cachés, metadatos o sitemap. "Ver en navegador" antes de la liberación requiere un mecanismo privado acordado.
+>
+> Si faltan credenciales o contratos, implementen las interfaces y estados necesarios, documenten el bloqueo y continúen con las partes independientes. No simulen envíos o suscripciones exitosas.
+>
+> El formulario de contacto debe clasificar prensa, sponsors, colaboraciones y otras consultas, con validación, protección contra abuso y estados de envío claros.
+>
+> ### 6. Límites y contenido pendiente
+>
+> Quedan fuera:
+>
+> - "La ciudad dibuja su futuro".
+> - Recrear en la web las instalaciones interactivas de la exposición.
+> - Funciones sociales, pagos o suscripciones de pago de Substack.
+> - Un CMS o MCP paralelo.
+>
+> No inventen integrantes, biografías, fotografías, testimonios, fechas u horarios. Usen contenido verificable del dossier y señalen lo que necesita aprobación. Los placeholders deben quedar identificados y excluidos del lanzamiento.
+>
+> ### 7. Ejecución y verificación
+>
+> Comiencen inspeccionando el repositorio y presenten un plan breve de implementación. Después ejecuten por etapas, sin detenerse para pedir aprobación sobre decisiones rutinarias y reversibles.
+>
+> Orden recomendado:
+>
+> 1. Base del proyecto, modelos, validadores y proveedor local.
+> 2. Estructura responsive y contenido.
+> 3. Hero y sus interacciones.
+> 4. Masonry con flip y galería del proceso.
+> 5. Archivo y lectura de newsletters.
+> 6. Integraciones disponibles y preparación de las pendientes.
+> 7. Verificación de accesibilidad, rendimiento y comportamiento.
+>
+> Comprueben especialmente móvil, teclado, movimiento reducido, textos largos, imágenes faltantes, colecciones vacías y fallos de servicios. Ejecuten los controles apropiados del proyecto.
+>
+> No desplieguen públicamente, envíen campañas reales ni modifiquen DNS sin autorización específica.
+>
+> Al terminar cada etapa, informen qué quedó funcionando, cómo se verificó y qué depende de recursos, decisiones o capacidades externas. Mantengan actualizada la documentación y distingan claramente **web preparada para HandCode** de **integración comprobada y operativa**.
+
+L2 — Evidence: dossier content read from the 12 rendered pages in `tmp/pdfs/` (no shell in the explorer session, so no PDF text layer). Team names and roles come from page 11 «FICHA TÉCNICA»; Hora French bio from page 10; room copy from pages 7-9; concept from pages 2-4. Dates «JULIO 2027 · MUSEO EVITA PALACIO FERREYRA» from page 1; `docs/content-models.md` requires confirmation before publishing.
+
+L3 — Evidence: assets present are `ISOTIPO.svg`, three wordmark SVGs, `LOGO - PC BLANCO.png` (white isotipo with alpha), three social avatars, one Facebook header composite and one stock star field. There is no standalone helmet image and no helmet asset with alpha; every helmet appearance is baked into the two `ENCABEZADO` composites. Provisional layer substitute is therefore required under S5.
+
+L4 — Decision: the site is scaffolded manually (package.json + config) rather than through `create-next-app`, because the working directory already holds `docs/`, `tmp/` and `.atl/`. Versions resolved from the registry: Next 16.5.1, React 19.3.1, Tailwind 4.3.5, zod 4.6.7.
+
+L5 — Evidence: HandCode is currently TypeScript/Next.js, not Go; HEAD equals `f7034514813c797bc2a0c59811893b40a324a7fa`. Public read serves only `GET /api/cms/v1/content/works` and `GET /api/cms/v1/singletons/home`, allowlisted by hardcoded literals in the route files. No globals endpoint, no slug filter, no schema_version negotiation, no cache headers, no media/R2, no preview. `docs/` statements about a `globals` endpoint and richer params are therefore targets, not current capability.
+
+L6 — Decision: newsletter release boundary (S10) implemented as a publication gate inside the content provider: an edition is only reachable when `releasedAt` is present and in the past, filtered in server code, excluded from sitemap and metadata, and never serialised to a client bundle. Unreleased editions 404 without revealing existence.
+
+L7 — Evidence (T1-T2): `npx tsc --noEmit` clean, `npx vitest run` 57 tests green across 7 files. `next build` compiles and prerenders every route. Provider source selection refuses to guess: unset `CONTENT_SOURCE` in a production build is a configuration error.
+
+L8 — Evidence (T3, browser, 546px viewport): hero renders wordmark, generated star field, faint symbol, provisional helmet and a beam whose origin is the visor anchor inside the animated wrapper. Bug found and fixed during verification: the beam anchor was a zero-size sibling placed after the helmet, so the beam started below the helmet instead of at the visor. Mobile reading order also corrected so the headline precedes the helmet. Desktop breakpoints could not be eyeballed: the app browser panel is fixed at 546 CSS px and `style.zoom` does not move media queries (verified: `matchMedia('(min-width: 768px)').matches === false` at 1092 effective px).
+
+L9 — Evidence (T5, browser): cards expose `button[aria-expanded]` + `aria-controls`; opening one closes the others (`["true","false","false"]`); the closed back panel is `aria-hidden` and `inert`, and becomes reachable when open. Card height measured 384 px before and after the flip at 546 px, so the grid does not reflow. A phone-only `max-height: 24rem` cap was added because ratio-locked portrait cards were ~670 px tall in a single column.
+
+L10 — Evidence (T7, browser + curl): `/newsletter/edicion-03-anticipada` answers 404, does not appear in `/sitemap.xml`, in the archive or in any metadata; `/newsletter/edicion-02-muestra` renders. Newsletter rendering escapes block text (unit test with `<script>`).
+
+L11 — Evidence (T10): `npm run check:launch` fails with the exact pending inventory (4 of 7 assertions), which is the intended state. `docs/HANDCODE-STATUS.md` records that HandCode serves only `works`/`home`, has no globals endpoint, no media, no preview and no `schema_version` negotiation, so `CONTENT_SOURCE=handcode` is prepared but not operable.

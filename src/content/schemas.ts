@@ -1,0 +1,315 @@
+import { z } from "zod";
+
+/**
+ * Runtime contracts for every editorial document Post-Cronos consumes.
+ *
+ * These mirror the inventory in `docs/content-models.md` (v1) and are the only
+ * place where editorial shape is allowed to be described. Providers validate
+ * through them; components only ever receive already-validated data.
+ *
+ * Documented deviations from the inventory are marked `DEVIATION` and recorded
+ * in `docs/DECISIONS.md`.
+ */
+
+export const SUPPORTED_SCHEMA_VERSION = 1 as const;
+
+export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+export const DOCUMENT_ID_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
+
+/** Slugs are identifiers, never titles. */
+const slugField = z
+  .string()
+  .trim()
+  .min(1)
+  .max(120)
+  .regex(SLUG_PATTERN, "lowercase letters, digits and single hyphens only");
+
+/** Stable editorial identity, independent of title and slug. */
+export const documentId = z
+  .string()
+  .trim()
+  .min(1)
+  .max(120)
+  .regex(DOCUMENT_ID_PATTERN, "lowercase letters, digits and single hyphens only");
+
+/** `required` alone does not reject blank strings, so blank is rejected here. */
+export function requiredText(max: number) {
+  return z.string().trim().min(1, "required").max(max, `at most ${max} characters`);
+}
+
+export function optionalText(max: number) {
+  return z.string().trim().min(1, "must not be blank when present").max(max).optional();
+}
+
+export function requiredTextarea(max: number) {
+  return requiredText(max);
+}
+
+const ISO_DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?(Z|[+-]\d{2}:\d{2})$/;
+
+export const isoDateTime = z
+  .string()
+  .trim()
+  .refine((value) => ISO_DATE_TIME.test(value) && !Number.isNaN(Date.parse(value)), {
+    message: "expected an ISO 8601 date-time with an explicit offset or Z",
+  });
+
+export const optionalIsoDateTime = isoDateTime.optional();
+
+export function isHttpsUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && url.hostname.length > 0;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * A public media reference is either an absolute HTTPS URL (HandCode/R2 later)
+ * or a root-relative path to a file versioned in this repository. Protocol
+ * relative `//host` values and traversal are rejected.
+ */
+export function isSitePath(value: string): boolean {
+  if (!value.startsWith("/") || value.startsWith("//")) return false;
+  if (value.includes("..") || value.includes("\\")) return false;
+  return value.length > 1;
+}
+
+export const mediaUrl = z
+  .string()
+  .trim()
+  .min(1)
+  .max(2048)
+  .refine((value) => isHttpsUrl(value) || isSitePath(value), {
+    message: "expected an absolute https URL or a root-relative path",
+  });
+
+export const optionalMediaUrl = mediaUrl.optional();
+
+export const webUrl = z
+  .string()
+  .trim()
+  .min(1)
+  .max(2048)
+  .refine(isHttpsUrl, { message: "expected an absolute https URL" });
+
+export const optionalWebUrl = webUrl.optional();
+
+export const emailAddress = z
+  .string()
+  .trim()
+  .min(3)
+  .max(254)
+  .refine((value) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value), {
+    message: "expected a valid email address",
+  });
+
+/** Non-negative integer; order is ascending with ties broken by document id. */
+export const position = z.number().int().min(0);
+
+export const positiveInteger = z.number().int().min(1);
+
+export const cardRatio = z.enum(["portrait", "square", "landscape"]);
+
+export type CardRatio = z.infer<typeof cardRatio>;
+
+// ---------------------------------------------------------------------------
+// Documents
+// ---------------------------------------------------------------------------
+
+/**
+ * The envelope every provider must satisfy, whether it reads seeds or HTTP.
+ * `publishedAt` is `null` for local development content and a real timestamp
+ * for anything that came from a CMS publication.
+ */
+export function documentSchema<TContent extends z.ZodType>(content: TContent) {
+  return z.strictObject({
+    id: documentId,
+    schemaVersion: z.literal(SUPPORTED_SCHEMA_VERSION),
+    slug: slugField.optional(),
+    publishedAt: isoDateTime.nullable(),
+    content,
+  });
+}
+
+// ---------------------------------------------------------------------------
+// home — singleton
+// ---------------------------------------------------------------------------
+
+export const homeContentSchema = z.strictObject({
+  title: requiredText(100),
+  tagline: requiredTextarea(240),
+  projectIntro: requiredTextarea(1200),
+  journeyIntro: requiredTextarea(500),
+  teamIntro: requiredTextarea(500),
+  newsletterIntro: requiredTextarea(400),
+  /**
+   * DEVIATION: the inventory marks the four hero asset URLs required. No helmet
+   * original with transparency exists in the repository, so they are optional
+   * overrides here: absent means "use the layer built from repository assets".
+   * Tighten back to required once HC-05 media exists.
+   */
+  backgroundUrl: optionalMediaUrl,
+  helmetUrl: optionalMediaUrl,
+  symbolUrl: optionalMediaUrl,
+  wordmarkUrl: optionalMediaUrl,
+  heroImageAlt: requiredText(200),
+  seoTitle: requiredText(70),
+  seoDescription: requiredText(180),
+});
+
+// ---------------------------------------------------------------------------
+// project — singleton
+// ---------------------------------------------------------------------------
+
+export const projectContentSchema = z.strictObject({
+  title: requiredText(120),
+  description: requiredTextarea(2000),
+  venue: optionalText(160),
+  dateLabel: optionalText(120),
+  visitInfo: optionalText(600),
+  journeyImageUrl: optionalMediaUrl,
+  journeyImageAlt: optionalText(240),
+});
+
+// ---------------------------------------------------------------------------
+// rooms — collection
+// ---------------------------------------------------------------------------
+
+export const roomContentSchema = z.strictObject({
+  title: requiredText(100),
+  summary: requiredTextarea(600),
+  /** DEVIATION: optional until the media library exists (HC-05). */
+  imageUrl: optionalMediaUrl,
+  imageAlt: optionalText(240),
+  imageWidth: positiveInteger.optional(),
+  imageHeight: positiveInteger.optional(),
+  position,
+});
+
+// ---------------------------------------------------------------------------
+// team — collection
+// ---------------------------------------------------------------------------
+
+export const teamContentSchema = z.strictObject({
+  name: requiredText(100),
+  role: requiredText(160),
+  statement: requiredTextarea(700),
+  /** DEVIATION: optional until portraits are approved (HC-05). */
+  imageUrl: optionalMediaUrl,
+  imageAlt: optionalText(200),
+  imageWidth: positiveInteger.optional(),
+  imageHeight: positiveInteger.optional(),
+  cardRatio,
+  websiteUrl: optionalWebUrl,
+  socialUrl: optionalWebUrl,
+  featured: z.boolean(),
+  position,
+});
+
+// ---------------------------------------------------------------------------
+// artist — singleton (Hora French)
+// ---------------------------------------------------------------------------
+
+export const artistContentSchema = z.strictObject({
+  name: requiredText(100),
+  bio: requiredTextarea(1800),
+  imageUrl: optionalMediaUrl,
+  imageAlt: optionalText(200),
+  websiteUrl: optionalWebUrl,
+});
+
+// ---------------------------------------------------------------------------
+// processPhotos — collection
+// ---------------------------------------------------------------------------
+
+export const processPhotoContentSchema = z.strictObject({
+  title: requiredText(120),
+  imageUrl: mediaUrl,
+  imageAlt: requiredText(240),
+  imageWidth: positiveInteger,
+  imageHeight: positiveInteger,
+  caption: optionalText(300),
+  credit: requiredText(160),
+  position,
+});
+
+// ---------------------------------------------------------------------------
+// siteSettings — global
+// ---------------------------------------------------------------------------
+
+export const siteSettingsContentSchema = z.strictObject({
+  title: requiredText(100),
+  contactEmail: requiredText(254),
+  instagramUrl: optionalWebUrl,
+  websiteUrl: webUrl,
+  footerCredit: optionalText(300),
+  teamSeoTitle: requiredText(70),
+  newsletterSeoTitle: requiredText(70),
+  teamSeoDescription: requiredText(180),
+  newsletterSeoDescription: requiredText(180),
+});
+
+// ---------------------------------------------------------------------------
+// newsletters — collection
+// ---------------------------------------------------------------------------
+
+/**
+ * Body format is an open decision (HC-06). Until it is agreed the site accepts
+ * a validated block union only: no HTML, no JSON hidden inside a textarea.
+ */
+export const newsletterBlockSchema = z.discriminatedUnion("kind", [
+  z.strictObject({ kind: z.literal("paragraph"), text: requiredTextarea(2000) }),
+  z.strictObject({ kind: z.literal("heading"), text: requiredText(160) }),
+  z.strictObject({ kind: z.literal("quote"), text: requiredTextarea(600) }),
+  z.strictObject({
+    kind: z.literal("list"),
+    items: z.array(requiredText(400)).min(1).max(20),
+  }),
+]);
+
+export const newsletterContentSchema = z
+  .strictObject({
+    title: requiredText(140),
+    excerpt: requiredTextarea(400),
+    body: z.array(newsletterBlockSchema).min(1).max(120),
+    coverUrl: optionalMediaUrl,
+    coverAlt: optionalText(240),
+    /**
+     * Release boundary. An edition is publicly readable only when `releasedAt`
+     * is present and in the past AND it was actually sent (`sentAt`), so an
+     * approved-but-unsent draft can never leak. See `newsletter-release.ts`.
+     */
+    sentAt: optionalIsoDateTime,
+    releasedAt: optionalIsoDateTime,
+    seoTitle: requiredText(70),
+    seoDescription: requiredText(180),
+  })
+  .refine((value) => value.coverUrl === undefined || value.coverAlt !== undefined, {
+    message: "coverAlt is required when coverUrl is present",
+    path: ["coverAlt"],
+  });
+
+// ---------------------------------------------------------------------------
+// Document schemas
+// ---------------------------------------------------------------------------
+
+export const homeDocumentSchema = documentSchema(homeContentSchema);
+export const projectDocumentSchema = documentSchema(projectContentSchema);
+export const roomDocumentSchema = documentSchema(roomContentSchema);
+export const teamDocumentSchema = documentSchema(teamContentSchema);
+export const artistDocumentSchema = documentSchema(artistContentSchema);
+export const processPhotoDocumentSchema = documentSchema(processPhotoContentSchema);
+export const siteSettingsDocumentSchema = documentSchema(siteSettingsContentSchema);
+export const newsletterDocumentSchema = documentSchema(newsletterContentSchema);
+
+/** Editorially ordered collections: `position` ascending, ties broken by id. */
+export function sortByPosition<T extends { id: string; content: { position: number } }>(
+  documents: readonly T[],
+): T[] {
+  return [...documents].sort((a, b) => {
+    const delta = a.content.position - b.content.position;
+    return delta !== 0 ? delta : a.id.localeCompare(b.id);
+  });
+}
