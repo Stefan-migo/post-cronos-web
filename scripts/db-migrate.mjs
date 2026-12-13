@@ -64,12 +64,42 @@ if (dbUrl.includes('"')) {
   process.exit(1);
 }
 
+// The password never travels on the command line. It goes through PGPASSWORD,
+// which the driver reads from the environment: a credential containing shell
+// metacharacters can then never be interpreted by the shell, and it never shows
+// up in a process listing.
+let connectionUrl = dbUrl;
+let databasePassword;
+
+try {
+  const parsed = new URL(dbUrl);
+  databasePassword = decodeURIComponent(parsed.password);
+  parsed.password = "";
+  connectionUrl = parsed.toString();
+} catch {
+  console.error("SUPABASE_DB_URL no es una URL de conexión válida.");
+  process.exit(1);
+}
+
+// Defence in depth: with `shell: true` the argument is still joined into a
+// command line, so refuse anything the shell would reinterpret.
+if (/["'`$;&|<>()\\]/.test(connectionUrl)) {
+  console.error(
+    "SUPABASE_DB_URL contiene caracteres que el shell interpretaría. Percent-encodealos y reintentá.",
+  );
+  process.exit(1);
+}
+
 console.log(`Aplicando migraciones contra ${maskConnectionString(dbUrl)}\n`);
 
 const result = spawnSync(
   "npx",
-  ["supabase", "db", "push", "--db-url", `"${dbUrl}"`, "--include-all", "--yes"],
-  { stdio: "inherit", shell: true, env },
+  ["supabase", "db", "push", "--db-url", connectionUrl, "--include-all", "--yes"],
+  {
+    stdio: "inherit",
+    shell: true,
+    env: databasePassword ? { ...env, PGPASSWORD: databasePassword } : env,
+  },
 );
 
 process.exit(result.status ?? 1);
