@@ -50,6 +50,8 @@ por Git).
 | `npm run typecheck` | `tsc --noEmit`. |
 | `npm test` | Suite unitaria (vitest): contratos, proveedores, portón de liberación, tokens, render de emails, contacto. |
 | `npm run check:launch` | **Portón de lanzamiento.** Falla mientras haya placeholders, colecciones obligatorias vacías o fixtures activas. |
+| `npm run db:migrate` | Aplica `supabase/migrations` contra la base remota leyendo `.env.local`. |
+| `npm run db:verify` | Comprueba que la tabla de suscriptores existe y que **no** es legible con la clave pública. |
 | `npm run verify` | `typecheck` + `test` + `build`. |
 
 `check:launch` falla hoy a propósito: el contenido editorial no está aprobado.
@@ -94,6 +96,10 @@ el portón de liberación, la validación de contacto y los estados de error.
 **Requiere credenciales o decisiones**: envío real de correos (Resend), almacenamiento durable de
 suscriptores, liberación de ediciones y lectura de HandCode. Sin ellas el sitio muestra un estado
 explícito; no simula envíos ni suscripciones exitosas.
+
+Estado de las cuentas al 11 de diciembre de 2026: dominio `postcronos.com` verificado en Resend
+(región `sa-east-1`), migración de suscriptores aplicada en Supabase con RLS cerrado y verificado, y
+casilla `contacto@postcronos.com` en Zoho con reenvío a Gmail. Ver `docs/SETUP-EXTERNAL-SERVICES.md`.
 
 **Contenido pendiente**: statements y retratos de la Escuadrona, fotografías del proceso y de las salas,
 originales separados del hero, al menos una edición de newsletter, y la confirmación de sede, fecha,

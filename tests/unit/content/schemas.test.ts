@@ -3,6 +3,7 @@ import {
   homeContentSchema,
   mediaUrl,
   newsletterContentSchema,
+  newsletterDocumentSchema,
   requiredText,
   roomContentSchema,
   roomDocumentSchema,
@@ -88,8 +89,13 @@ describe("seeded documents", () => {
     expect(homeContentSchema.safeParse(homeSeed.content).success).toBe(true);
   });
 
-  it("ships an empty newsletter archive and empty process gallery", () => {
-    expect(newsletterSeeds).toHaveLength(0);
+  it("validates the published inaugural edition", () => {
+    expect(newsletterSeeds).toHaveLength(1);
+    const edition = newsletterSeeds[0]!;
+    const parsed = newsletterDocumentSchema.safeParse(edition);
+    expect(parsed.success, JSON.stringify(parsed.error?.issues)).toBe(true);
+    expect(edition.content.title).toBe("#1: Mundos");
+    expect(edition.content.body.length).toBeGreaterThan(5);
   });
 });
 

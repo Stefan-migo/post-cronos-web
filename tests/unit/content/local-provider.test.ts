@@ -21,13 +21,15 @@ describe("local provider", () => {
 
   it("ships an empty public archive and an empty gallery", async () => {
     const provider = createLocalContentProvider();
-    expect(await provider.listPublicNewsletters()).toEqual([]);
+    expect(await provider.listPublicNewsletters()).toHaveLength(1);
     expect(await provider.listProcessPhotos()).toEqual([]);
   });
 
   it("serves fixtures only when explicitly enabled", async () => {
     const provider = createLocalContentProvider({ fixtures: true, now: () => new Date("2026-06-01T00:00:00Z") });
     expect(await provider.listProcessPhotos()).toHaveLength(4);
+    // `now` is injected before the real edition's release date, so only the two
+    // released fixtures qualify; the future fixture never does.
     const editions = await provider.listPublicNewsletters();
     expect(editions.map((edition) => edition.slug)).toEqual([
       "edicion-02-muestra",

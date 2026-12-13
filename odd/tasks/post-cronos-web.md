@@ -279,3 +279,44 @@ L9 — Evidence (T5, browser): cards expose `button[aria-expanded]` + `aria-cont
 L10 — Evidence (T7, browser + curl): `/newsletter/edicion-03-anticipada` answers 404, does not appear in `/sitemap.xml`, in the archive or in any metadata; `/newsletter/edicion-02-muestra` renders. Newsletter rendering escapes block text (unit test with `<script>`).
 
 L11 — Evidence (T10): `npm run check:launch` fails with the exact pending inventory (4 of 7 assertions), which is the intended state. `docs/HANDCODE-STATUS.md` records that HandCode serves only `works`/`home`, has no globals endpoint, no media, no preview and no `schema_version` negotiation, so `CONTENT_SOURCE=handcode` is prepared but not operable.
+
+L12 — Decisiones del usuario, 10 dic 2026 (respuestas al resumen de pendientes):
+
+- A1 statements y retratos: siguen pendientes de Hora French / equipo editorial.
+- A2 fotografías del proceso: existen, pero se subirán a Cloudflare R2 a través de `post-cronos-cms`. Bloqueadas hasta configurar el CMS.
+- A3 casco: existe PNG definitivo (`public/hero/casco.png`). El hero lo trabaja otro agente en este mismo working tree; no se toca `hero-scene.tsx`, `beam-layer.tsx`, `public/hero/` ni `src/app/page.tsx`.
+- A4 sede, fecha, correo y dominio: pendientes de confirmación externa.
+- A5 edición de prueba publicada en `https://postcronos.substack.com/p/post-cronos`; el cuerpo completo está detrás del paywall de Substack.
+- B6 RESUELTO: bienvenida + envíos generales por calendario (no secuencia individual por alta).
+- B7 RESUELTO: 48 horas entre envío y publicación pública. Sigue siendo un dato editorial: el portón lee `releasedAt`, no un valor hardcodeado.
+- B8 RESUELTO en dirección: el formato de referencia es la edición #1 de Substack — título numerado `#N: Palabra`, portada ancha, prosa narrativa en primera persona, imágenes dentro del cuerpo. Falta incorporar un bloque `image` al contrato (antes sólo había paragraph/heading/quote/list).
+- B9 Supabase: existe un proyecto Supabase como base de datos del proyecto; falta definir si es la misma instancia que HandCode y quién aplica las migraciones.
+- B10 acceso anticipado: decisión abierta, explicada al usuario (ninguno / URL con token / preview del CMS).
+- C11: el CMS/MCP boilerplate está en construcción y se integrará como `post-cronos-cms` cuando se libere. Los seeds siguen siendo la fuente.
+- D14 RESUELTO: el campo estrellado se hace propio y animado; no se usará el stock, así que no hace falta licencia. El blocker correspondiente debe salir de `provenance.ts`.
+- D15 privacidad: revisión legal pendiente del lado de Post-Cronos.
+- D16 RESUELTO: el repositorio Git existe (`github.com/Stefan-migo/post-cronos-web`), la base web está mergeada en `main` en `3b42be2`.
+
+Nota de coordinación: `docs/DECISIONS.md` está siendo editado por el agente del hero en este árbol, así que la actualización canónica de D3/D6/D14 se hace cuando ese trabajo se commitee. Mientras tanto este log es el registro.
+
+L13 — Configuración de servicios externos (10 dic 2026):
+
+- Supabase: mismo proyecto que usará el CMS. Tabla operativa en `public`, nada en el esquema `cms`.
+- Migraciones: el usuario prefiere que las aplique el agente; entregadas como archivo versionado en `supabase/migrations/`.
+- Resend: se configura ahora. Dominio `postcronos.com` a verificar. Remitente `newsletter@`, respuestas y consultas a `contacto@postcronos.com`. El MX de recepción sigue en GoDaddy; Resend sólo envía.
+- R2: las claves de escritura viven en `post-cronos-cms`; este repositorio sólo usará la URL pública (`MEDIA_PUBLIC_BASE_URL`).
+- Entorno: un único `.env.local` (convención Next.js, ya ignorado por git). Se descartó `tmp/supabase.env`.
+- Newsletter: arranca desde cero. Las suscripciones de Substack son de prueba y no se importan.
+- TTL: aceptado (300 s editorial / 60 s newsletter).
+- Registro completo en `docs/SETUP-EXTERNAL-SERVICES.md`.
+
+L14 — Infraestructura cerrada y verificada (11 dic 2026):
+
+- Resend: dominio `postcronos.com` verificado en `sa-east-1`, envío activo.
+- Supabase: migraciones aplicadas (tabla + grants). `db:verify` da secret key 200, publishable 401, y una fila `confirmed`.
+- Suscripción de punta a punta probada: `check_email` 200, fila creada, confirmación y bienvenida entregadas.
+- Correo `contacto@` → Gmail vía ImprovMX (reenvío por MX, sin buzón). Zoho descartado porque el plan gratuito no expone POP/IMAP. DNS final: 13 registros, sin residuos de Zoho ni el `permerror` de los dos `_spfm`.
+- Formulario de contacto y suscripción funcionando según el usuario.
+- Envío humano como `contacto@`: Resend por SMTP desde Gmail («Enviar como», `smtp.resend.com`:465, usuario `resend`, la API key como contraseña).
+- PENDIENTE DIFERIDO: diseño de los correos, hasta tener los recursos definitivos. Registrado en `docs/DECISIONS.md` como pendiente 9.
+- Riesgo abierto: hay trabajo sin commitear en `main`, mezclado con el del agente del hero. Ver aviso al usuario.

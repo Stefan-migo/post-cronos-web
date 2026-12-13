@@ -38,6 +38,24 @@ export function EditionBody({ blocks }: { blocks: readonly NewsletterBlock[] }) 
                 ))}
               </ul>
             );
+          case "image":
+            return (
+              <figure key={index} className="max-w-prose">
+                <img
+                  src={block.src}
+                  alt={block.alt}
+                  width={block.width}
+                  height={block.height}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-auto w-full rounded-lg"
+                />
+                <figcaption className="mt-2 text-sm leading-relaxed text-muted">
+                  {block.caption ? <>{block.caption} </> : null}
+                  <span>{block.credit}</span>
+                </figcaption>
+              </figure>
+            );
           case "paragraph":
           default:
             return (
