@@ -1,19 +1,12 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { PostCronosSymbol } from "@/components/brand/post-cronos-symbol";
 import { PostCronosWordmark } from "@/components/brand/post-cronos-wordmark";
-import { ProvisionalHelmet } from "@/components/hero/provisional-helmet";
-import { StarField } from "@/components/hero/star-field";
+import { BeamLayer, type Beam } from "@/components/hero/beam-layer";
 import { heroActions } from "@/lib/navigation";
-
-interface Beam {
-  x1: number;
-  y1: number;
-  x2: number;
-  y2: number;
-}
 
 const MAX_REPULSION_X = 26;
 const MAX_REPULSION_Y = 16;
@@ -37,12 +30,10 @@ export function HeroScene({
   tagline,
   eyebrow,
   helmetSrc,
-  layerNote,
 }: {
   tagline: string;
   eyebrow: string;
   helmetSrc?: string;
-  layerNote?: string;
 }) {
   const shellRef = useRef<HTMLElement | null>(null);
   const markRef = useRef<HTMLDivElement | null>(null);
@@ -186,10 +177,18 @@ export function HeroScene({
     >
       {/* 1. star field */}
       <div className="pointer-events-none absolute inset-0 -z-20 overflow-hidden">
-        <StarField className="absolute inset-0 h-full w-full opacity-90" />
+        <Image
+          src="/hero/campo-estrellado.jpg"
+          alt=""
+          fill
+          sizes="100vw"
+          loading="eager"
+          unoptimized={false}
+          className="object-cover object-center"
+        />
         <div className="absolute -left-[20%] top-[-30%] h-[70vh] w-[70vh] rounded-full bg-[radial-gradient(circle,rgba(142,124,195,0.16),transparent_65%)] blur-2xl" />
         <div className="absolute -right-[10%] bottom-[-25%] h-[60vh] w-[60vh] rounded-full bg-[radial-gradient(circle,rgba(240,220,178,0.1),transparent_65%)] blur-2xl" />
-        <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(4,5,10,0.55),rgba(4,5,10,0.1)_35%,rgba(4,5,10,0.85))]" />
+        <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(4,5,10,0.45),rgba(4,5,10,0.12)_35%,rgba(4,5,10,0.85))]" />
       </div>
 
       {/* 2. oversized symbol, semi-transparent */}
@@ -234,22 +233,21 @@ export function HeroScene({
 
           {/* 4. helmet */}
           <div className="flex flex-col items-center md:items-end">
-            <div ref={helmetRef} className="w-[min(48vw,15rem)] md:w-[min(24vw,19rem)]">
+            <div ref={helmetRef} className="w-[min(74vw,23rem)] md:w-[min(38vw,34rem)]">
               <div className="animate-bob relative">
-                {helmetSrc ? (
-                  // Editorial override once a cut-out original exists.
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={helmetSrc}
-                    alt=""
-                    aria-hidden="true"
-                    width={640}
-                    height={640}
-                    className="h-auto w-full select-none"
-                  />
-                ) : (
-                  <ProvisionalHelmet className="h-auto w-full select-none" />
-                )}
+                <Image
+                  src={helmetSrc ?? "/hero/casco.png"}
+                  alt=""
+                  aria-hidden="true"
+                  width={1261}
+                  height={1247}
+                  sizes="(min-width: 768px) 38vw, 74vw"
+                  loading="eager"
+                  fetchPriority="high"
+                  unoptimized={Boolean(helmetSrc)}
+                  className="h-auto w-full select-none drop-shadow-[0_24px_64px_rgba(0,0,0,0.45)]"
+                  draggable={false}
+                />
                 {/* Beam origin: the visor centre of the helmet artwork. */}
                 <span
                   ref={visorRef}
@@ -258,11 +256,6 @@ export function HeroScene({
                 />
               </div>
             </div>
-            {layerNote ? (
-              <p className="mt-3 hidden text-[0.625rem] uppercase tracking-meta text-muted/70 md:block">
-                {layerNote}
-              </p>
-            ) : null}
           </div>
         </div>
       </div>
@@ -272,66 +265,5 @@ export function HeroScene({
         <span className="h-10 w-px bg-gradient-to-b from-muted/60 to-transparent" />
       </div>
     </section>
-  );
-}
-
-function BeamLayer({ beam }: { beam: Beam }) {
-  const dx = beam.x2 - beam.x1;
-  const dy = beam.y2 - beam.y1;
-  const length = Math.hypot(dx, dy) || 1;
-  const ux = dx / length;
-  const uy = dy / length;
-  const px = -uy;
-  const py = ux;
-
-  const startHalfWidth = 16;
-  const endHalfWidth = 3;
-
-  const corners: ReadonlyArray<readonly [number, number]> = [
-    [beam.x1 + px * startHalfWidth, beam.y1 + py * startHalfWidth],
-    [beam.x2 + px * endHalfWidth, beam.y2 + py * endHalfWidth],
-    [beam.x2 - px * endHalfWidth, beam.y2 - py * endHalfWidth],
-    [beam.x1 - px * startHalfWidth, beam.y1 - py * startHalfWidth],
-  ];
-  const points = corners.map(([x, y]) => `${Math.round(x)},${Math.round(y)}`).join(" ");
-
-  return (
-    <svg
-      className="pointer-events-none absolute inset-0 z-0 h-full w-full"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <defs>
-        <linearGradient
-          id="pc-beam-gradient"
-          gradientUnits="userSpaceOnUse"
-          x1={beam.x1}
-          y1={beam.y1}
-          x2={beam.x2}
-          y2={beam.y2}
-        >
-          <stop offset="0%" stopColor="#fdf3dd" stopOpacity="0.5" />
-          <stop offset="45%" stopColor="#f0dcb2" stopOpacity="0.2" />
-          <stop offset="100%" stopColor="#f0dcb2" stopOpacity="0.02" />
-        </linearGradient>
-        <radialGradient id="pc-beam-origin" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#fdf3dd" stopOpacity="0.55" />
-          <stop offset="100%" stopColor="#fdf3dd" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <g className="animate-beam" style={{ transformOrigin: `${beam.x1}px ${beam.y1}px` }}>
-        <polygon points={points} fill="url(#pc-beam-gradient)" />
-        <line
-          x1={beam.x1}
-          y1={beam.y1}
-          x2={beam.x2}
-          y2={beam.y2}
-          stroke="#fdf3dd"
-          strokeOpacity="0.4"
-          strokeWidth="1.2"
-        />
-        <circle cx={beam.x1} cy={beam.y1} r="90" fill="url(#pc-beam-origin)" />
-      </g>
-    </svg>
   );
 }

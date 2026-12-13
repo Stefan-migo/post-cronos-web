@@ -21,24 +21,20 @@ no depende de la red y la primera pintura no abre conexiones a terceros. Se desc
 
 ## D3. El hero no usa el compuesto del dossier
 
-Los originales separados no existen: `ENCABEZADO FB -p.png` es un PNG de 1,56 MB **sin canal alfa** que
-mezcla campo estrellado, símbolo, casco y marca en una sola imagen opaca. Usarlo como hero haría
-imposible la composición por capas que pide el encargo.
+El hero compone sus capas por separado. El 10 de diciembre de 2026 se incorporaron los dos
+archivos definitivos proporcionados por el usuario, conservados sin modificar en `public/hero/`.
 
 | Capa | Decisión |
 | --- | --- |
-| Campo estrellado | SVG generado con PRNG determinista (190 + 70 estrellas). Sin licencia que verificar, sin bytes de imagen, sin desajuste de hidratación. |
+| Campo estrellado | Fotografía `public/hero/campo-estrellado.jpg`, cubriendo el hero con recorte adaptable y un degradado para legibilidad. |
 | Símbolo | `ISOTIPO.svg` inlineado como `currentColor`, al 7 % de opacidad, con deriva lenta. |
-| Marca | `LOGO - SIMPLIFICADO.svg` inlineado con `fill="currentColor"`. Los SVG originales se pintan negros sin `fill`, así que no sirven como `<img>` sobre fondo oscuro. |
-| Casco | **Provisional**: dibujo vectorial propio, marcado `data-provisional="helmet"`. |
-| Haz | SVG recalculado desde el centro del visor hasta el centro de la marca en cada resize, con respiración suave de opacidad y apertura. |
+| Marca | `LOGO - SIMPLIFICADO.svg` inlineado con `fill="currentColor"`. |
+| Casco | PNG definitivo con transparencia en `public/hero/casco.png`, de mayor tamaño en escritorio y móvil. |
+| Haz | SVG desde el visor hasta la marca, conservando la interacción existente. |
 
-El campo estrellado de stock (`vast-star-…jpg`) queda en `docs/` sin usar: su licencia no está
-verificada y es sólo vertical.
-
-**Qué lo reemplaza**: cuando exista `home.helmetUrl` como URL absoluta HTTPS, el hero renderiza esa
-imagen en lugar del dibujo. Lo mismo aplica a `symbolUrl`, `wordmarkUrl` y `backgroundUrl` (hoy sin usar
-porque las capas locales ya cubren el diseño).
+Las dos imágenes locales usan `next/image` con optimización habilitada explícitamente; los originales
+se conservan y se sirven variantes adaptadas al dispositivo. `home.helmetUrl` sigue admitiendo una
+imagen editorial HTTPS como reemplazo del casco local. Los movimientos respetan `prefers-reduced-motion`.
 
 ## D4. Recursos editoriales opcionales (desviación del inventario)
 
@@ -141,3 +137,8 @@ ni revisión nativa sobre un rango commiteado; queda como paso siguiente.
 6. Hosting, dominio, remitente autenticado y buzón corporativo.
 7. Licencia del campo estrellado de stock y derechos de las imágenes citadas de obras.
 8. Revisión legal del texto de privacidad.
+9. **Diseño de los correos** (confirmación, bienvenida y ediciones): diferido el 11 dic 2026 hasta contar
+   con los recursos definitivos de Post-Cronos. Los correos actuales son HTML mínimo, correcto y
+   accesible, sin imágenes externas. Cuando se retome, el trabajo es: cabecera con la marca, soporte real
+   de modo oscuro, preheader, pie completo con baja visible y crédito de imágenes, y versión de texto
+   plano a la altura. Sin tipografías externas ni imágenes de las que dependa el mensaje.

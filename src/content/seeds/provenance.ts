@@ -41,10 +41,9 @@ export const LAUNCH_BLOCKERS: readonly string[] = [
   "Statements y retratos de la Escuadrona (nómina, roles y derechos de imagen a confirmar).",
   "Fotografías del proceso con texto alternativo y crédito obligatorio.",
   "Imágenes de las tres salas.",
-  "Originales separados del hero: casco con transparencia, símbolo y marca en versiones optimizadas.",
-  "Al menos una edición de newsletter enviada y liberada para publicar el archivo.",
   "Confirmación de sede, julio de 2027, correo de contacto, dominio e Instagram.",
-  "Licencia de uso del campo estrellado de stock y de las imágenes citadas de obras.",
+  "Licencia de la fotografía del campo estrellado: `public/hero/campo-estrellado.jpg` es el mismo archivo de stock que se había retirado, sólo renombrado. Confirmar su licencia o reemplazarlo por un campo generado propio.",
+  "Derechos de las imágenes de obras citadas en el dossier y créditos de las fotografías del proceso.",
 ];
 
 export function placeholderIds(): string[] {

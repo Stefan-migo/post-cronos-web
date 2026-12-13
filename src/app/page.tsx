@@ -54,10 +54,6 @@ export default async function HomePage() {
 
   const helmetOverride =
     home.content.helmetUrl && isHttps(home.content.helmetUrl) ? home.content.helmetUrl : undefined;
-  const layerNote =
-    process.env.NODE_ENV === "development" && !helmetOverride
-      ? "Capa provisional: casco dibujado a la espera del original con transparencia."
-      : undefined;
 
   return (
     <>
@@ -65,7 +61,6 @@ export default async function HomePage() {
         tagline={home.content.tagline}
         eyebrow="Córdoba · 2060"
         helmetSrc={helmetOverride}
-        layerNote={layerNote}
       />
 
       {/* 2. What Post-Cronos is, and the three rooms */}
