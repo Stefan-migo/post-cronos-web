@@ -11,6 +11,7 @@ export function renderBlocksToText(blocks: NewsletterBlock[]): string {
       case "heading": return `\n${block.text}\n${"─".repeat(Math.min(block.text.length, 40))}`;
       case "quote": return `“${block.text}”`;
       case "list": return block.items.map((item) => `• ${item}`).join("\n");
+      case "image": return [`[Imagen: ${block.alt}]`, block.caption, block.credit].filter(Boolean).join("\n");
     }
   }).join("\n\n");
 }
@@ -28,6 +29,7 @@ export function renderNewsletterHtml(input: { edition: NewsletterDocument; origi
       case "heading": return `<h2 style="font-size:22px;line-height:1.3;margin:28px 0 12px">${esc(block.text)}</h2>`;
       case "quote": return `<blockquote style="margin:20px 0;padding:12px 18px;border-left:3px solid #9b87f5;color:#d8d2ee">${esc(block.text)}</blockquote>`;
       case "list": return `<ul style="padding-left:24px;line-height:1.7">${block.items.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>`;
+      case "image": return `<figure style="margin:20px 0"><img src="${esc(block.src)}" alt="${esc(block.alt)}" width="${esc(String(block.width))}" height="${esc(String(block.height))}" style="max-width:100%;height:auto;display:block">${block.caption ? `<figcaption style="margin-top:8px">${esc(block.caption)}<br>` : `<figcaption>`}${esc(block.credit)}</figcaption></figure>`;
     }
   }).join("\n");
   const url = `${origin}/newsletter/${edition.slug ?? edition.id}`;

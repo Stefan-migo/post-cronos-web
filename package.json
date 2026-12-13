@@ -13,7 +13,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "check:launch": "vitest run --config vitest.launch.config.ts",
-    "verify": "npm run typecheck && npm run test && npm run build"
+    "verify": "npm run typecheck && npm run test && npm run build",
+    "db:migrate": "node scripts/db-migrate.mjs",
+    "db:verify": "node scripts/db-verify.mjs"
   },
   "dependencies": {
     "next": "16.5.1",

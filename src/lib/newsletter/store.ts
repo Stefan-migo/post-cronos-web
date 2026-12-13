@@ -1,5 +1,6 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, join } from "node:path";
+import { createSupabaseSubscriberStore, readSupabaseConfiguration } from "./store-supabase";
 
 export type SubscriberStatus = "pending" | "confirmed" | "unsubscribed" | "bounced" | "complained";
 
@@ -99,26 +100,25 @@ class FileSubscriberStore implements SubscriberStore {
 }
 
 /**
- * Production storage is an open decision (`docs/handcode-integration.md`,
- * "Operación privada del sitio"). Until it is made, a production build answers
- * "not configured" instead of pretending to store anything.
- */
+/** Select durable Supabase first; the JSON file remains development-only. */
 export function createSubscriberStore(
   env: NodeJS.ProcessEnv = process.env,
 ): SubscriberStore {
+  // Supabase credentials enable durable storage in every environment.
+  const supabase = readSupabaseConfiguration(env);
+  if (supabase) return createSupabaseSubscriberStore(supabase);
+
   const configuredPath = env.SUBSCRIBER_STORE_PATH?.trim();
-
-  if (env.NODE_ENV === "production") {
-    throw new StoreUnavailableError(
-      "Subscriber storage must be a durable service in production; the JSON file adapter is development only.",
-    );
+  // The file adapter is only a local development fallback, never production storage.
+  if (env.NODE_ENV !== "production" && configuredPath) {
+    return new FileSubscriberStore(configuredPath);
   }
 
-  if (!configuredPath) {
-    throw new StoreUnavailableError("SUBSCRIBER_STORE_PATH is not set.");
-  }
-
-  return new FileSubscriberStore(configuredPath);
+  throw new StoreUnavailableError(
+    env.NODE_ENV === "production"
+      ? "SUPABASE_URL and SUPABASE_SECRET_KEY (or SUPABASE_SERVICE_ROLE_KEY) are not set."
+      : "SUPABASE_URL and SUPABASE_SECRET_KEY (or SUPABASE_SERVICE_ROLE_KEY), or development-only SUBSCRIBER_STORE_PATH, are not set.",
+  );
 }
 
 export function normalizeEmail(value: string): string {

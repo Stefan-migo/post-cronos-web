@@ -145,9 +145,9 @@ export const homeContentSchema = z.strictObject({
   teamIntro: requiredTextarea(500),
   newsletterIntro: requiredTextarea(400),
   /**
-   * DEVIATION: the inventory marks the four hero asset URLs required. No helmet
-   * original with transparency exists in the repository, so they are optional
-   * overrides here: absent means "use the layer built from repository assets".
+   * DEVIATION: the inventory marks the four hero asset URLs required. They are
+   * optional editorial overrides: absent means use the definitive local helmet
+   * and star-field images, plus the repository brand vectors.
    * Tighten back to required once HC-05 media exists.
    */
   backgroundUrl: optionalMediaUrl,
@@ -266,6 +266,16 @@ export const newsletterBlockSchema = z.discriminatedUnion("kind", [
   z.strictObject({
     kind: z.literal("list"),
     items: z.array(requiredText(400)).min(1).max(20),
+  }),
+  // Credit is mandatory for every published image; dimensions prevent layout shift.
+  z.strictObject({
+    kind: z.literal("image"),
+    src: mediaUrl,
+    alt: requiredText(240),
+    width: positiveInteger,
+    height: positiveInteger,
+    caption: optionalText(300),
+    credit: requiredText(160),
   }),
 ]);
 
