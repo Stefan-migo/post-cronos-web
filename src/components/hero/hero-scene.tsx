@@ -186,7 +186,7 @@ export function HeroScene({
             On desktop its height is bounded by the viewport (15vh, up to 8.75rem
             = 50rem of width at 5.7:1), and the 7rem offset eases off on short
             screens, so the hero keeps fitting the fold on a 768px-tall laptop. */}
-        <div className="flex justify-center md:-mr-[clamp(0rem,10vw,12rem)] md:mt-[clamp(1.5rem,12vh,7rem)] md:justify-end">
+        <div className="mt-6 flex justify-center md:-mr-[clamp(0rem,10vw,12rem)] md:mt-[clamp(1.5rem,12vh,7rem)] md:justify-end">
           <PostCronosLogotype className="pc-logotype h-auto w-[min(72vw,17rem)] text-starlight md:h-[clamp(4.5rem,15vh,8.75rem)] md:w-auto" />
         </div>
 

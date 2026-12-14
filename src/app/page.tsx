@@ -81,16 +81,20 @@ export default async function HomePage() {
                     alt={project.content.sectionImageAlt ?? ""}
                     fill
                     sizes="100vw"
-                    className="object-cover object-center"
+                    className="object-cover object-[62%_30%] md:object-center"
                   />
                 </div>
+                {/* Mobile keeps one uniform veil; the directional gradient
+                    belongs to the desktop layout, where the text sits on the
+                    right. Applying it on mobile put the opaque side exactly
+                    over the figure and the block read as pure black. */}
                 <div
                   aria-hidden="true"
-                  className="absolute inset-0 bg-void/75 md:bg-void/25"
+                  className="absolute inset-0 bg-void/50 md:bg-void/25"
                 />
                 <div
                   aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-l from-void via-void/85 to-transparent"
+                  className="absolute inset-0 hidden bg-gradient-to-l from-void via-void/85 to-transparent md:block"
                 />
               </div>
             </div>

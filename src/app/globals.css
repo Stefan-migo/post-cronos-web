@@ -437,3 +437,27 @@ html {
     transform: none;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Mobile levitation.
+
+   The repulsion parallax only runs with a fine pointer, so on a phone the idle
+   bob carries the whole anti-gravity read. The same 2.2% rise that is enough on
+   a wide desktop figure reads as nothing once that figure fills the screen, so
+   below `md` the helmet travels further and sways, over a shorter cycle.
+   --------------------------------------------------------------------------- */
+@keyframes pc-bob-mobile {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-0.5deg);
+  }
+  50% {
+    transform: translate3d(-2%, -6.4%, 0) rotate(0.9deg);
+  }
+}
+
+@media (max-width: 47.9375rem) and (prefers-reduced-motion: no-preference) {
+  .animate-bob {
+    animation: pc-bob-mobile 8s ease-in-out infinite;
+  }
+}
