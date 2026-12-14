@@ -4,6 +4,46 @@ import { useId, useRef, useState, type FormEvent } from "react";
 
 type Status = "idle" | "submitting" | "check_email" | "rate_limited" | "not_configured" | "error";
 
+type Tone = "dark" | "light";
+
+/**
+ * Surface tones. `dark` is the site's default and stays byte-identical to the
+ * original classes; `light` is the white landing block, where every token has
+ * to flip to dark type, a dark button and dark-bordered fields.
+ */
+const TONE_STYLES: Record<Tone, Record<string, string>> = {
+  dark: {
+    card: "rounded-2xl border border-line bg-night p-6",
+    cardEyebrow: "eyebrow text-solar",
+    cardText: "mt-3 text-sm leading-relaxed text-starlight",
+    label: "eyebrow",
+    input:
+      "min-w-0 flex-1 rounded-full border border-line bg-night px-5 py-3 text-starlight placeholder:text-muted/60 focus-visible:border-ember",
+    button:
+      "shrink-0 rounded-full bg-ember px-6 py-3 text-sm font-medium text-void transition-colors hover:bg-starlight disabled:opacity-60",
+    error: "text-sm text-warning",
+    checkbox: "mt-1 h-4 w-4 shrink-0 accent-ember",
+    consentLabel: "text-sm leading-relaxed text-muted",
+    link: "link-underline text-starlight",
+    statusText: "text-muted",
+  },
+  light: {
+    card: "rounded-2xl border border-void/10 bg-void/[0.04] p-6",
+    cardEyebrow: "eyebrow text-void/60",
+    cardText: "mt-3 text-sm leading-relaxed text-void",
+    label: "eyebrow text-void/60",
+    input:
+      "min-w-0 flex-1 rounded-full border border-void/20 bg-white px-5 py-3 text-void placeholder:text-void/40 focus-visible:border-void",
+    button:
+      "shrink-0 rounded-full bg-void px-6 py-3 text-sm font-medium text-starlight transition-colors hover:bg-void/80 disabled:opacity-60",
+    error: "text-sm font-medium text-void",
+    checkbox: "mt-1 h-4 w-4 shrink-0 accent-void",
+    consentLabel: "text-sm leading-relaxed text-void/70",
+    link: "text-void underline decoration-void/40 underline-offset-[0.35em] transition-colors hover:decoration-void",
+    statusText: "text-void/70",
+  },
+};
+
 interface Response {
   status?: string;
   errors?: Record<string, string>;
@@ -22,12 +62,15 @@ export function SubscribeForm({
   source,
   fallbackEmail,
   compact = false,
+  tone = "dark",
 }: {
   source: string;
   fallbackEmail?: string;
   compact?: boolean;
+  tone?: Tone;
 }) {
   const id = useId();
+  const styles = TONE_STYLES[tone];
   const emailId = `${id}-email`;
   const consentId = `${id}-consent`;
   const emailErrorId = `${id}-email-error`;
@@ -96,9 +139,9 @@ export function SubscribeForm({
 
   if (status === "check_email") {
     return (
-      <div className="rounded-2xl border border-line bg-night p-6">
-        <p className="eyebrow text-solar">Suscripción iniciada</p>
-        <p className="mt-3 text-sm leading-relaxed text-starlight">{message}</p>
+      <div className={styles.card}>
+        <p className={styles.cardEyebrow}>Suscripción iniciada</p>
+        <p className={styles.cardText}>{message}</p>
       </div>
     );
   }
@@ -106,7 +149,7 @@ export function SubscribeForm({
   return (
     <form onSubmit={onSubmit} className="grid gap-4" aria-busy={status === "submitting"}>
       <div className="grid gap-2">
-        <label htmlFor={emailId} className="eyebrow">
+        <label htmlFor={emailId} className={styles.label}>
           Correo electrónico
         </label>
         <div className={compact ? "flex flex-col gap-3 sm:flex-row" : "grid gap-3"}>
@@ -123,18 +166,14 @@ export function SubscribeForm({
             onChange={(event) => setEmail(event.target.value)}
             aria-invalid={Boolean(errors.email)}
             aria-describedby={errors.email ? emailErrorId : undefined}
-            className="min-w-0 flex-1 rounded-full border border-line bg-night px-5 py-3 text-starlight placeholder:text-muted/60 focus-visible:border-ember"
+            className={styles.input}
           />
-          <button
-            type="submit"
-            disabled={status === "submitting"}
-            className="shrink-0 rounded-full bg-ember px-6 py-3 text-sm font-medium text-void transition-colors hover:bg-starlight disabled:opacity-60"
-          >
+          <button type="submit" disabled={status === "submitting"} className={styles.button}>
             {status === "submitting" ? "Enviando…" : "Suscribirme"}
           </button>
         </div>
         {errors.email ? (
-          <p id={emailErrorId} className="text-sm text-warning">
+          <p id={emailErrorId} className={styles.error}>
             {errors.email}
           </p>
         ) : null}
@@ -151,28 +190,28 @@ export function SubscribeForm({
             onChange={(event) => setConsent(event.target.checked)}
             aria-invalid={Boolean(errors.consent)}
             aria-describedby={errors.consent ? consentErrorId : undefined}
-            className="mt-1 h-4 w-4 shrink-0 accent-ember"
+            className={styles.checkbox}
           />
-          <label htmlFor={consentId} className="text-sm leading-relaxed text-muted">
+          <label htmlFor={consentId} className={styles.consentLabel}>
             Quiero recibir el newsletter de Post-Cronos y acepto la{" "}
-            <a href="/privacidad" className="link-underline text-starlight">
+            <a href="/privacidad" className={styles.link}>
               política de privacidad
             </a>
             . Puedo darme de baja en cualquier momento.
           </label>
         </div>
         {errors.consent ? (
-          <p id={consentErrorId} className="text-sm text-warning">
+          <p id={consentErrorId} className={styles.error}>
             {errors.consent}
           </p>
         ) : null}
       </div>
 
       <div aria-live="polite" role="status" className="min-h-5 text-sm leading-relaxed">
-        {message ? <p className="text-muted">{message}</p> : null}
+        {message ? <p className={styles.statusText}>{message}</p> : null}
         {status === "not_configured" && fallbackEmail ? (
           <p className="mt-1">
-            <a href={`mailto:${fallbackEmail}`} className="link-underline text-starlight">
+            <a href={`mailto:${fallbackEmail}`} className={styles.link}>
               {fallbackEmail}
             </a>
           </p>

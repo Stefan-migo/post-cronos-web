@@ -5,7 +5,7 @@ import { getContentProvider } from "@/content";
 import { ContactForm } from "@/components/contact/contact-form";
 import { AccordionGallery } from "@/components/gallery/accordion-gallery";
 import { HeroScene } from "@/components/hero/hero-scene";
-import { EditionList } from "@/components/newsletter/edition-list";
+import { EditionCards } from "@/components/newsletter/edition-cards";
 import { SubscribeForm } from "@/components/newsletter/subscribe-form";
 import { Reveal } from "@/components/ui/reveal";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -269,25 +269,33 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 4. Newsletter */}
-      <section className="border-t border-line/60 bg-void py-20 md:py-28">
+      {/* 4. Newsletter. The one white surface on the page: the jump from the
+          dark rooms to a letter on white paper is the contrast this cut relies
+          on, so every piece of type here is set in dark against it. */}
+      <section className="border-t border-line/60 bg-white py-20 [color-scheme:light] md:py-28">
         <div className="container-pc grid gap-14 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-20">
-          <div>
+          {/* SectionHeading is a shared dark component, so its heading is
+              retinted from the column instead of from inside the component. */}
+          <div className="[&_h2]:text-void">
             <SectionHeading title={home.content.newsletterTitle} />
-            <p className="prose-pc mt-6">{home.content.newsletterIntro}</p>
+            <p className="prose-pc mt-6 text-void/70">{home.content.newsletterIntro}</p>
             <div className="mt-10">
-              <SubscribeForm source="landing" fallbackEmail={settings.content.contactEmail} />
+              <SubscribeForm
+                source="landing"
+                fallbackEmail={settings.content.contactEmail}
+                tone="light"
+              />
             </div>
           </div>
           <div>
             <div className="flex items-baseline justify-between gap-4">
-              <h3 className="eyebrow">{home.content.newsletterListTitle}</h3>
-              <Link href="/newsletter" className="text-sm text-muted transition-colors hover:text-ember">
+              <h3 className="eyebrow text-void/60">{home.content.newsletterListTitle}</h3>
+              <Link href="/newsletter" className="text-sm text-void/60 transition-colors hover:text-void">
                 {home.content.newsletterCtaLabel}
               </Link>
             </div>
             <div className="mt-5">
-              <EditionList editions={editions.slice(0, 3)} />
+              <EditionCards editions={editions} />
             </div>
           </div>
         </div>
