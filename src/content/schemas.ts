@@ -351,7 +351,7 @@ export const newsletterBlockSchema = z.discriminatedUnion("kind", [
     kind: z.literal("list"),
     items: z.array(requiredText(400)).min(1).max(20),
   }),
-  // Credit is mandatory for every published image; dimensions prevent layout shift.
+  // Credit is optional editorial attribution; dimensions prevent layout shift.
   z.strictObject({
     kind: z.literal("image"),
     src: mediaUrl,
@@ -359,7 +359,7 @@ export const newsletterBlockSchema = z.discriminatedUnion("kind", [
     width: positiveInteger,
     height: positiveInteger,
     caption: optionalText(300),
-    credit: requiredText(160),
+    credit: optionalText(160),
   }),
   // Ordered photo grid (S43): 2 or 3 columns, 2 to 9 images, one shared caption line.
   z.strictObject({
@@ -373,7 +373,7 @@ export const newsletterBlockSchema = z.discriminatedUnion("kind", [
           width: positiveInteger,
           height: positiveInteger,
           caption: optionalText(300),
-          credit: requiredText(160),
+          credit: optionalText(160),
         }),
       )
       .min(2)

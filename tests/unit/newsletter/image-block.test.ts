@@ -17,15 +17,29 @@ const image = {
 };
 
 describe("newsletter image block", () => {
-  it("validates an image and rejects missing credit, blank alt, and invalid dimensions", () => {
+  it("validates an image with or without credit and rejects blank alt and invalid dimensions", () => {
     expect(newsletterBlockSchema.safeParse(image).success).toBe(true);
     const { credit: _credit, ...withoutCredit } = image;
-    expect(newsletterBlockSchema.safeParse(withoutCredit).success).toBe(false);
+    expect(newsletterBlockSchema.safeParse(withoutCredit).success).toBe(true);
     expect(newsletterBlockSchema.safeParse({ ...image, alt: "   " }).success).toBe(false);
     for (const dimension of [0, -1, 1.5]) {
       expect(newsletterBlockSchema.safeParse({ ...image, width: dimension }).success).toBe(false);
       expect(newsletterBlockSchema.safeParse({ ...image, height: dimension }).success).toBe(false);
     }
+  });
+
+  it("omits the caption line when an image has neither caption nor credit", () => {
+    const { credit: _credit, caption: _caption, ...bare } = image;
+    const edition = {
+      ...fixtureNewsletters[0]!,
+      content: { ...fixtureNewsletters[0]!.content, body: [bare] },
+    };
+    const html = renderNewsletterHtml({ edition, origin: "https://site.test", unsubscribeUrl: "https://site.test/out" });
+    expect(html).toContain('alt="A photograph"');
+    expect(html).not.toContain("<figcaption");
+    expect(renderBlocksToText([bare])).toBe("[Imagen: A photograph]");
+    const markup = renderToStaticMarkup(createElement(EditionBody, { blocks: [bare] }));
+    expect(markup).not.toContain("<figcaption");
   });
 
   it("escapes every image value in HTML and preserves attribution in text", () => {
@@ -111,11 +125,18 @@ describe("newsletter gallery block", () => {
     expect(newsletterBlockSchema.safeParse(galleryBlock({ columns: 1 })).success).toBe(false);
   });
 
-  it("rejects a gallery image missing its credit", () => {
-    const { credit: _credit, ...withoutCredit } = galleryImage(2);
-    expect(
-      newsletterBlockSchema.safeParse(galleryBlock({ images: [galleryImage(1), withoutCredit] })).success,
-    ).toBe(false);
+  it("accepts a gallery image without credit and omits an empty caption line", () => {
+    const { credit: _credit, caption: _caption, ...withoutExtras } = galleryImage(2);
+    const block = galleryBlock({ images: [galleryImage(1), withoutExtras] });
+    expect(newsletterBlockSchema.safeParse(block).success).toBe(true);
+    const bare = galleryBlock({
+      images: [
+        { ...galleryImage(1), caption: undefined, credit: undefined },
+        { ...galleryImage(2), caption: undefined, credit: undefined },
+      ],
+    });
+    const markup = renderToStaticMarkup(createElement(EditionBody, { blocks: [bare] }));
+    expect(markup).not.toContain("<figcaption");
   });
 
   it("renders the text line, table grid and one escaped caption/credit line in HTML", () => {

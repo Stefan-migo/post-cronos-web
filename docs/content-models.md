@@ -128,9 +128,9 @@ si hay portada), `releasedAt` (datetime), `sendRequestedAt` (datetime, sólo lo 
 `seoDescription`* (180), `body`* (1 a 120 nodos Portable Text).
 
 `body` admite bloques de texto con estilos `normal`, `h2`, `h3` y listas `bullet`/`number`, nodos de
-imagen `newsletterImage` con `alt`* (240), `caption` (300) y `credit`* (160), y galerías
+imagen `newsletterImage` con `alt`* (240), `caption` (300) y `credit` opcional (160), y galerías
 `newsletterGallery` con `columns`* (`2` o `3`) e `images`* (2 a 9 fotos ordenadas, cada una con
-`alt`* (240), `caption` opcional (300) y `credit`* (160)). La galería se muestra como grilla de 2 o 3
+`alt`* (240), `caption` opcional (300) y `credit` opcional (160)). La galería se muestra como grilla de 2 o 3
 columnas con una sola línea de epígrafes y créditos (los créditos repetidos aparecen una vez); en el
 correo se arma con una tabla y en la versión de texto con una línea `[Galería: …]`. La imagen única
 sigue siendo de ancho completo. El proveedor proyecta Portable Text a la unión validada de bloques

@@ -326,6 +326,10 @@ function portableTextToBlocks(raw: unknown): NewsletterBlock[] {
         typeof node.caption === "string" && node.caption.trim().length > 0
           ? node.caption
           : undefined;
+      const credit =
+        typeof node.credit === "string" && node.credit.trim().length > 0
+          ? node.credit
+          : undefined;
       blocks.push({
         kind: "image",
         src: typeof node.src === "string" ? node.src : "",
@@ -333,7 +337,7 @@ function portableTextToBlocks(raw: unknown): NewsletterBlock[] {
         width: typeof node.width === "number" ? node.width : 1,
         height: typeof node.height === "number" ? node.height : 1,
         ...(caption ? { caption } : {}),
-        credit: typeof node.credit === "string" ? node.credit : "",
+        ...(credit ? { credit } : {}),
       });
       continue;
     }
@@ -351,13 +355,17 @@ function portableTextToBlocks(raw: unknown): NewsletterBlock[] {
             typeof image.caption === "string" && image.caption.trim().length > 0
               ? image.caption
               : undefined;
+          const credit =
+            typeof image.credit === "string" && image.credit.trim().length > 0
+              ? image.credit
+              : undefined;
           return {
             src: typeof image.src === "string" ? image.src : "",
             alt: typeof image.alt === "string" ? image.alt : "",
             width: typeof image.width === "number" ? image.width : 1,
             height: typeof image.height === "number" ? image.height : 1,
             ...(caption ? { caption } : {}),
-            credit: typeof image.credit === "string" ? image.credit : "",
+            ...(credit ? { credit } : {}),
           };
         });
       blocks.push({

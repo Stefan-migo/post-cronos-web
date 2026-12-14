@@ -11,7 +11,11 @@ function galleryCaptionLine(block: GalleryBlock): string {
     .map((image) => image.caption?.trim())
     .filter((caption): caption is string => Boolean(caption));
   const credits = Array.from(
-    new Set(block.images.map((image) => image.credit.trim()).filter((credit) => credit.length > 0)),
+    new Set(
+      block.images
+        .map((image) => image.credit?.trim())
+        .filter((credit): credit is string => Boolean(credit)),
+    ),
   );
   return [...captions, ...credits].join(" · ");
 }
@@ -45,7 +49,11 @@ export function renderNewsletterHtml(input: { edition: NewsletterDocument; origi
       case "heading": return `<h2 style="font-size:22px;line-height:1.3;margin:28px 0 12px">${esc(block.text)}</h2>`;
       case "quote": return `<blockquote style="margin:20px 0;padding:12px 18px;border-left:3px solid #9b87f5;color:#d8d2ee">${esc(block.text)}</blockquote>`;
       case "list": return `<ul style="padding-left:24px;line-height:1.7">${block.items.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>`;
-      case "image": return `<figure style="margin:20px 0"><img src="${esc(block.src)}" alt="${esc(block.alt)}" width="${esc(String(block.width))}" height="${esc(String(block.height))}" style="max-width:100%;height:auto;display:block">${block.caption ? `<figcaption style="margin-top:8px">${esc(block.caption)}<br>` : `<figcaption>`}${esc(block.credit)}</figcaption></figure>`;
+      case "image": {
+        const lines = [block.caption, block.credit].filter((value): value is string => Boolean(value));
+        const figcaption = lines.length > 0 ? `<figcaption style="margin-top:8px">${lines.map((line) => esc(line)).join("<br>")}</figcaption>` : "";
+        return `<figure style="margin:20px 0"><img src="${esc(block.src)}" alt="${esc(block.alt)}" width="${esc(String(block.width))}" height="${esc(String(block.height))}" style="max-width:100%;height:auto;display:block">${figcaption}</figure>`;
+      }
       case "gallery": {
         const rows: string[] = [];
         for (let index = 0; index < block.images.length; index += block.columns) {
