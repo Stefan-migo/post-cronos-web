@@ -2,8 +2,15 @@ import type { RoomDocument } from "../types";
 
 /**
  * Source: dossier pages 7-9, verbatim, only trimmed to web length.
- * Slugs are anchors inside the landing page, not routes.
- * No room photography exists yet, so `imageUrl` stays absent.
+ * Slugs stay as they are because each one is already the room page URL:
+ * `/salas/<slug>` (S19).
+ *
+ * Every room ships a photograph, rendered by the landing accordion and by its
+ * own page, so `imageUrl`/`imageAlt`/`imageWidth`/`imageHeight` are present on
+ * all three seeds. Files live in `public/salas/`, converted with ffmpeg from
+ * the art-direction renders at native width and WebP quality 82.
+ * Note the deliberate mismatch with the source file names: `sala3.png` is La
+ * utopía and `sala2.png` is La tienda de los deseos (see L16).
  */
 export const roomSeeds: RoomDocument[] = [
   {
@@ -15,6 +22,11 @@ export const roomSeeds: RoomDocument[] = [
       title: "La distopía",
       summary:
         "Un laberinto denso. Frisos gráficos, maquetas arquitectónicas de la Escuadrona y esculturas de moda especulativa muestran el futuro que no queremos.",
+      imageUrl: "/salas/la-distopia.webp",
+      imageAlt:
+        "Pasillo de La distopía: muros cubiertos de dibujos a pluma y dos vitrinas con cascos iluminados, uno ámbar y otro verde.",
+      imageWidth: 1920,
+      imageHeight: 1080,
       position: 1,
     },
   },
@@ -27,6 +39,11 @@ export const roomSeeds: RoomDocument[] = [
       title: "La utopía",
       summary:
         "Una sala solarpunk de pura experiencia sensorial. Luz, sonido y proyecciones envolventes en un entorno natural y verde, con organismos vivos.",
+      imageUrl: "/salas/la-utopia.webp",
+      imageAlt:
+        "La utopía: sala oscura sobre piso de madera con un muro de paneles de luz y una mesa circular iluminada.",
+      imageWidth: 1418,
+      imageHeight: 790,
       position: 2,
     },
   },
@@ -39,6 +56,11 @@ export const roomSeeds: RoomDocument[] = [
       title: "La tienda de los deseos",
       summary:
         "El cierre del viaje. Cada visitante expresa su visión del futuro con escritos, dibujos y audios, y la inteligencia artificial la transforma en imagen en tiempo real.",
+      imageUrl: "/salas/la-tienda-de-los-deseos.webp",
+      imageAlt:
+        "La tienda de los deseos: vegetación exuberante y objetos domésticos oxidados entre proyecciones verdes.",
+      imageWidth: 1803,
+      imageHeight: 856,
       position: 3,
     },
   },

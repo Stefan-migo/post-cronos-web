@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { getContentProvider } from "@/content";
 import { ContactForm } from "@/components/contact/contact-form";
+import { AccordionGallery } from "@/components/gallery/accordion-gallery";
 import { HeroScene } from "@/components/hero/hero-scene";
 import { EditionList } from "@/components/newsletter/edition-list";
 import { SubscribeForm } from "@/components/newsletter/subscribe-form";
@@ -11,8 +12,6 @@ import { absoluteUrl, contactTopics, isHttps } from "@/lib/navigation";
 
 /** Editorial content is re-read so newsletter releases show up without a build. */
 export const revalidate = 300;
-
-const ROOM_ACCENTS = ["text-dystopia", "text-solar", "text-desire"] as const;
 
 export async function generateMetadata(): Promise<Metadata> {
   const provider = getContentProvider();
@@ -51,6 +50,13 @@ export default async function HomePage() {
   ]);
 
   const projectParagraphs = paragraphs(project.content.description);
+  const journeyParagraphs = paragraphs(home.content.journeyIntro);
+  const journeyImageUrl = project.content.journeyImageUrl;
+
+  /* A room without a slug has no page to link to, so it stays out of the accordion. */
+  const linkedRooms = rooms.filter(
+    (room): room is typeof room & { slug: string } => Boolean(room.slug),
+  );
 
   const helmetOverride =
     home.content.helmetUrl && isHttps(home.content.helmetUrl) ? home.content.helmetUrl : undefined;
@@ -142,39 +148,68 @@ export default async function HomePage() {
         </div>
 
         <div className="container-pc pb-20 pt-16 md:pb-28 md:pt-24">
+          {/* Journey block (S17): the plan render carries the dossier text. */}
+          <div>
+            <SectionHeading title="El recorrido" />
 
-          {rooms.length > 0 ? (
-            <div>
-              <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-                <SectionHeading title="Tres salas, un loop" />
-                <p className="prose-pc max-w-md text-sm md:text-right">{home.content.journeyIntro}</p>
+            {journeyImageUrl ? (
+              <figure className="mt-10 overflow-hidden rounded-3xl border border-line bg-night">
+                {/*
+                  The wrapper reserves the render's real 1772:803 ratio, so the
+                  block never shifts when the image lands. On narrow screens a
+                  minimum height keeps the overlay text unclipped at the footer
+                  width (546 CSS px); the image is cropped, never the text.
+                */}
+                <div
+                  className="relative min-h-[22rem] w-full sm:min-h-0"
+                  style={{ aspectRatio: "1772 / 803" }}
+                >
+                  <Image
+                    src={journeyImageUrl}
+                    alt={project.content.journeyImageAlt ?? ""}
+                    fill
+                    sizes="100vw"
+                    className="object-contain object-center"
+                  />
+                  {/* Dark enough for white text at every width, and it keeps the
+                      overlay over the plan's black centre, not the lit corners.
+                      `object-contain` shows the whole plan where the wrapper is
+                      taller than the render; at sm+ the wrapper is the exact
+                      ratio, so contain and cover are identical there. */}
+                  <div aria-hidden="true" className="absolute inset-0 bg-void/60" />
+                  <figcaption className="absolute inset-0 flex items-center justify-center p-5 sm:p-8">
+                    <div className="prose-pc max-w-[34rem] text-center text-starlight">
+                      {journeyParagraphs.map((part) => (
+                        <p key={part.slice(0, 24)}>{part}</p>
+                      ))}
+                    </div>
+                  </figcaption>
+                </div>
+              </figure>
+            ) : (
+              <div className="prose-pc mt-8">
+                {journeyParagraphs.map((part) => (
+                  <p key={part.slice(0, 24)}>{part}</p>
+                ))}
               </div>
+            )}
+          </div>
 
-              <ol className="mt-12 grid gap-px overflow-hidden rounded-3xl border border-line bg-line md:grid-cols-3">
-                {rooms.map((room, index) => {
-                  const accent = ROOM_ACCENTS[index % ROOM_ACCENTS.length];
-                  return (
-                    <li key={room.id} className="group relative bg-void p-7 transition-colors hover:bg-night md:p-9">
-                      <div className="flex items-baseline justify-between gap-4">
-                        <span className={`font-display text-4xl ${accent}`}>
-                          {String(index + 1).padStart(2, "0")}
-                        </span>
-                        <span className="eyebrow">{room.slug}</span>
-                      </div>
-                      <h3 className="mt-8 font-display text-2xl uppercase leading-none text-starlight md:text-3xl">
-                        {room.content.title}
-                      </h3>
-                      <p className="mt-4 text-sm leading-relaxed text-muted">{room.content.summary}</p>
-                      <span
-                        aria-hidden="true"
-                        className={`absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 transition-transform duration-500 group-hover:scale-x-100 ${
-                          index === 0 ? "bg-dystopia" : index === 1 ? "bg-solar" : "bg-desire"
-                        }`}
-                      />
-                    </li>
-                  );
-                })}
-              </ol>
+          {linkedRooms.length > 0 ? (
+            <div className="mt-16 md:mt-20">
+              <AccordionGallery
+                items={linkedRooms.map((room, index) => ({
+                  slug: room.slug,
+                  number: index + 1,
+                  href: `/salas/${room.slug}`,
+                  title: room.content.title,
+                  summary: room.content.summary,
+                  imageUrl: room.content.imageUrl,
+                  imageAlt: room.content.imageAlt,
+                  imageWidth: room.content.imageWidth,
+                  imageHeight: room.content.imageHeight,
+                }))}
+              />
             </div>
           ) : null}
         </div>

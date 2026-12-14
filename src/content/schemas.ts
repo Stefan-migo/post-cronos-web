@@ -187,7 +187,11 @@ export const projectContentSchema = z.strictObject({
 export const roomContentSchema = z.strictObject({
   title: requiredText(100),
   summary: requiredTextarea(600),
-  /** DEVIATION: optional until the media library exists (HC-05). */
+  /**
+   * DEVIATION: the schema keeps these optional until the media library exists
+   * (HC-05), but every seeded room ships all four so its page can render the
+   * photograph without layout shift.
+   */
   imageUrl: optionalMediaUrl,
   imageAlt: optionalText(240),
   imageWidth: positiveInteger.optional(),
@@ -239,6 +243,12 @@ export const processPhotoContentSchema = z.strictObject({
   imageHeight: positiveInteger,
   caption: optionalText(300),
   credit: requiredText(160),
+  /**
+   * Room page the photograph belongs to (S20). Optional on purpose: a photo
+   * without it belongs to no room page and still appears in the general
+   * process gallery, so documents written before this field keep validating.
+   */
+  roomSlug: slugField.optional(),
   position,
 });
 

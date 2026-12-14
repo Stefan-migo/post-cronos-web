@@ -10,9 +10,10 @@ export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const provider = getContentProvider();
-  const [settings, editions] = await Promise.all([
+  const [settings, editions, rooms] = await Promise.all([
     provider.getSiteSettings(),
     provider.listPublicNewsletters(),
+    provider.listRooms(),
   ]);
   const origin = siteOrigin(settings.content.websiteUrl);
 
@@ -23,6 +24,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${origin}/privacidad`, changeFrequency: "yearly", priority: 0.2 },
   ];
 
+  /* One entry per room (S19): the room pages are part of the public site. */
+  const roomRoutes: MetadataRoute.Sitemap = rooms
+    .filter((room): room is typeof room & { slug: string } => Boolean(room.slug))
+    .map((room) => ({
+      url: `${origin}/salas/${room.slug}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    }));
+
   const editionRoutes: MetadataRoute.Sitemap = editions
     .filter((edition) => Boolean(edition.slug))
     .map((edition) => ({
@@ -32,5 +42,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
     }));
 
-  return [...staticRoutes, ...editionRoutes];
+  return [...staticRoutes, ...roomRoutes, ...editionRoutes];
 }

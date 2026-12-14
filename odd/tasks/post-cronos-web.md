@@ -7,7 +7,7 @@ Contracts live in `docs/`; this file tracks delivery. Read until `## Log` before
 
 S1 — Stack. `Usen **Next.js y TypeScript** como base propuesta, salvo que la inspección del proyecto revele una razón concreta para ajustarla.` No CMS, editorial panel, media library or MCP server inside Post-Cronos.
 
-S2 — Public routes. `/` landing, `/escuadrona` team + Hora French + process gallery, `/newsletter` archive and subscription, `/newsletter/[edicion]` edition reading. `Incluyan las páginas auxiliares necesarias para privacidad y gestión de suscripciones.` `No creen páginas individuales para cada sala o integrante sin una necesidad concreta.`
+S2 — Public routes. `/` landing, `/escuadrona` team + Hora French + process gallery, `/newsletter` archive and subscription, `/newsletter/[edicion]` edition reading. `Incluyan las páginas auxiliares necesarias para privacidad y gestión de suscripciones.` ~~`No creen páginas individuales para cada sala o integrante sin una necesidad concreta.`~~ **Superseded by L15**: the user now asks for one page per room. Rooms therefore do create independent pages at `/salas/[slug]` (S19); members still do not.
 
 S3 — Landing order. `1. Hero. 2. Qué es Post-Cronos y recorrido por las tres salas. 3. Introducción a Escuadrona. 4. Suscripción y últimas newsletters públicas. 5. Contacto.` Rooms are `La distopía`, `La utopía` and `La tienda de los deseos`.
 
@@ -37,6 +37,14 @@ S15 — Delivery limits. `No desplieguen públicamente, envíen campañas reales
 
 S16 — Verification. Check mobile, keyboard, reduced motion, long texts, missing images, empty collections and service failures; run the project's appropriate checks.
 
+S17 — Journey block. `imagen con recorrido, con el texto del dossier`. The isometric plan render sits in the muestra section under the board title `EL RECORRIDO`, with the dossier text that already lives in `home.content.journeyIntro`; the image is read from `project.content.journeyImageUrl` / `journeyImageAlt`, fields the schema carried but never rendered.
+
+S18 — Rooms accordion. `Vamos a utilizar este accordeon para las 3 cards de la muestra. Accordion Gallery — https://www.reactbits.dev/components/accordion-gallery (3 placas de imagenes de cada sala y con texto en cada una.)` Three panels, one photograph and one text per room; the expanded panel is the only one showing its text, and keyboard focus plus arrow keys move the expansion. **Deviation, decided in L16:** no `gsap` dependency; the reference animation (flex-grow, tilt, parallax drift, grayscale) is reproduced with CSS transitions and honours `prefers-reduced-motion`.
+
+S19 — Room pages. `Al hacer clic en cada sala que abra una pagina exclusiva para cada sala`. One static page per room at `/salas/[slug]`, slug taken from the `rooms` collection, `generateStaticParams` for the three seeded rooms, `dynamicParams` for anything the CMS publishes later, unknown slug answers 404, every room appears in `sitemap.xml`, and canonical + OG metadata derive from the same editorial source.
+
+S20 — Room page process images. `esta pagina tendra imagenes del proceso (cada una de estas paginas debe ser modificable desde el cms)`. The page renders the room's process photographs from the existing `process-photos` collection through the existing `ProcessGallery`, selected by a new optional `roomSlug` on the photo document — no new CMS model. **Decision L16:** no photographs are seeded, so until the CMS carries them each page shows the gallery's approved empty state (`La selección de fotografías todavía está siendo aprobada.`). S13 applies with full force: no fabricated process photograph.
+
 ## Tasks
 
 | ID | Task | Specs | Route | State |
@@ -51,8 +59,16 @@ S16 — Verification. Check mobile, keyboard, reduced motion, long texts, missin
 | T8 | Contact: classification, validation, honeypot + dwell + rate limit, explicit states | S11 | writer | done |
 | T9 | Auxiliary pages: privacy, subscription management, 404, error, sitemap, robots | S2 | inline | done |
 | T10 | Verification and docs | S16, S12 | inline | done |
+| T11 | Assets: journey plan + three room photographs, optimised and versioned under `public/` | S17, S18 | writer | done |
+| T12 | Content model: room image fields, journey image on project, optional `roomSlug` on process photos, docs | S17, S20 | writer | done |
+| T13 | Journey block in the muestra section: plan render + dossier text | S17 | writer | done |
+| T14 | Rooms accordion (CSS transitions, no gsap) linking each room to its page | S18, S19 | writer | done |
+| T15 | `/salas/[slug]` route, metadata, sitemap and per-room process gallery | S19, S20 | writer | done |
+| T16 | Verification, browser check and ship | S16 | inline | done |
 
 Commits: the working copy is not a Git repository (`.git` absent at session start), so work-unit commits are not available. Tracked as a pending decision for the user, not as a delivered step.
+
+Commits for T11–T16, branch `feat/muestra-salas` (14 dic 2026): `71cc0a6` content model + assets (222 authored lines) · `53ec573` landing: recorrido plan and accordion · `a7f2858` room pages + sitemap. 668 authored lines in total across 15 files, so if this ships as chained pull requests the slice boundary sits between the content/assets commit and the landing commit.
 
 ## Log
 
@@ -320,3 +336,33 @@ L14 — Infraestructura cerrada y verificada (11 dic 2026):
 - Envío humano como `contacto@`: Resend por SMTP desde Gmail («Enviar como», `smtp.resend.com`:465, usuario `resend`, la API key como contraseña).
 - PENDIENTE DIFERIDO: diseño de los correos, hasta tener los recursos definitivos. Registrado en `docs/DECISIONS.md` como pendiente 9.
 - Riesgo abierto: hay trabajo sin commitear en `main`, mezclado con el del agente del hero. Ver aviso al usuario.
+
+L15 — Requirement change, requested verbatim by the user, 14 dic 2026:
+
+> Sobre la muestra:
+> - imagen con recorrido, con el texto del dossier. [Image #1] [Image #2] 
+> - Vamos a utilizar este accordeon para las 3 cards de la muestra. Accordion Gallery — https://www.reactbits.dev/components/accordion-gallery (3 placas de imagenes de cada sala y con texto en cada una. ) aqui las fotos de cada sala para el acordeon: [Image #3] [Image #4] [Image #5] . aqui los textos [Image #6] [Image #7] [Image #8] .
+> - Al hacer clic en cada sala que abra una pagina exclusiva para cada sala esta pagina tendra imagenes del proceso (cada una de estas paginas debe ser modificable desde el cms)
+
+This reverses the second half of S2. Only that spec is rewritten; S3 and the rest stand.
+
+L16 — Decisions and evidence for T11–T15, 14 dic 2026:
+
+- **Room copy needs no change.** The three texts in the boards are already in `seeds/rooms.ts` verbatim, and the journey text in board #2 is already `home.content.journeyIntro` verbatim. This work is image, interaction and routing only.
+- **Asset mapping, verified by opening each file** (folder `docs/fotos render-20261214T030752Z-1-001/fotos render/`, gitignored source material; copies go to `public/`): board #1 plan = `Captura de pantalla 2026-11-01 215039.png` (1772×803); La distopía = `sala1.png` (1920×1080); La utopía = `sala3.png` (1418×790); La tienda de los deseos = `sala2.png` (1803×856). Note the file numbering does not follow the room order: `sala3` is the utopía and `sala2` is the tienda.
+- **No `gsap`.** The React Bits component is shipped with `gsap@^3.13.0` and animates only `flex-grow`, `rotateY`/`rotateX`, a small `x`/`y` parallax drift, a grayscale filter and caption opacity. All of that is a CSS `transition`, so adding a ~70 KB animation library to a three-panel accordion is not justified (S18).
+- **Caption superset.** The reference caption is a single `whitespace-nowrap` label with `text-overflow: ellipsis`; the user asks for each room's text, so the project version shows title + summary on the expanded panel. The reference also swallows the click on an inactive panel (`preventDefault` + activate); here every panel is a link so the click opens the room page (S19), which is what the user asked for.
+- **`process-photos` gains `roomSlug`** instead of a new document type. The CMS contract only answers the models hardcoded in `handcode.ts` (`home`, `project`, `rooms`, `team`, `artist`, `process-photos`); a new collection would need work on the CMS side, and the room pages do not need it.
+- **No initial process photographs** (user decision): every room page is wired to the collection and shows `ProcessGallery`'s approved empty state until photographs arrive from the CMS.
+
+L17 — Evidence for T11–T16, 14 dic 2026:
+
+- `npm run verify` exit 0: typecheck clean, 11 test files / 81 tests passed, `next build` compiled, and the route table lists `● /salas/la-distopia`, `● /salas/la-utopia`, `● /salas/la-tienda-de-los-deseos` as SSG under `/salas/[slug]`.
+- Assets written: `public/salas/la-distopia.webp` 1920×1080 168 KB, `la-utopia.webp` 1418×790 23 KB, `la-tienda-de-los-deseos.webp` 1803×856 194 KB, `public/muestra/recorrido-planta.webp` 1772×803 20 KB — native width, WebP q82, no upscaling.
+- Landing (curl + browser): `recorrido-planta` present once, `El recorrido` present, the three `/salas/*` links present, `Tres salas, un loop` gone. Journey wrapper measures 1134×514 at 1886 CSS px (exact 1772:803) and 489×352 at 546 px where `object-contain` keeps the whole plan inside the min-height instead of cropping the lit corners.
+- Parent change to the delivered code: `object-cover` → `object-contain` on the plan, because at 546 px cover kept only 63% of the width and cut both lit rooms. Identical at sm+ where the wrapper is the exact ratio.
+- Accordion: at 1886 px three panels with one expanded showing title + summary and the other two tilted, grayscale, carrying a vertical label; at 546 px the three stack as cards that always show title and summary, `aria-label` = `Sala 01: La distopía` etc. Expansion is React state on `onMouseEnter`/`onFocus` — there are no `hover:`/`focus-within:` CSS rules, which is what the reference does too.
+- Room page (curl + browser): `/salas/la-distopia` 200 with `← El recorrido`, `SALA 01`, `LA DISTOPÍA`, the summary, `PROCESO` with the approved empty state and `SIGUIENTE SALA — LA UTOPÍA`. `/salas/no-existe` answers 404. `/sitemap.xml` lists the three room URLs.
+- Also removed the now-false `Imágenes de las tres salas.` entry from `LAUNCH_BLOCKERS`; the launch gate only asserts the list is non-empty, so nothing weakened.
+
+

@@ -38,7 +38,6 @@ export const PENDING_STATEMENT = "Statement pendiente de aprobación.";
 export const LAUNCH_BLOCKERS: readonly string[] = [
   "Statements y retratos de la Escuadrona (nómina, roles y derechos de imagen a confirmar).",
   "Fotografías del proceso con texto alternativo y crédito obligatorio.",
-  "Imágenes de las tres salas.",
   "Confirmación de sede, julio de 2027, correo de contacto, dominio e Instagram.",
   "Licencia de la fotografía del campo estrellado: `public/hero/campo-estrellado.jpg` es el mismo archivo de stock que se había retirado, sólo renombrado. Confirmar su licencia o reemplazarlo por un campo generado propio.",
   "Derechos de las imágenes de obras citadas en el dossier y créditos de las fotografías del proceso.",

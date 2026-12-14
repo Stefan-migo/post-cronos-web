@@ -60,7 +60,9 @@ Julio de 2027 y Museo Evita Palacio Ferreyra están confirmados por el proyecto 
 
 Campos: `title`* (text, 100), `slug`* (slug, 100), `summary`* (textarea, 600), `imageUrl`* (url), `imageAlt`* (text, 240), `imageWidth`* y `imageHeight`* (number, enteros positivos), `position`* (number).
 
-Tres entradas iniciales: La distopía, La utopía y La tienda de los deseos. Se presentan dentro del inicio; sus slugs son identificadores/anchors, no crean páginas independientes. Una colección vacía omite el recorrido en desarrollo; en lanzamiento es un incumplimiento del contenido requerido.
+Tres entradas iniciales: La distopía, La utopía y La tienda de los deseos. En las tres salas sembradas `imageUrl`, `imageAlt`, `imageWidth` e `imageHeight` son obligatorios en la práctica: cada sala se publica con su fotografía y sus dimensiones reales, que evitan el salto de maquetación. El esquema los mantiene opcionales para una entrada del CMS sin medios todavía, y toda entrada que los declare debe apuntar a un archivo existente bajo `public/`.
+
+Cada sala se publica en `/salas/<slug>`: el slug es la URL de la página de la sala, no un ancla del inicio. Una colección vacía omite el recorrido en desarrollo; en lanzamiento es un incumplimiento del contenido requerido.
 
 ### `team` — Escuadrona · collection · v1
 
@@ -89,7 +91,9 @@ Campos: `name`* (text, 100), `bio`* (textarea, 1800), `imageUrl` (url), `imageAl
 
 ### `processPhotos` — Galería del proceso · collection · v1
 
-Campos: `title`* (text, 120; etiqueta editorial), `imageUrl`* (url), `imageAlt`* (text, 240), `imageWidth`* y `imageHeight`* (number, enteros positivos), `caption` (textarea, 300), `credit`* (text, 160), `position`* (number).
+Campos: `title`* (text, 120; etiqueta editorial), `imageUrl`* (url), `imageAlt`* (text, 240), `imageWidth`* y `imageHeight`* (number, enteros positivos), `caption` (textarea, 300), `credit`* (text, 160), `roomSlug` (slug, 120), `position`* (number).
+
+`roomSlug` es opcional y nombra la sala a cuya página pertenece la fotografía; su valor es el slug de la colección `rooms`, sin URL ni título. Una fotografía sin `roomSlug` no pertenece a ninguna página de sala y sigue apareciendo en la galería general del proceso. No crea un modelo nuevo: la página de cada sala filtra esta misma colección.
 
 Una fotografía por documento. Cero fotos: ocultar galería; una: imagen estática; varias: Flex Carousel, con pausa y alternativa de navegación accesible. La publicación editorial decide qué fotos aparecen. La subida a R2 depende de la futura biblioteca de HandCode.
 
