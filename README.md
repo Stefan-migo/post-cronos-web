@@ -88,6 +88,23 @@ por Git).
 | `/privacidad` | Tratamiento de datos (versión preliminar). |
 | `/suscripcion` | Confirmar, baja y estado de la suscripción. |
 | `/sitemap.xml`, `/robots.txt` | Sólo rutas y ediciones públicas. |
+| `/construccion` | Página de sitio sin lanzar: hero + «Página en construcción», sin header ni footer. |
+
+## Modo en construcción
+
+Mientras el sitio no se lanza, los dominios de producción (`postcronos.com` y `www.postcronos.com`)
+muestran sólo `/construccion`: el hero de la landing más el texto «Página en construcción», sin header,
+sin footer y sin lecturas al CMS. Cualquier otro host —las URLs de preview de Vercel, los alias por rama
+y `localhost`— sigue mostrando el sitio completo, así que el trabajo avanza en `main` sin ramas
+divergentes.
+
+El portón es [`src/proxy.ts`](src/proxy.ts): compara el header `Host` contra la lista de dominios de
+producción y reescribe; no toca `api`, `studio`, `_next`, `robots.txt`, `sitemap.xml` ni los iconos.
+
+- **Publicar el sitio real**: borrar `src/proxy.ts` (o el commit que lo agregó) y desplegar.
+- **Dominios en Vercel**: `postcronos.com` como canónico y `www.postcronos.com` redirigido a él (308).
+- **Preview URLs**: activar Deployment Protection (Vercel Authentication) en el proyecto si el trabajo
+  en curso no debe quedar accesible con el solo link.
 
 ## Arquitectura de contenido
 
