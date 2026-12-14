@@ -164,6 +164,15 @@ const NEWSLETTERS_QUERY = `*[_type == "newsletterEdition"] | order(_id asc){
         "width": asset->metadata.dimensions.width,
         "height": asset->metadata.dimensions.height,
         alt, caption, credit
+      },
+      _type == "newsletterGallery" => {
+        columns,
+        "images": images[]{
+          "src": asset->url,
+          "width": asset->metadata.dimensions.width,
+          "height": asset->metadata.dimensions.height,
+          alt, caption, credit
+        }
       }
     }
   }
@@ -231,6 +240,36 @@ function portableTextToBlocks(raw: unknown): unknown[] {
         height: node.height,
         caption: node.caption ?? undefined,
         credit: node.credit,
+      });
+      continue;
+    }
+
+    if (type === "newsletterGallery") {
+      flushList();
+      const rawImages = Array.isArray(node.images) ? node.images : [];
+      const images = rawImages
+        .filter(
+          (image): image is Record<string, unknown> =>
+            image !== null && typeof image === "object",
+        )
+        .map((image) => {
+          const caption =
+            typeof image.caption === "string" && image.caption.trim().length > 0
+              ? image.caption
+              : undefined;
+          return {
+            src: image.src,
+            alt: image.alt,
+            width: image.width,
+            height: image.height,
+            ...(caption ? { caption } : {}),
+            credit: image.credit,
+          };
+        });
+      blocks.push({
+        kind: "gallery",
+        columns: Number(node.columns) === 2 ? 2 : 3,
+        images,
       });
       continue;
     }

@@ -62,6 +62,15 @@ const EDITION_QUERY = `*[_type == "newsletterEdition" && slug.current == $slug][
       "width": asset->metadata.dimensions.width,
       "height": asset->metadata.dimensions.height,
       alt, caption, credit
+    },
+    _type == "newsletterGallery" => {
+      columns,
+      "images": images[]{
+        "src": asset->url,
+        "width": asset->metadata.dimensions.width,
+        "height": asset->metadata.dimensions.height,
+        alt, caption, credit
+      }
     }
   }
 }`;
@@ -325,6 +334,36 @@ function portableTextToBlocks(raw: unknown): NewsletterBlock[] {
         height: typeof node.height === "number" ? node.height : 1,
         ...(caption ? { caption } : {}),
         credit: typeof node.credit === "string" ? node.credit : "",
+      });
+      continue;
+    }
+
+    if (node._type === "newsletterGallery") {
+      flushList();
+      const rawImages = Array.isArray(node.images) ? node.images : [];
+      const images = rawImages
+        .filter(
+          (image): image is Record<string, unknown> =>
+            image !== null && typeof image === "object",
+        )
+        .map((image) => {
+          const caption =
+            typeof image.caption === "string" && image.caption.trim().length > 0
+              ? image.caption
+              : undefined;
+          return {
+            src: typeof image.src === "string" ? image.src : "",
+            alt: typeof image.alt === "string" ? image.alt : "",
+            width: typeof image.width === "number" ? image.width : 1,
+            height: typeof image.height === "number" ? image.height : 1,
+            ...(caption ? { caption } : {}),
+            credit: typeof image.credit === "string" ? image.credit : "",
+          };
+        });
+      blocks.push({
+        kind: "gallery",
+        columns: Number(node.columns) === 2 ? 2 : 3,
+        images,
       });
       continue;
     }

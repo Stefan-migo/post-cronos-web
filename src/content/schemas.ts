@@ -361,6 +361,24 @@ export const newsletterBlockSchema = z.discriminatedUnion("kind", [
     caption: optionalText(300),
     credit: requiredText(160),
   }),
+  // Ordered photo grid (S43): 2 or 3 columns, 2 to 9 images, one shared caption line.
+  z.strictObject({
+    kind: z.literal("gallery"),
+    columns: z.union([z.literal(2), z.literal(3)]),
+    images: z
+      .array(
+        z.strictObject({
+          src: mediaUrl,
+          alt: requiredText(240),
+          width: positiveInteger,
+          height: positiveInteger,
+          caption: optionalText(300),
+          credit: requiredText(160),
+        }),
+      )
+      .min(2)
+      .max(9),
+  }),
 ]);
 
 export const newsletterContentSchema = z

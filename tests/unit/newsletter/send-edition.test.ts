@@ -309,4 +309,63 @@ describe("newsletter edition send", () => {
     expect(harness.resend).toHaveLength(0);
     expect(store.listCalls).toBe(0);
   });
+
+  it("maps a newsletterGallery node and renders the gallery images into the email", async () => {
+    const harness = createFetchHarness({
+      edition: () => ({
+        ...BASE_EDITION,
+        body: [
+          { _type: "block", style: "normal", children: [{ text: "Antes de la galería" }] },
+          {
+            _type: "newsletterGallery",
+            columns: "3",
+            images: [
+              {
+                src: "https://cdn.sanity.io/images/project/production/g1.jpg",
+                width: 1200,
+                height: 800,
+                alt: "Foto uno",
+                caption: "Pie uno",
+                credit: "Fotografía: Escuadrona",
+              },
+              {
+                src: "https://cdn.sanity.io/images/project/production/g2.jpg",
+                width: 800,
+                height: 1200,
+                alt: "Foto dos",
+                caption: "  ",
+                credit: "Fotografía: Escuadrona",
+              },
+              {
+                src: "https://cdn.sanity.io/images/project/production/g3.jpg",
+                width: 1600,
+                height: 900,
+                alt: "Foto tres",
+                credit: "Archivo",
+              },
+            ],
+          },
+        ],
+      }),
+    });
+    const store = new StubStore(["a@test.com"]);
+
+    const result = await sendEdition({ slug: "edicion-prueba" }, dependencies(harness.fetchImpl, store));
+    expect(result).toEqual({ status: "sent", sent: 1, failed: 0 });
+    expect(harness.resend).toHaveLength(1);
+    const html = String(harness.resend[0]!.body.html);
+    const text = String(harness.resend[0]!.body.text);
+
+    expect(html).toContain('role="presentation"');
+    expect(html).toContain('src="https://cdn.sanity.io/images/project/production/g1.jpg"');
+    expect(html).toContain('src="https://cdn.sanity.io/images/project/production/g2.jpg"');
+    expect(html).toContain('src="https://cdn.sanity.io/images/project/production/g3.jpg"');
+    expect(html).toContain('alt="Foto uno"');
+    expect(html).toContain('alt="Foto dos"');
+    expect(html).toContain('alt="Foto tres"');
+    expect(html).toContain("Pie uno · Fotografía: Escuadrona · Archivo");
+    expect(html).not.toContain("  ·");
+    expect(text).toContain("[Galería: Foto uno · Foto dos · Foto tres]");
+    expect(text).toContain("Pie uno · Fotografía: Escuadrona · Archivo");
+  });
 });
