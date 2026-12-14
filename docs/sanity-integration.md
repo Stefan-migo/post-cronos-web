@@ -86,7 +86,9 @@ Un fallo del CMS o un documento inválido produce un error visible (`ContentUnav
 
 ## Cargar los seeds: `npm run seed:sanity`
 
-Con las credenciales de escritura exportadas en el entorno:
+El runner lee `.env` y `.env.local` de la raíz del repo (gana `.env.local`; las variables ya
+exportadas en el entorno mandan sobre los archivos), así que alcanza con tener las credenciales
+escritas en `.env.local`:
 
 ```bash
 npm run seed:sanity

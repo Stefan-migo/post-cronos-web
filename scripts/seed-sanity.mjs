@@ -4,9 +4,14 @@
  * Empaqueta `scripts/seed-sanity.ts` con esbuild usando el tsconfig del repo
  * (para que resuelvan los alias `@/`), ejecuta el bundle en un directorio
  * temporal del sistema y lo borra al terminar. No imprime credenciales.
+ *
+ * El bundle corre con `--env-file` sobre los `.env` que existan en la raíz
+ * (`.env` y después `.env.local`, que gana si repite una clave), así que
+ * `NEXT_PUBLIC_SANITY_*` y `SANITY_API_WRITE_TOKEN` se toman de `.env.local`
+ * sin exportarlos a mano. Las variables ya presentes en el entorno mandan.
  */
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -35,7 +40,13 @@ try {
     },
   });
 
-  const result = spawnSync(process.execPath, [outfile], {
+  // Node no lee `.env.local` por su cuenta: se lo pasamos al hijo. Los archivos
+  // van en orden de menor a mayor prioridad; el entorno del shell manda sobre los dos.
+  const envFiles = [".env", ".env.local"]
+    .filter((file) => existsSync(path.join(root, file)))
+    .map((file) => `--env-file=${file}`);
+
+  const result = spawnSync(process.execPath, [...envFiles, outfile], {
     cwd: root,
     stdio: "inherit",
     env: process.env,
