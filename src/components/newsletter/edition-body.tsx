@@ -7,7 +7,11 @@ function galleryCaptionLine(block: GalleryBlock): string {
     .map((image) => image.caption?.trim())
     .filter((caption): caption is string => Boolean(caption));
   const credits = Array.from(
-    new Set(block.images.map((image) => image.credit.trim()).filter((credit) => credit.length > 0)),
+    new Set(
+      block.images
+        .map((image) => image.credit?.trim())
+        .filter((credit): credit is string => Boolean(credit)),
+    ),
   );
   return [...captions, ...credits].join(" · ");
 }
@@ -62,10 +66,12 @@ export function EditionBody({ blocks }: { blocks: readonly NewsletterBlock[] }) 
                   decoding="async"
                   className="h-auto w-full rounded-lg"
                 />
-                <figcaption className="mt-2 text-sm leading-relaxed text-muted">
-                  {block.caption ? <>{block.caption} </> : null}
-                  <span>{block.credit}</span>
-                </figcaption>
+                {block.caption || block.credit ? (
+                  <figcaption className="mt-2 text-sm leading-relaxed text-muted">
+                    {block.caption ? <>{block.caption} </> : null}
+                    {block.credit ? <span>{block.credit}</span> : null}
+                  </figcaption>
+                ) : null}
               </figure>
             );
           case "gallery": {
@@ -88,9 +94,11 @@ export function EditionBody({ blocks }: { blocks: readonly NewsletterBlock[] }) 
                     />
                   ))}
                 </div>
-                <figcaption className="mt-2 text-sm leading-relaxed text-muted">
-                  {captionLine}
-                </figcaption>
+                {captionLine ? (
+                  <figcaption className="mt-2 text-sm leading-relaxed text-muted">
+                    {captionLine}
+                  </figcaption>
+                ) : null}
               </figure>
             );
           }
