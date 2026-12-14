@@ -60,9 +60,10 @@ export async function generateMetadata({
 export default async function EditionPage({ params }: { params: Promise<{ edicion: string }> }) {
   const { edicion } = await params;
   const provider = getContentProvider();
-  const [edition, settings] = await Promise.all([
+  const [edition, settings, page] = await Promise.all([
     provider.getPublicNewsletterBySlug(edicion),
     provider.getSiteSettings(),
+    provider.getNewsletterPage(),
   ]);
 
   if (!edition) notFound();
@@ -74,7 +75,7 @@ export default async function EditionPage({ params }: { params: Promise<{ edicio
       <article className="bg-void pb-20 pt-24 md:pb-28 md:pt-32">
         <div className="container-pc max-w-3xl">
           <Link href="/newsletter" className="eyebrow link-underline">
-            ← Archivo
+            {page.content.editionBackLabel}
           </Link>
 
           <header className="mt-8 border-b border-line/60 pb-10">
@@ -107,14 +108,14 @@ export default async function EditionPage({ params }: { params: Promise<{ edicio
           </div>
 
           <footer className="mt-16 border-t border-line/60 pt-10">
-            <p className="eyebrow">Seguir leyendo</p>
+            <p className="eyebrow">{page.content.editionContinueLabel}</p>
             <div className="mt-5">
               <SubscribeForm source="edition-page" fallbackEmail={settings.content.contactEmail} compact />
             </div>
             <p className="mt-6 text-sm text-muted">
-              Esta edición también se envió por correo. Si cambiaste de opinión,{" "}
+              {page.content.editionClosingNote} {page.content.editionManagePrompt}{" "}
               <Link href="/suscripcion" className="link-underline text-starlight">
-                gestioná tu suscripción
+                {page.content.editionManageLabel}
               </Link>
               .
             </p>

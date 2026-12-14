@@ -71,7 +71,11 @@ export async function generateMetadata({
 export default async function RoomPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const provider = getContentProvider();
-  const [rooms, photos] = await Promise.all([provider.listRooms(), provider.listProcessPhotos()]);
+  const [rooms, photos, settings] = await Promise.all([
+    provider.listRooms(),
+    provider.listProcessPhotos(),
+    provider.getSiteSettings(),
+  ]);
 
   const index = rooms.findIndex((room) => room.slug === slug);
   const room = rooms[index];
@@ -114,7 +118,11 @@ export default async function RoomPage({ params }: { params: Promise<{ slug: str
         <p className="prose-pc max-w-2xl text-lg text-starlight">{room.content.summary}</p>
       </div>
 
-      <ProcessGallery photos={roomPhotos} />
+      <ProcessGallery
+        photos={roomPhotos}
+        title={settings.content.processTitle}
+        subtitle={settings.content.processSubtitle}
+      />
 
       {nextSlug ? (
         <div className="container-pc">

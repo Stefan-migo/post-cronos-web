@@ -17,7 +17,9 @@ export const projectSeed: ProjectDocument = {
     description:
       "Un laboratorio social sobre el tiempo convertido en una muestra.\n\nPost-Cronos es una instalación inmersiva de Hora French que imagina cómo podría ser Córdoba en el año 2060. Tiende un puente entre los miedos y las esperanzas actuales y la Córdoba posible de 2060. Fusiona arte tradicional, diseño especulativo y tecnología inmersiva para convertir el Palacio Ferreyra en una máquina del tiempo.\n\nEl lugar que conocías sigue ahí, pero ya no lo reconocés: el recorrido combina arte, tecnología y participación colectiva para pensar qué futuro queremos construir.\n\nPost-Cronos parte de la simple idea de que, para construir el futuro, primero hay que dibujarlo. La muestra propone imaginar futuros deseables, de una forma lúdica e inmersiva, y hacerlo en comunidad.\n\nEn la muestra, el público deja de ser espectador para convertirse en co-creador de su propio destino.",
     venue: "Museo Evita Palacio Ferreyra",
+    venueCaption: "Sede",
     dateLabel: "Julio 2027",
+    dateCaption: "Fecha",
     quote: "No podemos crear lo que no podemos imaginar primero.",
     quoteSource: "Dunne & Raby",
     closingLine: "Es una invitación, no una advertencia.",

@@ -9,7 +9,7 @@ import { PENDING_STATEMENT } from "./provenance";
  *
  * Assistants, tutorship and the professional-practice students are credits, not
  * cards: `docs/content-models.md` forbids turning every credit into a profile.
- * They stay listed in `credits.ts`.
+ * They stay listed in `seeds/escuadrona-page.ts`.
  */
 export const teamSeeds: TeamDocument[] = [
   {

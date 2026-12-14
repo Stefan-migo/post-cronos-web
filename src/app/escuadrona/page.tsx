@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { getContentProvider } from "@/content";
-import { credits } from "@/content/credits";
 import { PLACEHOLDERS } from "@/content/seeds/provenance";
 import { ArtistFeature } from "@/components/gallery/artist-feature";
 import { ProcessGallery } from "@/components/gallery/process-gallery";
@@ -32,11 +32,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function EscuadronaPage() {
   const provider = getContentProvider();
-  const [home, artist, team, photos] = await Promise.all([
-    provider.getHomeContent(),
+  const [page, artist, team, photos, settings] = await Promise.all([
+    provider.getEscuadronaPage(),
     provider.getArtist(),
     provider.listTeam(),
     provider.listProcessPhotos(),
+    provider.getSiteSettings(),
   ]);
 
   const pendingMembers = team.filter((member) => member.id in PLACEHOLDERS).length;
@@ -47,27 +48,36 @@ export default async function EscuadronaPage() {
 
   return (
     <>
-      <section className="border-b border-line/60 bg-void pb-16 pt-28 md:pb-24 md:pt-36">
+      <section className="relative isolate overflow-hidden border-b border-line/60 bg-void pb-16 pt-28 md:pb-24 md:pt-36">
+        {page.content.backgroundUrl ? (
+          <>
+            <Image
+              src={page.content.backgroundUrl}
+              alt={page.content.backgroundAlt ?? ""}
+              fill
+              sizes="100vw"
+              className="-z-10 object-cover object-center"
+            />
+            <div aria-hidden="true" className="absolute inset-0 -z-10 bg-void/70" />
+          </>
+        ) : null}
         <div className="container-pc">
-          <p className="eyebrow">Hora French · Post-Cronos</p>
-          <h1 className="display-xl mt-6 max-w-[14ch] text-starlight">Escuadrona</h1>
-          <p className="prose-pc mt-8 text-lg">{home.content.teamIntro}</p>
+          <p className="eyebrow">{page.content.eyebrow}</p>
+          <h1 className="display-xl mt-6 max-w-[14ch] text-starlight">{page.content.heading}</h1>
+          <p className="prose-pc mt-8 text-lg">{page.content.intro}</p>
         </div>
       </section>
 
       <section className="border-b border-line/60 bg-night py-20 md:py-28">
         <div className="container-pc">
-          <ArtistFeature artist={artist} role="Dirección" />
+          <ArtistFeature artist={artist} role={page.content.artistRoleLabel} />
         </div>
       </section>
 
       <section className="bg-void py-20 md:py-28">
         <div className="container-pc">
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-            <SectionHeading
-              title="Quiénes construyen Post-Cronos"
-              lede="Cada tarjeta se abre con clic, toque o teclado. Solo una puede estar abierta a la vez."
-            />
+            <SectionHeading title={page.content.teamGridTitle} lede={page.content.teamGridLede} />
             <p className="eyebrow md:text-right">{team.length} personas</p>
           </div>
 
@@ -88,14 +98,18 @@ export default async function EscuadronaPage() {
       {/* The gallery owns its own section heading so the 0 / 1 / many states
           stay consistent; wrapping it again would duplicate the title. */}
       <section className="border-t border-line/60 bg-night">
-        <ProcessGallery photos={photos} />
+        <ProcessGallery
+          photos={photos}
+          title={settings.content.processTitle}
+          subtitle={settings.content.processSubtitle}
+        />
       </section>
 
       <section className="border-t border-line/60 bg-void py-20 md:py-28">
         <div className="container-pc">
-          <SectionHeading title="Créditos" />
+          <SectionHeading title={page.content.creditsTitle} />
           <dl className="mt-12 grid gap-x-12 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
-            {credits.map((group) => (
+            {page.content.credits.map((group) => (
               <div key={group.label} className="border-t border-line/60 pt-4">
                 <dt className="eyebrow">{group.label}</dt>
                 <dd className="mt-2 text-sm leading-relaxed text-starlight">

@@ -28,8 +28,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function NewsletterPage() {
   const provider = getContentProvider();
-  const [home, editions, settings] = await Promise.all([
-    provider.getHomeContent(),
+  const [page, editions, settings] = await Promise.all([
+    provider.getNewsletterPage(),
     provider.listPublicNewsletters(),
     provider.getSiteSettings(),
   ]);
@@ -39,15 +39,12 @@ export default async function NewsletterPage() {
       <section className="border-b border-line/60 bg-void pb-16 pt-28 md:pb-24 md:pt-36">
         <div className="container-pc grid gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-20">
           <div>
-            <SectionHeading title="Cartas desde 2060" />
-            <p className="prose-pc mt-6">{home.content.newsletterIntro}</p>
+            <SectionHeading title={page.content.heading} />
+            <p className="prose-pc mt-6">{page.content.intro}</p>
           </div>
           <div className="lg:pt-6">
             <SubscribeForm source="newsletter-page" fallbackEmail={settings.content.contactEmail} />
-            <p className="mt-6 text-xs leading-relaxed text-muted/80">
-              La suscripción se confirma por correo. Hasta que confirmes el enlace, no recibís ninguna
-              edición. El acceso con Google no es necesario y no otorga ningún permiso editorial.
-            </p>
+            <p className="mt-6 text-xs leading-relaxed text-muted/80">{page.content.note}</p>
           </div>
         </div>
       </section>
@@ -55,7 +52,7 @@ export default async function NewsletterPage() {
       <section className="bg-void py-20 md:py-28">
         <div className="container-pc">
           <div className="flex flex-col gap-3 md:flex-row md:items-baseline md:justify-between">
-            <h2 className="display-md text-starlight">Archivo</h2>
+            <h2 className="display-md text-starlight">{page.content.archiveTitle}</h2>
             <p className="eyebrow">{editions.length} ediciones públicas</p>
           </div>
           <div className="mt-10">

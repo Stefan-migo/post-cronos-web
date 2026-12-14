@@ -141,9 +141,19 @@ export const homeContentSchema = z.strictObject({
   title: requiredText(100),
   tagline: requiredTextarea(240),
   projectIntro: requiredTextarea(1200),
+  journeyTitle: requiredText(120),
   journeyIntro: requiredTextarea(500),
+  roomsCtaLabel: requiredText(80),
+  teamTitle: requiredText(120),
   teamIntro: requiredTextarea(500),
+  teamCtaLabel: requiredText(120),
+  newsletterTitle: requiredText(120),
   newsletterIntro: requiredTextarea(400),
+  newsletterListTitle: requiredText(120),
+  newsletterCtaLabel: requiredText(80),
+  contactTitle: requiredText(160),
+  contactLede: requiredTextarea(600),
+  contactMailtoLabel: requiredText(160),
   /**
    * DEVIATION: the inventory marks the four hero asset URLs required. They are
    * optional editorial overrides: absent means use the definitive local helmet
@@ -167,7 +177,9 @@ export const projectContentSchema = z.strictObject({
   title: requiredText(120),
   description: requiredTextarea(2000),
   venue: optionalText(160),
+  venueCaption: requiredText(60),
   dateLabel: optionalText(120),
+  dateCaption: requiredText(60),
   visitInfo: optionalText(600),
   journeyImageUrl: optionalMediaUrl,
   journeyImageAlt: optionalText(240),
@@ -262,10 +274,55 @@ export const siteSettingsContentSchema = z.strictObject({
   instagramUrl: optionalWebUrl,
   websiteUrl: webUrl,
   footerCredit: optionalText(300),
+  processTitle: requiredText(120),
+  processSubtitle: optionalText(300),
   teamSeoTitle: requiredText(70),
   newsletterSeoTitle: requiredText(70),
   teamSeoDescription: requiredText(180),
   newsletterSeoDescription: requiredText(180),
+});
+
+// ---------------------------------------------------------------------------
+// escuadronaPage — singleton (copy and credits of /escuadrona)
+// ---------------------------------------------------------------------------
+
+/**
+ * Credits are not profiles (see seeds/team.ts): one entry per technical credit
+ * line, kept in editorial order. `position` is implicit: array order wins.
+ */
+export const creditGroupSchema = z.strictObject({
+  label: requiredText(160),
+  people: z.array(requiredText(200)).min(1).max(20),
+  note: optionalText(300),
+});
+
+export const escuadronaPageContentSchema = z.strictObject({
+  eyebrow: requiredText(120),
+  heading: requiredText(120),
+  intro: requiredTextarea(500),
+  artistRoleLabel: requiredText(120),
+  teamGridTitle: requiredText(160),
+  teamGridLede: requiredTextarea(400),
+  creditsTitle: requiredText(120),
+  backgroundUrl: optionalMediaUrl,
+  backgroundAlt: optionalText(240),
+  credits: z.array(creditGroupSchema).min(1).max(60),
+});
+
+// ---------------------------------------------------------------------------
+// newsletterPage — singleton (copy and labels of /newsletter)
+// ---------------------------------------------------------------------------
+
+export const newsletterPageContentSchema = z.strictObject({
+  heading: requiredText(140),
+  intro: requiredTextarea(400),
+  note: requiredTextarea(400),
+  archiveTitle: requiredText(80),
+  editionBackLabel: requiredText(80),
+  editionContinueLabel: requiredText(80),
+  editionClosingNote: requiredTextarea(300),
+  editionManagePrompt: requiredText(120),
+  editionManageLabel: requiredText(120),
 });
 
 // ---------------------------------------------------------------------------
@@ -329,6 +386,8 @@ export const teamDocumentSchema = documentSchema(teamContentSchema);
 export const artistDocumentSchema = documentSchema(artistContentSchema);
 export const processPhotoDocumentSchema = documentSchema(processPhotoContentSchema);
 export const siteSettingsDocumentSchema = documentSchema(siteSettingsContentSchema);
+export const escuadronaPageDocumentSchema = documentSchema(escuadronaPageContentSchema);
+export const newsletterPageDocumentSchema = documentSchema(newsletterPageContentSchema);
 export const newsletterDocumentSchema = documentSchema(newsletterContentSchema);
 
 /** Editorially ordered collections: `position` ascending, ties broken by id. */

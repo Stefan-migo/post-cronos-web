@@ -137,7 +137,7 @@ export default async function HomePage() {
                 <dl className="mt-14 grid gap-6 border-y border-starlight/20 py-8 sm:grid-cols-2">
                   {project.content.dateLabel ? (
                     <div>
-                      <dt className="eyebrow">Fecha</dt>
+                      <dt className="eyebrow">{project.content.dateCaption}</dt>
                       <dd className="mt-2 font-display text-xl uppercase text-starlight">
                         {project.content.dateLabel}
                       </dd>
@@ -145,7 +145,7 @@ export default async function HomePage() {
                   ) : null}
                   {project.content.venue ? (
                     <div>
-                      <dt className="eyebrow">Sede</dt>
+                      <dt className="eyebrow">{project.content.venueCaption}</dt>
                       <dd className="mt-2 font-display text-xl uppercase text-starlight">
                         {project.content.venue}
                       </dd>
@@ -161,7 +161,7 @@ export default async function HomePage() {
           {/* Journey block (S17): the plan render carries the dossier text. */}
           <div>
             <Reveal>
-              <SectionHeading title="El recorrido" />
+              <SectionHeading title={home.content.journeyTitle} />
             </Reveal>
 
             {journeyImageUrl ? (
@@ -214,6 +214,7 @@ export default async function HomePage() {
           {linkedRooms.length > 0 ? (
             <Reveal delay={1} className="mt-16 md:mt-20">
               <AccordionGallery
+                ctaLabel={home.content.roomsCtaLabel}
                 items={linkedRooms.map((room, index) => ({
                   slug: room.slug,
                   number: index + 1,
@@ -234,14 +235,14 @@ export default async function HomePage() {
       {/* 3. Escuadrona */}
       <section className="border-t border-line/60 bg-night py-20 md:py-28">
         <div className="container-pc grid gap-12 md:grid-cols-2 md:items-end md:gap-16">
-          <SectionHeading title="Escuadrona" level={2} />
+          <SectionHeading title={home.content.teamTitle} level={2} />
           <div>
             <p className="text-lg leading-relaxed text-muted">{home.content.teamIntro}</p>
             <Link
               href="/escuadrona"
               className="mt-8 inline-flex items-center gap-3 rounded-full border border-line px-6 py-3 text-sm font-medium text-starlight transition-colors hover:border-ember hover:text-ember"
             >
-              Conocé a la Escuadrona
+              {home.content.teamCtaLabel}
               <span aria-hidden="true">→</span>
             </Link>
           </div>
@@ -252,7 +253,7 @@ export default async function HomePage() {
       <section className="border-t border-line/60 bg-void py-20 md:py-28">
         <div className="container-pc grid gap-14 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-20">
           <div>
-            <SectionHeading title="Cartas desde 2060" />
+            <SectionHeading title={home.content.newsletterTitle} />
             <p className="prose-pc mt-6">{home.content.newsletterIntro}</p>
             <div className="mt-10">
               <SubscribeForm source="landing" fallbackEmail={settings.content.contactEmail} />
@@ -260,9 +261,9 @@ export default async function HomePage() {
           </div>
           <div>
             <div className="flex items-baseline justify-between gap-4">
-              <h3 className="eyebrow">Últimas ediciones</h3>
+              <h3 className="eyebrow">{home.content.newsletterListTitle}</h3>
               <Link href="/newsletter" className="text-sm text-muted transition-colors hover:text-ember">
-                Ver archivo
+                {home.content.newsletterCtaLabel}
               </Link>
             </div>
             <div className="mt-5">
@@ -276,12 +277,9 @@ export default async function HomePage() {
       <section id="contacto" className="scroll-mt-24 border-t border-line/60 bg-night py-20 md:py-28">
         <div className="container-pc grid gap-14 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-20">
           <div>
-            <SectionHeading
-              title="Prensa, sponsors y colaboraciones"
-              lede="Elegí el motivo y contanos qué necesitás. Leemos todo lo que llega."
-            />
+            <SectionHeading title={home.content.contactTitle} lede={home.content.contactLede} />
             <p className="mt-8 text-sm text-muted">
-              También podés escribir a{" "}
+              {home.content.contactMailtoLabel}{" "}
               <a href={`mailto:${settings.content.contactEmail}`} className="link-underline text-starlight">
                 {settings.content.contactEmail}
               </a>
