@@ -110,11 +110,24 @@ Suscripción (5/10 min) y contacto (3/15 min) usan una ventana deslizante en mem
 mitigación básica, no un control de borde: en un despliegue multi-instancia debe complementarse con un
 límite en el proxy/CDN. Está documentado en el propio módulo.
 
-## D13. Optimización de imágenes desactivada
+## D13. Optimización de imágenes
 
-`images.unoptimized` está activo hasta que se acuerde el origen de medios (HC-05): sin orígenes
-conocidos, `next/image` sobre URLs editoriales arbitrarias es una superficie de SSRF y de configuración
-frágil. Los componentes usan `<img>` con `width`/`height` explícitos para no producir saltos de layout.
+Estuvo apagada (`images.unoptimized`) hasta que se acordara el origen de medios (HC-05). Se habilitó el
+2026-12-13 al verificar que el único consumidor de `next/image` es `hero-scene.tsx` y apunta a un asset
+local de `public/`: no hay ninguna URL editorial remota pasando por el optimizador, así que la
+superficie de SSRF que motivó D13 no existe todavía. El casco pasó de 1,87 MB a ~250 KB servido en
+AVIF/WebP.
+
+**Regla vigente**: HC-05 sigue abierto para medios remotos. Antes de renderizar una imagen del CMS con
+`next/image`, hay que declarar su origen en `images.remotePatterns`. Es una lista blanca: un host no
+declarado falla con error en vez de descargarse. Si el origen termina siendo inestable o múltiple, la
+alternativa es volver a `unoptimized` y servir variantes hechas a mano, como se hizo con el cielo del
+hero (`cielo-1600.jpg` + `cielo-3200.jpg`): ese caso es a propósito un `<img>` con `srcset` manual
+porque el canvas que dibuja el titileo de estrellas descarga el mismo archivo y así se evita una
+segunda descarga.
+
+**Qué lo revierte**: `images: { unoptimized: true }` en `next.config.ts`, más los `<Image>` que lo
+necesiten pasados a `<img>` con `width`/`height` explícitos para no producir saltos de layout.
 
 ## D14. Analítica y cookies: ninguna
 
