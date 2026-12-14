@@ -2,26 +2,34 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useId, useState } from "react";
 
 /**
- * Rooms accordion (S18): a three-panel horizontal gallery modelled on the React
- * Bits `AccordionGallery`.
+ * Rooms accordion (S18, S24): a three-panel horizontal gallery from `md` up and
+ * a vertical accordion below it, modelled on the React Bits `AccordionGallery`.
  *
  * DEVIATION (L16): the reference ships `gsap` to animate `flex-grow`, a small
  * tilt on the inactive panels, a parallax drift and a grayscale filter. On three
  * panels every one of those is a CSS transition, so the dependency is not added.
  *
  * Two deliberate differences from the reference:
- * - Every panel is a real link to its room page (S19), so a click navigates
- *   immediately instead of activating the panel first and swallowing the click.
+ * - Every panel navigates to its room page (S19): on `md+` a full-panel overlay
+ *   link, below `md` the call to action inside the expanded body.
  * - The expanded panel shows the room title and its summary, not a one-line
- *   caption, and the collapsed ones keep the number plus a vertical label.
+ *   caption, and the collapsed desktop ones keep the number plus a vertical
+ *   label.
  *
- * The expansion is a visual affordance, not an ARIA control: the links carry no
- * `aria-expanded`, and every one of them is named after its room. Below `md` the
- * panels stack as cards that always show title and summary, so nothing depends
- * on hover.
+ * Two modes, one DOM. The panel holds a single image, a single title and a
+ * single summary; only CSS decides what each member looks like:
+ * - `md+`: the image fills the panel, the title and the summary sit over its
+ *   bottom edge, and hovering or focusing the overlay link expands the panel.
+ * - below `md`: the panel is a bar with the image behind it. The bar is a
+ *   `button` (never a link, and nothing interactive is nested inside a link)
+ *   that expands one panel at a time through a `grid-template-rows: 0fr → 1fr`
+ *   transition, revealing an image band, the summary and the CTA link.
+ *
+ * The desktop expansion stays a visual affordance on the link, so the link
+ * carries no `aria-expanded`; `aria-expanded` lives on the mobile button only.
  */
 
 export interface AccordionGalleryItem {
@@ -45,15 +53,26 @@ export interface AccordionGalleryItem {
 const label = (value: number) => String(value).padStart(2, "0");
 
 /** Static class pairs so Tailwind sees both branches at build time. */
-const EXPANDED_PANEL = "md:grow md:basis-0";
-const COLLAPSED_PANEL = "md:grow-0 md:basis-24";
-const EXPANDED_FRAME =
-  "md:[transform:perspective(1600px)_rotateY(0deg)] border-ember/40";
-const COLLAPSED_FRAME =
-  "md:[transform:perspective(1600px)_rotateY(7deg)] border-line";
+
+/** Collapsed mobile bar: the number and the title share this line. */
+const MOBILE_BAR = "h-[4.75rem]";
+const EXPANDED_PANEL =
+  "md:grow md:basis-0 md:border-ember/40 md:[transform:perspective(1600px)_rotateY(0deg)]";
+const COLLAPSED_PANEL =
+  "md:grow-0 md:basis-24 md:[transform:perspective(1600px)_rotateY(7deg)]";
+const OPEN_BODY = "grid-rows-[1fr]";
+const CLOSED_BODY = "grid-rows-[0fr]";
 
 export function AccordionGallery({ items }: { items: AccordionGalleryItem[] }) {
+  /**
+   * `active` is the desktop expansion, driven by hover and focus on the panel
+   * link. `openMobile` drives the mobile accordion and can also be `null`,
+   * because the header button collapses the open bar; the desktop row is never
+   * without an expanded panel.
+   */
   const [active, setActive] = useState(0);
+  const [openMobile, setOpenMobile] = useState<number | null>(0);
+  const baseId = useId();
 
   if (items.length === 0) return null;
 
@@ -64,6 +83,9 @@ export function AccordionGallery({ items }: { items: AccordionGalleryItem[] }) {
     >
       {items.map((item, index) => {
         const expanded = index === active;
+        const open = openMobile === index;
+        const bodyId = `${baseId}-${item.slug}`;
+        const panelName = `Sala ${label(item.number)}: ${item.title}`;
         const ratio =
           item.imageWidth && item.imageHeight
             ? `${item.imageWidth} / ${item.imageHeight}`
@@ -72,76 +94,120 @@ export function AccordionGallery({ items }: { items: AccordionGalleryItem[] }) {
         return (
           <li
             key={item.slug}
-            className={`min-w-0 transition-[flex-grow,flex-basis] duration-500 ease-out motion-reduce:transition-none ${
+            className={`relative min-w-0 overflow-hidden rounded-2xl border border-line bg-void transition-[border-color,flex-grow,flex-basis,transform] duration-500 ease-out motion-reduce:transition-none ${
               expanded ? EXPANDED_PANEL : COLLAPSED_PANEL
             }`}
           >
-            <Link
-              href={item.href}
-              aria-label={`Sala ${label(item.number)}: ${item.title}`}
-              onMouseEnter={() => setActive(index)}
-              onFocus={() => setActive(index)}
-              className={`relative block h-full overflow-hidden rounded-2xl border bg-void transition-[border-color,transform] duration-500 ease-out focus-visible:outline-2 focus-visible:[outline-offset:-3px] focus-visible:outline-ember motion-reduce:transition-none ${
-                expanded ? EXPANDED_FRAME : COLLAPSED_FRAME
-              }`}
-            >
-              <div
-                className="relative w-full overflow-hidden md:absolute md:inset-0 md:h-full"
-                style={{ aspectRatio: ratio }}
-              >
-                {item.imageUrl ? (
-                  <Image
-                    src={item.imageUrl}
-                    alt={item.imageAlt ?? ""}
-                    fill
-                    sizes="(min-width: 768px) 45vw, 100vw"
-                    className={`object-cover object-center transition-[filter,transform] duration-700 ease-out motion-reduce:transition-none ${
-                      expanded ? "md:scale-100 md:grayscale-0" : "md:scale-105 md:grayscale"
-                    }`}
-                  />
-                ) : (
-                  <div
-                    aria-hidden="true"
-                    className="h-full w-full bg-gradient-to-br from-dust via-night to-void"
-                  />
-                )}
+            {/* The only image of the panel: desktop background and mobile bar. */}
+            <div className="absolute inset-0 overflow-hidden">
+              {item.imageUrl ? (
+                <Image
+                  src={item.imageUrl}
+                  alt={item.imageAlt ?? ""}
+                  fill
+                  sizes="(min-width: 768px) 45vw, 100vw"
+                  className={`object-cover object-center transition-[filter,transform] duration-700 ease-out motion-reduce:transition-none ${
+                    expanded ? "md:scale-100 md:grayscale-0" : "md:scale-105 md:grayscale"
+                  }`}
+                />
+              ) : (
                 <div
                   aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-t from-void via-void/25 to-transparent md:via-void/45"
+                  className="h-full w-full bg-gradient-to-br from-dust via-night to-void"
                 />
-              </div>
-
-              <span
+              )}
+              {/* Dark enough for the mobile bar and the text over it; the
+                  desktop panel keeps today's lighter vertical ramp. */}
+              <div
                 aria-hidden="true"
-                className="absolute left-4 top-4 font-display text-2xl leading-none text-starlight/85 md:text-3xl"
-              >
-                {label(item.number)}
-              </span>
+                className="absolute inset-0 bg-gradient-to-t from-void via-void/80 to-void/55 md:via-void/45 md:to-transparent"
+              />
+            </div>
 
-              <span
-                aria-hidden="true"
-                className={`pointer-events-none absolute inset-0 hidden items-center justify-center transition-opacity duration-500 motion-reduce:transition-none md:flex ${
-                  expanded ? "md:opacity-0" : "md:opacity-100"
-                }`}
+            <span
+              aria-hidden="true"
+              className={`absolute left-4 top-0 flex items-center font-display text-2xl leading-none text-starlight/85 ${MOBILE_BAR} md:top-4 md:h-auto md:text-3xl`}
+            >
+              {label(item.number)}
+            </span>
+
+            {/* Mobile header control. It is the collapsed bar itself, so the
+                title below stays a single heading and no text is repeated. */}
+            <button
+              type="button"
+              aria-expanded={open}
+              aria-controls={bodyId}
+              aria-label={panelName}
+              onClick={() => setOpenMobile(open ? null : index)}
+              className={`absolute inset-x-0 top-0 z-20 cursor-pointer rounded-t-2xl focus-visible:outline-2 focus-visible:[outline-offset:-3px] focus-visible:outline-ember md:hidden ${MOBILE_BAR}`}
+            />
+
+            <div
+              className={`relative z-10 flex flex-col transition-[opacity,transform] duration-500 ease-out motion-reduce:transition-none md:absolute md:inset-x-0 md:bottom-0 md:p-6 ${
+                expanded
+                  ? "md:translate-y-0 md:opacity-100"
+                  : "md:translate-y-3 md:opacity-0"
+              }`}
+            >
+              <h3
+                className={`flex items-center pl-14 pr-4 font-display text-lg uppercase leading-none text-starlight md:pl-0 md:pr-0 md:text-2xl ${MOBILE_BAR} md:h-auto`}
               >
-                <span className="font-display text-lg uppercase tracking-[0.25em] text-starlight [writing-mode:vertical-rl]">
-                  {item.title}
-                </span>
-              </span>
+                {item.title}
+              </h3>
 
               <div
-                className={`relative p-5 transition-[opacity,transform] duration-500 ease-out motion-reduce:transition-none md:absolute md:inset-x-0 md:bottom-0 md:p-6 ${
-                  expanded
-                    ? "md:translate-y-0 md:opacity-100"
-                    : "md:translate-y-3 md:opacity-0"
+                id={bodyId}
+                className={`grid transition-[grid-template-rows] duration-500 ease-out motion-reduce:transition-none md:block md:transition-none ${
+                  open ? OPEN_BODY : CLOSED_BODY
                 }`}
               >
-                <h3 className="font-display text-2xl uppercase leading-none text-starlight">
-                  {item.title}
-                </h3>
-                <p className="mt-3 max-w-md text-sm leading-relaxed text-muted">{item.summary}</p>
+                <div className="min-h-0 overflow-hidden md:overflow-visible">
+                  {/* The image the expansion reveals: an empty band that follows
+                      the room's own proportion (capped on wide phones) over the
+                      shared background image, so nothing is duplicated, no
+                      separate image is fetched and nothing pops open. */}
+                  <div
+                    aria-hidden="true"
+                    className="max-h-56 w-full md:hidden"
+                    style={{ aspectRatio: ratio }}
+                  />
+                  <p className="px-5 pb-4 pt-4 text-sm leading-relaxed text-muted md:mt-3 md:max-w-md md:px-0 md:pb-0 md:pt-0">
+                    {item.summary}
+                  </p>
+                  <Link
+                    href={item.href}
+                    tabIndex={open ? undefined : -1}
+                    aria-hidden={open ? undefined : true}
+                    className="mx-5 mb-5 inline-flex items-center gap-3 rounded-full border border-line bg-void/40 px-5 py-2.5 text-sm font-medium text-starlight transition-colors hover:border-ember hover:text-ember focus-visible:outline-2 focus-visible:[outline-offset:2px] focus-visible:outline-ember motion-reduce:transition-none md:hidden"
+                  >
+                    Conocé la sala
+                    <span aria-hidden="true">→</span>
+                    <span className="sr-only">: {item.title}</span>
+                  </Link>
+                </div>
               </div>
-            </Link>
+            </div>
+
+            <span
+              aria-hidden="true"
+              className={`pointer-events-none absolute inset-0 hidden items-center justify-center transition-opacity duration-500 motion-reduce:transition-none md:flex ${
+                expanded ? "md:opacity-0" : "md:opacity-100"
+              }`}
+            >
+              <span className="font-display text-lg uppercase tracking-[0.25em] text-starlight [writing-mode:vertical-rl]">
+                {item.title}
+              </span>
+            </span>
+
+            {/* Desktop full-panel link: the same navigation as before, now an
+                overlay so the mobile button never sits inside a link. */}
+            <Link
+              href={item.href}
+              aria-label={panelName}
+              onMouseEnter={() => setActive(index)}
+              onFocus={() => setActive(index)}
+              className="absolute inset-0 z-30 hidden rounded-2xl focus-visible:outline-2 focus-visible:[outline-offset:-3px] focus-visible:outline-ember md:block"
+            />
           </li>
         );
       })}
