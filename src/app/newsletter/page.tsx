@@ -39,7 +39,7 @@ export default async function NewsletterPage() {
       <section className="border-b border-line/60 bg-void pb-16 pt-28 md:pb-24 md:pt-36">
         <div className="container-pc grid gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-20">
           <div>
-            <SectionHeading index="—" eyebrow="Newsletter" title="Cartas desde 2060" />
+            <SectionHeading title="Cartas desde 2060" />
             <p className="prose-pc mt-6">{home.content.newsletterIntro}</p>
           </div>
           <div className="lg:pt-6">

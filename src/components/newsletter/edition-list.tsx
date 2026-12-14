@@ -46,7 +46,7 @@ export function EditionList({
         const date = formatEditionDate(edition.content.releasedAt);
         return (
           <li key={edition.id} className="bg-void">
-            <article className="group grid gap-2 p-6 transition-colors hover:bg-night md:p-7">
+            <article className="group relative grid gap-2 p-6 transition-colors hover:bg-night md:p-7">
               <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
                 <Title className="font-display text-xl uppercase tracking-wide text-starlight">
                   <Link href={`/newsletter/${edition.slug}`} className="after:absolute after:inset-0">

@@ -27,8 +27,8 @@ function NavLinks({ className }: { className?: string }) {
  */
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-50 border-b border-line/50 bg-void/75 backdrop-blur-md">
-      <div className="container-pc flex items-center justify-between gap-4 py-3.5">
+    <header className="sticky top-0 z-50 h-[var(--site-header-height)] border-b border-line/50 bg-void/75 backdrop-blur-md">
+      <div className="container-pc flex h-full items-center justify-between gap-4">
         <Link
           href="/"
           className="group flex items-center gap-3 text-starlight transition-colors hover:text-ember"

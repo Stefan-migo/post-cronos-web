@@ -1,90 +1,60 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { PostCronosSymbol } from "@/components/brand/post-cronos-symbol";
-import { PostCronosWordmark } from "@/components/brand/post-cronos-wordmark";
-import { BeamLayer, type Beam } from "@/components/hero/beam-layer";
-import { heroActions } from "@/lib/navigation";
+import { useEffect, useRef } from "react";
+import { PostCronosLogotype } from "@/components/brand/post-cronos-logotype";
+import { StarSky } from "@/components/hero/star-sky";
 
-const MAX_REPULSION_X = 26;
-const MAX_REPULSION_Y = 16;
-const REPULSION_EASING = 0.055;
+/**
+ * Mouse response, tuned to read as floating rather than as tracking: a wide
+ * travel (the helmet visibly leans) covered slowly (the easing is low, so it
+ * takes about a second to settle and never snaps to the cursor).
+ */
+const MAX_REPULSION_X = 40;
+const MAX_REPULSION_Y = 26;
+const REPULSION_EASING = 0.035;
+
+/**
+ * Partner marks, sized by optical weight rather than by a shared height: the
+ * Cabustra lockup is a dense stacked mark, the Hora French signature is airy
+ * script, so matching their heights would make Cabustra read twice as heavy.
+ */
+const PARTNERS = [
+  { src: "/brand/cabustra.svg", label: "Cabustra Entertainment", height: "h-16" },
+  { src: "/brand/hora-french.svg", label: "Hora French", height: "h-10" },
+] as const;
 
 function clamp(value: number, limit: number): number {
   return Math.max(-limit, Math.min(limit, value));
 }
 
 /**
- * The hero: layered scene, mouse-reactive helmet, light beam from the visor.
+ * The hero: the star sky, the flat isotype blown up until only its upper half
+ * fits in the frame, the helmet anchored bottom-left and the official logotype
+ * top-right.
  *
- * Interaction rules, all of them deliberate:
- * - Repulsion is soft, bounded and eased, so the helmet never chases the cursor.
- * - It only runs with a fine pointer and without `prefers-reduced-motion`.
- * - Informative text and buttons never move: only the helmet wrapper transforms.
- * - The beam is recomputed from layout on resize, so it stays pointed at the
- *   mark at every viewport instead of being a fixed decoration.
+ * Geometry is measured from the desktop reference: the logotype is 50rem wide,
+ * sits 7rem down and bleeds 12rem past the container's right gutter; the helmet
+ * is 25rem wide. Both values scale down with the viewport through `clamp`, so a
+ * narrower desktop never pushes the wordmark off screen.
+ *
+ * The entrance is choreographed in `globals.css` (curtain, sky, isotype,
+ * glyphs, helmet, partners), each element with its own timing.
+ *
+ * There is no headline, subtitle or call to action, so the `<h1>` stays as
+ * screen-reader-only text: the page keeps its accessible name and its SEO
+ * heading without putting copy on the artwork. Nothing in here is a link, so a
+ * click on the artwork does nothing.
  */
 export function HeroScene({
   tagline,
-  eyebrow,
   helmetSrc,
 }: {
   tagline: string;
-  eyebrow: string;
   helmetSrc?: string;
 }) {
   const shellRef = useRef<HTMLElement | null>(null);
-  const markRef = useRef<HTMLDivElement | null>(null);
-  const visorRef = useRef<HTMLSpanElement | null>(null);
   const helmetRef = useRef<HTMLDivElement | null>(null);
-  const [beam, setBeam] = useState<Beam | null>(null);
-
-  const measure = useCallback(() => {
-    const shell = shellRef.current;
-    const mark = markRef.current;
-    const visor = visorRef.current;
-    if (!shell || !mark || !visor) return;
-
-    const shellRect = shell.getBoundingClientRect();
-    const visorRect = visor.getBoundingClientRect();
-    const markRect = mark.getBoundingClientRect();
-    if (shellRect.width === 0) return;
-
-    const next: Beam = {
-      x1: Math.round(visorRect.left - shellRect.left + visorRect.width / 2),
-      y1: Math.round(visorRect.top - shellRect.top + visorRect.height / 2),
-      x2: Math.round(markRect.left - shellRect.left + markRect.width / 2),
-      y2: Math.round(markRect.top - shellRect.top + markRect.height / 2),
-    };
-
-    setBeam((current) =>
-      current &&
-      current.x1 === next.x1 &&
-      current.y1 === next.y1 &&
-      current.x2 === next.x2 &&
-      current.y2 === next.y2
-        ? current
-        : next,
-    );
-  }, []);
-
-  useEffect(() => {
-    measure();
-    const shell = shellRef.current;
-    if (!shell || typeof ResizeObserver === "undefined") {
-      window.addEventListener("resize", measure);
-      return () => window.removeEventListener("resize", measure);
-    }
-    const observer = new ResizeObserver(() => measure());
-    observer.observe(shell);
-    window.addEventListener("resize", measure);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", measure);
-    };
-  }, [measure]);
 
   useEffect(() => {
     const shell = shellRef.current;
@@ -172,98 +142,93 @@ export function HeroScene({
   return (
     <section
       ref={shellRef}
-      className="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-void"
+      className="relative isolate flex min-h-[calc(100svh-var(--site-header-height))] flex-col overflow-hidden bg-void"
       aria-labelledby="hero-title"
     >
-      {/* 1. star field */}
+      {/* 1. star sky. Two hand-made variants behind a `srcset`: the site runs
+          with Next image optimisation off, so the browser is given the sizes it
+          needs instead of one file stretched to every device pixel ratio. */}
       <div className="pointer-events-none absolute inset-0 -z-20 overflow-hidden">
-        <Image
-          src="/hero/campo-estrellado.jpg"
-          alt=""
-          fill
+        <img
+          src="/hero/cielo-1600.jpg"
+          srcSet="/hero/cielo-1600.jpg 1600w, /hero/cielo-3200.jpg 3200w"
           sizes="100vw"
-          loading="eager"
-          unoptimized={false}
-          className="object-cover object-center"
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          fetchPriority="high"
+          className="pc-hero-sky absolute inset-0 h-full w-full object-cover object-center"
         />
-        <div className="absolute -left-[20%] top-[-30%] h-[70vh] w-[70vh] rounded-full bg-[radial-gradient(circle,rgba(142,124,195,0.16),transparent_65%)] blur-2xl" />
-        <div className="absolute -right-[10%] bottom-[-25%] h-[60vh] w-[60vh] rounded-full bg-[radial-gradient(circle,rgba(240,220,178,0.1),transparent_65%)] blur-2xl" />
-        <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(4,5,10,0.45),rgba(4,5,10,0.12)_35%,rgba(4,5,10,0.85))]" />
+        <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(4,5,10,0.55),rgba(4,5,10,0.1)_38%,rgba(4,5,10,0.88))]" />
+        <StarSky />
       </div>
 
-      {/* 2. oversized symbol, semi-transparent */}
-      <div className="pointer-events-none absolute left-1/2 top-[46%] -z-10 w-[130vw] max-w-[1100px] -translate-x-1/2 -translate-y-1/2 text-starlight/[0.07] md:left-[58%] md:w-[62vw]">
-        <div className="animate-drift-slower">
-          <PostCronosSymbol className="h-auto w-full" strokeWidth={2.4} />
-        </div>
+      {/* 2. the flat isotype, no stroke, scaled past the frame on purpose: only
+          its upper half is meant to be visible, as a sky-sized watermark. */}
+      <div className="pc-hero-isotype pointer-events-none absolute inset-x-0 top-0 -z-10 flex justify-center">
+        <img
+          src="/brand/isotipo-plano-blanco.svg"
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          className="animate-drift-slower h-[150vh] w-auto max-w-none -translate-y-[7%] opacity-[0.07] md:h-[168vh]"
+        />
       </div>
 
-      {/* 5. beam from the visor toward the mark */}
-      {beam ? <BeamLayer beam={beam} /> : null}
+      {/* The section carries no visible copy, so the heading stays for assistive
+          technology and for the page's document outline. */}
+      <h1 id="hero-title" className="sr-only">
+        {tagline}
+      </h1>
 
-      <div className="container-pc relative z-10 flex min-h-[100svh] flex-col justify-between pb-12 pt-28 md:pb-16 md:pt-32">
-        {/* 3. wordmark */}
-        <div ref={markRef} className="w-[min(70vw,30rem)] md:w-[min(38vw,32rem)]">
-          <div className="animate-drift-slow text-starlight">
-            <PostCronosWordmark className="h-auto w-full" />
-          </div>
+      <div className="container-pc relative z-10 flex flex-1 flex-col pb-8 pt-10 md:pb-12 md:pt-14">
+        {/* 3. official logotype, top-right, bleeding past the right gutter.
+            On desktop its height is bounded by the viewport (15vh, up to 8.75rem
+            = 50rem of width at 5.7:1), and the 7rem offset eases off on short
+            screens, so the hero keeps fitting the fold on a 768px-tall laptop. */}
+        <div className="flex justify-center md:-mr-[clamp(0rem,10vw,12rem)] md:mt-[clamp(1.5rem,12vh,7rem)] md:justify-end">
+          <PostCronosLogotype className="pc-logotype h-auto w-[min(72vw,17rem)] text-starlight md:h-[clamp(4.5rem,15vh,8.75rem)] md:w-auto" />
         </div>
 
-        <div className="mt-16 grid items-end gap-10 md:mt-8 md:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] md:gap-8">
-          <div>
-            <p className="eyebrow mb-5">{eyebrow}</p>
-            <h1 id="hero-title" className="display-lg max-w-[18ch] text-starlight">
-              {tagline}
-            </h1>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link
-                href={heroActions[0].href}
-                className="inline-flex items-center justify-center rounded-full bg-ember px-6 py-3 text-sm font-medium text-void transition-colors hover:bg-starlight focus-visible:bg-starlight"
-              >
-                {heroActions[0].label}
-              </Link>
-              <Link
-                href={heroActions[1].href}
-                className="inline-flex items-center justify-center rounded-full border border-line px-6 py-3 text-sm font-medium text-starlight transition-colors hover:border-ember hover:text-ember"
-              >
-                {heroActions[1].label}
-              </Link>
-            </div>
-          </div>
-
-          {/* 4. helmet */}
-          <div className="flex flex-col items-center md:items-end">
-            <div ref={helmetRef} className="w-[min(74vw,23rem)] md:w-[min(38vw,34rem)]">
-              <div className="animate-bob relative">
+        {/* 4. helmet bottom-left, against the partners bottom-right */}
+        <div className="mt-auto flex flex-col items-center gap-10 pt-10 md:flex-row md:items-end md:justify-between md:gap-8 md:pt-0">
+          <div className="pc-hero-helmet">
+            <div ref={helmetRef} className="w-[min(50vw,12rem)] md:w-auto">
+              <div className="animate-bob">
                 <Image
-                  src={helmetSrc ?? "/hero/casco.png"}
+                  src={helmetSrc ?? "/hero/casco-transparente.png"}
                   alt=""
                   aria-hidden="true"
-                  width={1261}
-                  height={1247}
-                  sizes="(min-width: 768px) 38vw, 74vw"
+                  width={1050}
+                  height={1464}
+                  sizes="(min-width: 768px) 34vw, 50vw"
                   loading="eager"
                   fetchPriority="high"
                   unoptimized={Boolean(helmetSrc)}
-                  className="h-auto w-full select-none drop-shadow-[0_24px_64px_rgba(0,0,0,0.45)]"
+                  className="h-auto w-[min(50vw,12rem)] select-none drop-shadow-[0_30px_70px_rgba(0,0,0,0.5)] md:h-[min(50vh,34rem)] md:w-auto"
                   draggable={false}
-                />
-                {/* Beam origin: the visor centre of the helmet artwork. */}
-                <span
-                  ref={visorRef}
-                  aria-hidden="true"
-                  className="pointer-events-none absolute left-1/2 top-[52%] block h-0 w-0"
                 />
               </div>
             </div>
           </div>
+
+          <ul className="pc-hero-partners flex items-center gap-8 md:gap-12">
+            {PARTNERS.map((partner) => (
+              <li key={partner.src}>
+                <img
+                  src={partner.src}
+                  alt={partner.label}
+                  draggable={false}
+                  className={`w-auto opacity-75 transition-opacity hover:opacity-100 ${partner.height}`}
+                />
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
 
-      <div className="pointer-events-none absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 md:flex">
-        <span className="text-[0.625rem] uppercase tracking-meta text-muted">Desplazate</span>
-        <span className="h-10 w-px bg-gradient-to-b from-muted/60 to-transparent" />
-      </div>
+      {/* 5. the curtain the whole scene is revealed from */}
+      <div aria-hidden="true" className="pc-hero-curtain pointer-events-none absolute inset-0 z-20 bg-void opacity-0" />
     </section>
   );
 }

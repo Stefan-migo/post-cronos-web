@@ -14,8 +14,8 @@
   --color-desire: #e4a45b;
   --color-warning: #e8b06a;
 
-  --font-display: var(--font-anton), "Anton", "Arial Narrow", system-ui, sans-serif;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: "sol-pro", "Sol Pro", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "sol-pro", "Sol Pro", ui-sans-serif, system-ui, sans-serif;
 
   --tracking-meta: 0.22em;
 }
@@ -23,6 +23,9 @@
 @layer base {
   :root {
     color-scheme: dark;
+    /* Sticky header height. The hero subtracts it so the section fits the
+       viewport exactly instead of overflowing by the header's own height. */
+    --site-header-height: 4rem;
   }
 
   * {
@@ -51,10 +54,10 @@
   h3,
   h4 {
     font-family: var(--font-display);
-    font-weight: 400;
+    font-weight: 700;
     text-transform: uppercase;
-    line-height: 0.92;
-    letter-spacing: 0.005em;
+    line-height: 1.02;
+    letter-spacing: -0.01em;
     text-wrap: balance;
   }
 
@@ -251,5 +254,133 @@
   .animate-bob,
   .animate-beam {
     animation: none !important;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Hero entrance.
+
+   The section rehearses rather than appears: a black curtain lifts while the
+   sky settles out of a slight overscale, the isotype rises behind it, the
+   helmet lifts into place and the logotype's glyphs arrive one by one. Every
+   step is a separate animation with its own delay, so the composition reads as
+   one staged entrance while each element keeps its own timing.
+
+   All of them use `backwards` fill, never `forwards`: once a step ends the
+   element returns to its plain CSS state, which leaves `transform` free for
+   the hover wave and for the pointer repulsion in `hero-scene.tsx`.
+   --------------------------------------------------------------------------- */
+@keyframes pc-hero-curtain {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes pc-hero-sky {
+  from {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes pc-hero-isotype {
+  from {
+    opacity: 0;
+    transform: translateY(5%) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes pc-hero-helmet {
+  from {
+    opacity: 0;
+    transform: translateY(34px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes pc-hero-partners {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Glyph travel is written in user units, not `em`: inside an SVG child `em`
+   resolves against the inherited font size and would be unpredictable. The
+   viewBox is ~82 units tall, so 16 units is a clear but not theatrical rise. */
+@keyframes pc-hero-glyph {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pc-hero-curtain {
+    animation: pc-hero-curtain 900ms ease-out forwards;
+  }
+
+  .pc-hero-sky {
+    animation: pc-hero-sky 1600ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    animation-delay: 60ms;
+  }
+
+  .pc-hero-isotype {
+    animation: pc-hero-isotype 1200ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    animation-delay: 300ms;
+  }
+
+  .pc-hero-helmet {
+    animation: pc-hero-helmet 1200ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    animation-delay: 240ms;
+  }
+
+  .pc-hero-partners {
+    animation: pc-hero-partners 900ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    animation-delay: 880ms;
+  }
+
+  .pc-glyph {
+    animation: pc-hero-glyph 760ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    animation-delay: calc(560ms + var(--i, 0) * 24ms);
+  }
+}
+
+/* The hover wave: each glyph lifts in turn, so the word reacts as a sequence
+   instead of as one block. The delay is the glyph index, exactly as above. */
+.pc-glyph {
+  transition:
+    transform 420ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 420ms ease;
+  transition-delay: calc(var(--i, 0) * 20ms);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .pc-logotype:hover .pc-glyph,
+  .pc-logotype:focus-visible .pc-glyph {
+    transform: translateY(-5px);
+    opacity: 0.82;
   }
 }

@@ -65,8 +65,6 @@ export default async function EscuadronaPage() {
         <div className="container-pc">
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <SectionHeading
-              index="01"
-              eyebrow="El equipo"
               title="Quiénes construyen Post-Cronos"
               lede="Cada tarjeta se abre con clic, toque o teclado. Solo una puede estar abierta a la vez."
             />
@@ -95,7 +93,7 @@ export default async function EscuadronaPage() {
 
       <section className="border-t border-line/60 bg-void py-20 md:py-28">
         <div className="container-pc">
-          <SectionHeading index="03" eyebrow="Ficha técnica" title="Créditos" />
+          <SectionHeading title="Créditos" />
           <dl className="mt-12 grid gap-x-12 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
             {credits.map((group) => (
               <div key={group.label} className="border-t border-line/60 pt-4">

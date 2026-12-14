@@ -57,19 +57,13 @@ export default async function HomePage() {
 
   return (
     <>
-      <HeroScene
-        tagline={home.content.tagline}
-        eyebrow="Córdoba · 2060"
-        helmetSrc={helmetOverride}
-      />
+      <HeroScene tagline={home.content.tagline} helmetSrc={helmetOverride} />
 
       {/* 2. What Post-Cronos is, and the three rooms */}
       <section id="muestra" className="scroll-mt-24 border-t border-line/60 bg-void py-20 md:py-28">
         <div className="container-pc">
           <div className="grid gap-12 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] md:gap-16">
             <SectionHeading
-              index="01"
-              eyebrow="Qué es"
               title={project.content.title}
               lede={project.content.description.split(/\n{2,}/)[0]}
             />
@@ -128,7 +122,7 @@ export default async function HomePage() {
           {rooms.length > 0 ? (
             <div className="mt-20">
               <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-                <SectionHeading index="02" eyebrow="El recorrido" title="Tres salas, un loop" />
+                <SectionHeading title="Tres salas, un loop" />
                 <p className="prose-pc max-w-md text-sm md:text-right">{home.content.journeyIntro}</p>
               </div>
 
@@ -165,7 +159,7 @@ export default async function HomePage() {
       {/* 3. Escuadrona */}
       <section className="border-t border-line/60 bg-night py-20 md:py-28">
         <div className="container-pc grid gap-12 md:grid-cols-2 md:items-end md:gap-16">
-          <SectionHeading index="03" eyebrow="Quiénes lo hacen" title="Escuadrona" level={2} />
+          <SectionHeading title="Escuadrona" level={2} />
           <div>
             <p className="text-lg leading-relaxed text-muted">{home.content.teamIntro}</p>
             <Link
@@ -183,7 +177,7 @@ export default async function HomePage() {
       <section className="border-t border-line/60 bg-void py-20 md:py-28">
         <div className="container-pc grid gap-14 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-20">
           <div>
-            <SectionHeading index="04" eyebrow="Newsletter" title="Cartas desde 2060" />
+            <SectionHeading title="Cartas desde 2060" />
             <p className="prose-pc mt-6">{home.content.newsletterIntro}</p>
             <div className="mt-10">
               <SubscribeForm source="landing" fallbackEmail={settings.content.contactEmail} />
@@ -208,8 +202,6 @@ export default async function HomePage() {
         <div className="container-pc grid gap-14 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-20">
           <div>
             <SectionHeading
-              index="05"
-              eyebrow="Contacto"
               title="Prensa, sponsors y colaboraciones"
               lede="Elegí el motivo y contanos qué necesitás. Leemos todo lo que llega."
             />
