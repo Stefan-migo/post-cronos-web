@@ -46,8 +46,8 @@ export type NewsletterPageDocument = z.infer<typeof newsletterPageDocumentSchema
 export type NewsletterDocument = z.infer<typeof newsletterDocumentSchema>;
 
 /**
- * The single boundary every page consumes. Local seeds and the future HandCode
- * HTTP adapter both implement it; nothing above this line knows where content
+ * The single boundary every page consumes. Local seeds and the Sanity
+ * provider both implement it; nothing above this line knows where content
  * came from.
  */
 export interface ContentProvider {

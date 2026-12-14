@@ -66,10 +66,13 @@ const CLOSED_BODY = "grid-rows-[0fr]";
 export function AccordionGallery({
   items,
   ctaLabel,
+  numberLabel,
 }: {
   items: AccordionGalleryItem[];
   /** Editorial call to action shown inside the expanded mobile panel. */
   ctaLabel: string;
+  /** Editorial prefix of the room number (siteSettings.roomNumberLabel). */
+  numberLabel: string;
 }) {
   /**
    * `active` is the desktop expansion, driven by hover and focus on the panel
@@ -92,7 +95,7 @@ export function AccordionGallery({
         const expanded = index === active;
         const open = openMobile === index;
         const bodyId = `${baseId}-${item.slug}`;
-        const panelName = `Sala ${label(item.number)}: ${item.title}`;
+        const panelName = `${numberLabel} ${label(item.number)}: ${item.title}`;
         const ratio =
           item.imageWidth && item.imageHeight
             ? `${item.imageWidth} / ${item.imageHeight}`

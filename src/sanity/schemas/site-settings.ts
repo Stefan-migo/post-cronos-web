@@ -52,6 +52,13 @@ export const siteSettings = defineType({
       validation: (Rule) => Rule.max(300),
     }),
     defineField({
+      name: "roomNumberLabel",
+      title: "Etiqueta de número de sala",
+      description: "Prefijo del número de sala: «Sala» produce «Sala 01», «Sala 02»…",
+      type: "string",
+      validation: (Rule) => Rule.required().max(40),
+    }),
+    defineField({
       name: "teamSeoTitle",
       title: "Título SEO de La Escuadrona",
       type: "string",

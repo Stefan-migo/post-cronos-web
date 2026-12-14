@@ -215,6 +215,7 @@ export default async function HomePage() {
             <Reveal delay={1} className="mt-16 md:mt-20">
               <AccordionGallery
                 ctaLabel={home.content.roomsCtaLabel}
+                numberLabel={settings.content.roomNumberLabel}
                 items={linkedRooms.map((room, index) => ({
                   slug: room.slug,
                   number: index + 1,

@@ -66,7 +66,7 @@ export function isHttpsUrl(value: string): boolean {
 }
 
 /**
- * A public media reference is either an absolute HTTPS URL (HandCode/R2 later)
+ * A public media reference is either an absolute HTTPS URL (Sanity's image CDN)
  * or a root-relative path to a file versioned in this repository. Protocol
  * relative `//host` values and traversal are rejected.
  */
@@ -276,6 +276,8 @@ export const siteSettingsContentSchema = z.strictObject({
   footerCredit: optionalText(300),
   processTitle: requiredText(120),
   processSubtitle: optionalText(300),
+  /** Prefix of the room number label ("Sala 01", "Sala 02"). */
+  roomNumberLabel: requiredText(40),
   teamSeoTitle: requiredText(70),
   newsletterSeoTitle: requiredText(70),
   teamSeoDescription: requiredText(180),

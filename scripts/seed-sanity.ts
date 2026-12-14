@@ -218,6 +218,7 @@ async function buildDocuments(uploader: ImageUploader): Promise<{
       footerCredit: settings.footerCredit,
       processTitle: settings.processTitle,
       processSubtitle: settings.processSubtitle,
+      roomNumberLabel: settings.roomNumberLabel,
       teamSeoTitle: settings.teamSeoTitle,
       newsletterSeoTitle: settings.newsletterSeoTitle,
       teamSeoDescription: settings.teamSeoDescription,
@@ -439,7 +440,11 @@ async function main(): Promise<void> {
   const { documents, skippedBodyImages } = await buildDocuments(uploader);
 
   const transaction = client.transaction();
-  for (const document of documents) transaction.createOrReplace(document);
+  for (const document of documents) {
+    // An edition that already exists keeps its send state (sentAt/sendRequestedAt).
+    if (document._type === "newsletterEdition") transaction.createIfNotExists(document);
+    else transaction.createOrReplace(document);
+  }
   await transaction.commit();
 
   const counts = new Map<string, number>();

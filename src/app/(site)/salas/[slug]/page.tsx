@@ -109,7 +109,9 @@ export default async function RoomPage({ params }: { params: Promise<{ slug: str
           <Link href="/#muestra" className="eyebrow link-underline">
             ← El recorrido
           </Link>
-          <p className="eyebrow mt-6 text-ember">Sala {roomNumber(index)}</p>
+          <p className="eyebrow mt-6 text-ember">
+            {settings.content.roomNumberLabel} {roomNumber(index)}
+          </p>
           <h1 className="display-lg mt-4 text-starlight">{room.content.title}</h1>
         </div>
       </header>

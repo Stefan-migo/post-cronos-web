@@ -86,7 +86,7 @@ const SITE_SETTINGS_QUERY = `*[_type == "siteSettings"][0]{
   _id, _updatedAt,
   "content": {
     title, contactEmail, instagramUrl, websiteUrl, footerCredit,
-    processTitle, processSubtitle,
+    processTitle, processSubtitle, roomNumberLabel,
     teamSeoTitle, newsletterSeoTitle, teamSeoDescription, newsletterSeoDescription
   }
 }`;
@@ -130,7 +130,6 @@ const ROOMS_QUERY = `*[_type == "room"] | order(position asc, _id asc){
 
 const TEAM_QUERY = `*[_type == "teamMember"] | order(position asc, _id asc){
   _id, _updatedAt,
-  "slug": slug.current,
   "content": {
     name, role, statement, cardRatio, websiteUrl, socialUrl, featured, position,
     imageAlt,
