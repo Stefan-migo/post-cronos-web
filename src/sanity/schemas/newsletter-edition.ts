@@ -152,6 +152,76 @@ export const newsletterEdition = defineType({
             }),
           ],
         }),
+        defineArrayMember({
+          type: "object",
+          name: "newsletterGallery",
+          title: "Galería de imágenes (2 o 3 columnas)",
+          description:
+            "Fila de fotografías en 2 o 3 columnas, como en la edición original. Elegí entre 2 y 9 imágenes y ordenalas arrastrándolas.",
+          fields: [
+            defineField({
+              name: "columns",
+              title: "Columnas",
+              type: "string",
+              description: "Cantidad de columnas por fila en el sitio y en el correo.",
+              options: {
+                list: [
+                  { title: "2 columnas", value: "2" },
+                  { title: "3 columnas", value: "3" },
+                ],
+                layout: "radio",
+              },
+              initialValue: "3",
+              validation: (Rule) => Rule.required(),
+            }),
+            defineField({
+              name: "images",
+              title: "Imágenes",
+              type: "array",
+              description: "Entre 2 y 9 fotos, en el orden en que deben aparecer.",
+              of: [
+                defineArrayMember({
+                  type: "image",
+                  name: "newsletterGalleryImage",
+                  options: { hotspot: true },
+                  fields: [
+                    defineField({
+                      name: "alt",
+                      title: "Texto alternativo",
+                      type: "string",
+                      description: "Describe la foto para lectores de pantalla.",
+                      validation: (Rule) => Rule.required().max(240),
+                    }),
+                    defineField({
+                      name: "caption",
+                      title: "Epígrafe",
+                      type: "string",
+                      description: "Opcional; se reúne en una sola línea debajo de la galería.",
+                      validation: (Rule) => Rule.max(300),
+                    }),
+                    defineField({
+                      name: "credit",
+                      title: "Crédito",
+                      type: "string",
+                      description: "Obligatorio; los créditos repetidos se muestran una sola vez.",
+                      validation: (Rule) => Rule.required().max(160),
+                    }),
+                  ],
+                }),
+              ],
+              validation: (Rule) => Rule.required().min(2).max(9),
+            }),
+          ],
+          preview: {
+            select: { columns: "columns", images: "images" },
+            prepare: ({ columns, images }) => ({
+              title: "Galería de imágenes",
+              subtitle: `${columns ?? "3"} columnas · ${
+                Array.isArray(images) ? images.length : 0
+              } imágenes`,
+            }),
+          },
+        }),
       ],
       validation: (Rule) => Rule.required().min(1).max(120),
     }),

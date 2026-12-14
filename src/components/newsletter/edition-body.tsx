@@ -1,5 +1,17 @@
 import type { NewsletterBlock } from "@/content/types";
 
+type GalleryBlock = Extract<NewsletterBlock, { kind: "gallery" }>;
+
+function galleryCaptionLine(block: GalleryBlock): string {
+  const captions = block.images
+    .map((image) => image.caption?.trim())
+    .filter((caption): caption is string => Boolean(caption));
+  const credits = Array.from(
+    new Set(block.images.map((image) => image.credit.trim()).filter((credit) => credit.length > 0)),
+  );
+  return [...captions, ...credits].join(" · ");
+}
+
 /**
  * Web renderer for the same block union the email renderer uses
  * (`src/lib/newsletter/render.ts`). One editorial source, two surfaces.
@@ -56,6 +68,32 @@ export function EditionBody({ blocks }: { blocks: readonly NewsletterBlock[] }) 
                 </figcaption>
               </figure>
             );
+          case "gallery": {
+            const captionLine = galleryCaptionLine(block);
+            return (
+              <figure key={index}>
+                <div
+                  className={`grid gap-2 ${block.columns === 2 ? "grid-cols-2" : "grid-cols-3"}`}
+                >
+                  {block.images.map((image, imageIndex) => (
+                    <img
+                      key={`${image.src}-${imageIndex}`}
+                      src={image.src}
+                      alt={image.alt}
+                      width={image.width}
+                      height={image.height}
+                      loading="lazy"
+                      decoding="async"
+                      className="aspect-[4/3] w-full rounded-md object-cover"
+                    />
+                  ))}
+                </div>
+                <figcaption className="mt-2 text-sm leading-relaxed text-muted">
+                  {captionLine}
+                </figcaption>
+              </figure>
+            );
+          }
           case "paragraph":
           default:
             return (

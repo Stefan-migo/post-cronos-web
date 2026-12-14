@@ -163,6 +163,98 @@ describe("sanity provider — newsletter body conversion", () => {
       },
     ]);
   });
+
+  it("maps a newsletterGallery node into a validated gallery block with ordered images", async () => {
+    const first = "https://cdn.sanity.io/images/project/production/galeria-1.jpg";
+    const second = "https://cdn.sanity.io/images/project/production/galeria-2.jpg";
+    const third = "https://cdn.sanity.io/images/project/production/galeria-3.jpg";
+    const { provider, calls } = providerWith(() => [
+      {
+        _id: "newsletter-edicion-02-galeria",
+        _updatedAt: "2026-11-24T15:00:00.000Z",
+        slug: "edicion-02-galeria",
+        content: {
+          title: "#2: Galería",
+          excerpt: "Segunda entrega de la bitácora.",
+          sentAt: "2026-11-24T12:00:00-03:00",
+          releasedAt: "2026-11-24T12:00:00-03:00",
+          seoTitle: "#2: Galería — Bitácora de Post-Cronos",
+          seoDescription: "Segunda entrega de la bitácora del proceso.",
+          body: [
+            {
+              _type: "newsletterGallery",
+              columns: "2",
+              images: [
+                {
+                  src: first,
+                  width: 1200,
+                  height: 800,
+                  alt: "Taller uno",
+                  caption: "Primera foto",
+                  credit: "Fotografía: Escuadrona",
+                },
+                {
+                  src: second,
+                  width: 800,
+                  height: 1200,
+                  alt: "Taller dos",
+                  caption: "   ",
+                  credit: "Fotografía: Escuadrona",
+                },
+                {
+                  src: third,
+                  width: 1600,
+                  height: 900,
+                  alt: "Taller tres",
+                  caption: null,
+                  credit: "Archivo",
+                },
+              ],
+            },
+          ],
+        },
+      },
+    ]);
+
+    const editions = await provider.listPublicNewsletters(new Date("2026-12-01T00:00:00Z"));
+
+    const query = calls[0]!.url.searchParams.get("query") ?? "";
+    expect(query).toContain('_type == "newsletterGallery"');
+    expect(editions).toHaveLength(1);
+    const body = editions[0]!.content.body;
+    expect(body).toEqual([
+      {
+        kind: "gallery",
+        columns: 2,
+        images: [
+          {
+            src: first,
+            width: 1200,
+            height: 800,
+            alt: "Taller uno",
+            caption: "Primera foto",
+            credit: "Fotografía: Escuadrona",
+          },
+          {
+            src: second,
+            width: 800,
+            height: 1200,
+            alt: "Taller dos",
+            credit: "Fotografía: Escuadrona",
+          },
+          {
+            src: third,
+            width: 1600,
+            height: 900,
+            alt: "Taller tres",
+            credit: "Archivo",
+          },
+        ],
+      },
+    ]);
+    expect("caption" in (body[0] as { images: Record<string, unknown>[] }).images[1]!).toBe(false);
+    expect("caption" in (body[0] as { images: Record<string, unknown>[] }).images[2]!).toBe(false);
+  });
 });
 
 describe("sanity provider — newsletter release boundary", () => {

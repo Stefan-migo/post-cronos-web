@@ -46,6 +46,8 @@ S41 — Images and caching. Sanity images are served from `cdn.sanity.io` (`next
 
 S42 — Verification and docs. Schema validation (Zod) still gates every document before it reaches a component; tests cover schema mapping, provider selection (`sanity`/`local`), release filtering and the send guard with a stubbed client. `env.example`, `README.md` and `docs/` describe Sanity instead of HandCode. No fabricated content (S13); missing credentials documented, not simulated (S14).
 
+S43 — Newsletter image grids. `en el newsletter el original tiene esta forma de organizar las imagenes: [...] pero en el actual que modificamos en sanity se ve: [...] se puede modificar la organizacion de las imagenes? no supe como hacerlo desde sanity dashboard.` The edition body gains a gallery block so editors arrange photographs like the original Substack issue: a `newsletterGallery` Portable Text object with `columns` (`2` or `3`) and an ordered `images` array (2–9 items, each with asset, alt, optional caption and required credit). The web edition renderer shows it as a 2- or 3-column grid with one caption/credit line; the email renderer shows a table grid (HTML) and one line per gallery (text). Provider and send-path converters map the same node. The single-image block stays full width.
+
 ## Tasks
 
 | ID | Task | Specs | Route | Commit | State |
@@ -60,6 +62,7 @@ S42 — Verification and docs. Schema validation (Zod) still gates every documen
 | T8 | Newsletter sending from `/studio`: send action, protected send route, duplicate-send guard, `sentAt` stamp | S40 | writer | 38b682c | done |
 | T9 | Revalidation webhook + `next.config.ts` Sanity image pattern | S41 | inline | 38b682c | done |
 | T10 | Seed script (upload `public/` assets + seed documents), docs, env.example, tests, verification | S42 | writer | 4adbb71, 27aeaa7 | done |
+| T11 | Newsletter gallery block: Sanity object, Zod block, provider + send converters, web grid, email table, tests, docs | S43 | writer | — | pending |
 
 ## Log
 
@@ -95,3 +98,9 @@ L5 — Verification and review, 14 dic 2026:
 - Native review (`gentle_review_run`, base `a540f6408f3081090685687f2f851c9ea4a7d0d0`, committed-only, lenses risk/resilience/reliability/readability) stopped at preflight with `lens_context_budget_exceeded`: the whole branch (5 commits, ~3.6k lines including the Sanity dependency lockfile and the route-group moves) does not fit one reviewer context, no authority was created, and the provider gives `next_action: stop`. A native review needs smaller candidates (one commit or slice per transaction). The independent verifier (L4) covered S26–S42 in the meantime.
 - Branch `feat/sanity-cms`: e65fd9a, 51be583, 38b682c, 4adbb71, 27aeaa7. Not pushed.
 - Still external: real Sanity project id/dataset and a write token for the first seed, plus CORS origin and publish webhook in the Sanity project; no live Sanity/Resend/Supabase call has been made.
+
+L6 — User request, verbatim (newsletter image layout):
+
+> ok otra cosa en el newsletter el original tiene esta forma de organizar las imagenes: [captura Substack: banner, 1 foto, fila de 3, fila de 2, fila de 2] pero en el actual que modificamos en sanity se ve: [captura: imágenes apiladas a ancho completo] se puede modificar la organizacion de las imagenes? no supe como hacerlo desde sanity dashboard.
+
+Cause: the block union only had single full-width `image` blocks. Decision: add an ordered `newsletterGallery` block (2 or 3 columns) instead of free-form layout markup; reordering stays drag-and-drop in the Studio body array.

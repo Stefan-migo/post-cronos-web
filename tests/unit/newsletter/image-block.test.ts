@@ -1,7 +1,10 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { newsletterBlockSchema } from "@/content/schemas";
 import { renderBlocksToText, renderNewsletterHtml } from "@/lib/newsletter/render";
 import { fixtureNewsletters } from "@/content/seeds/fixtures";
+import { EditionBody } from "@/components/newsletter/edition-body";
 
 const image = {
   kind: "image" as const,
@@ -57,5 +60,116 @@ describe("newsletter image block", () => {
     const edition = { ...fixtureNewsletters[0]!, content: { ...fixtureNewsletters[0]!.content, body: blocks } };
     const html = renderNewsletterHtml({ edition, origin: "https://site.test", unsubscribeUrl: "https://site.test/out" });
     for (const value of ["Paragraph", "Heading", "Quote", "List item", "A photograph"]) expect(html).toContain(value);
+  });
+});
+
+function galleryImage(index: number, overrides: Record<string, unknown> = {}) {
+  return {
+    src: `/newsletter/photo-${index}.jpg`,
+    alt: `Photo ${index} alt`,
+    width: 1200,
+    height: 800,
+    caption: `Caption ${index}`,
+    credit: "Photo credit",
+    ...overrides,
+  };
+}
+
+function galleryBlock(overrides: Record<string, unknown> = {}) {
+  return {
+    kind: "gallery" as const,
+    columns: 3 as const,
+    images: [galleryImage(1), galleryImage(2), galleryImage(3)],
+    ...overrides,
+  };
+}
+
+describe("newsletter gallery block", () => {
+  it("validates a gallery with 2 or 3 columns and 2 to 9 images", () => {
+    expect(newsletterBlockSchema.safeParse(galleryBlock()).success).toBe(true);
+    expect(
+      newsletterBlockSchema.safeParse(galleryBlock({ columns: 2, images: [galleryImage(1), galleryImage(2)] }))
+        .success,
+    ).toBe(true);
+    const withoutCaption = { ...galleryImage(1), caption: undefined };
+    expect(
+      newsletterBlockSchema.safeParse(galleryBlock({ images: [withoutCaption, galleryImage(2)] })).success,
+    ).toBe(true);
+  });
+
+  it("rejects fewer than 2 or more than 9 images and invalid columns", () => {
+    expect(
+      newsletterBlockSchema.safeParse(galleryBlock({ images: [galleryImage(1)] })).success,
+    ).toBe(false);
+    expect(
+      newsletterBlockSchema.safeParse({
+        ...galleryBlock(),
+        images: Array.from({ length: 10 }, (_, index) => galleryImage(index + 1)),
+      }).success,
+    ).toBe(false);
+    expect(newsletterBlockSchema.safeParse(galleryBlock({ columns: 4 })).success).toBe(false);
+    expect(newsletterBlockSchema.safeParse(galleryBlock({ columns: 1 })).success).toBe(false);
+  });
+
+  it("rejects a gallery image missing its credit", () => {
+    const { credit: _credit, ...withoutCredit } = galleryImage(2);
+    expect(
+      newsletterBlockSchema.safeParse(galleryBlock({ images: [galleryImage(1), withoutCredit] })).success,
+    ).toBe(false);
+  });
+
+  it("renders the text line, table grid and one escaped caption/credit line in HTML", () => {
+    const block = galleryBlock({
+      columns: 2,
+      images: [
+        galleryImage(1, { alt: 'Alt one <script>" &', caption: 'Cap one <script>" &', credit: 'Credit A <script>" &' }),
+        galleryImage(2, { alt: "Alt two", caption: "Cap two", credit: 'Credit A <script>" &' }),
+        galleryImage(3, { alt: "Alt three", caption: "", credit: "Credit B" }),
+      ],
+    });
+
+    const text = renderBlocksToText([block]);
+    expect(text).toContain("[Galería: Alt one <script>\" & · Alt two · Alt three]");
+    expect(text).toContain('Cap one <script>" & · Cap two · Credit A <script>" & · Credit B');
+
+    const edition = {
+      ...fixtureNewsletters[0]!,
+      content: { ...fixtureNewsletters[0]!.content, body: [block] },
+    };
+    const html = renderNewsletterHtml({ edition, origin: "https://site.test", unsubscribeUrl: "https://site.test/out" });
+    expect(html).toContain('alt="Alt one &lt;script&gt;&quot; &amp;"');
+    expect(html).toContain('alt="Alt two"');
+    expect(html).toContain('alt="Alt three"');
+    expect(html).toContain('src="/newsletter/photo-1.jpg"');
+    expect(html).toContain('width="1200"');
+    expect(html).toContain('height="800"');
+    expect(html).toContain('style="width:100%;height:auto;display:block"');
+    expect(html).toContain('role="presentation"');
+    expect(html).toContain('width="100%"');
+    expect(html).toContain('cellpadding="0"');
+    expect(html).toContain('cellspacing="0"');
+    expect(html).toContain("Cap one &lt;script&gt;&quot; &amp; · Cap two · Credit A &lt;script&gt;&quot; &amp; · Credit B");
+    expect(html).not.toContain("<script>");
+    // 3 images in 2 columns -> two table rows
+    expect(html.match(/<tr>/g)).toHaveLength(2);
+  });
+
+  it("renders the web gallery as a 2/3-column grid with one deduplicated caption/credit line", () => {
+    const block = galleryBlock({
+      columns: 3,
+      images: [
+        galleryImage(1, { credit: "Shared credit" }),
+        galleryImage(2, { credit: "Shared credit" }),
+        galleryImage(3, { caption: "", credit: "Other credit" }),
+      ],
+    });
+    const markup = renderToStaticMarkup(createElement(EditionBody, { blocks: [block] }));
+    expect(markup).toContain("grid gap-2 grid-cols-3");
+    expect(markup.match(/aspect-\[4\/3\] w-full rounded-md object-cover/g)).toHaveLength(3);
+    expect(markup).toContain("Photo 1 alt");
+    expect(markup).toContain("Photo 3 alt");
+    expect(markup).toContain(
+      "<figcaption class=\"mt-2 text-sm leading-relaxed text-muted\">Caption 1 · Caption 2 · Shared credit · Other credit</figcaption>",
+    );
   });
 });

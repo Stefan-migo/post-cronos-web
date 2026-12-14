@@ -147,6 +147,14 @@ function portableTextBody(
   const blocks: Record<string, unknown>[] = [];
 
   body.forEach((block, blockIndex) => {
+    if (block.kind === "gallery") {
+      imageBlocks.skipped += 1;
+      console.warn(
+        `[seed] ${seedId}: galería omitida (${block.images.length} imágenes); los seeds no traen galerías.`,
+      );
+      return;
+    }
+
     if (block.kind === "image") {
       imageBlocks.skipped += 1;
       console.warn(
