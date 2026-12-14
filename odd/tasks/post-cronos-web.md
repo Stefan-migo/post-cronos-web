@@ -365,4 +365,23 @@ L17 — Evidence for T11–T16, 14 dic 2026:
 - Room page (curl + browser): `/salas/la-distopia` 200 with `← El recorrido`, `SALA 01`, `LA DISTOPÍA`, the summary, `PROCESO` with the approved empty state and `SIGUIENTE SALA — LA UTOPÍA`. `/salas/no-existe` answers 404. `/sitemap.xml` lists the three room URLs.
 - Also removed the now-false `Imágenes de las tres salas.` entry from `LAUNCH_BLOCKERS`; the launch gate only asserts the list is non-empty, so nothing weakened.
 
+L18 — Landing motion, requested verbatim by the user, 14 dic 2026:
+
+> Necesitamos animaciones, animaciones dinámicas de ingreso como transiciones de entrada para las secciones tanto que es post cronos como el recorrido, que son las últimas que modificamos. [...] en el nav bar, en el header, cuando cliqueo en alguno de estos y estos lleven dentro del mismo landing page, por ejemplo cuando cliqueo en la muestra, me redirecciona al la sección de la landing page donde está la muestra, que esto también sea animado. Ahora lo envía directo. Lo ideal sería que genere una animación de scroll sutil, smooth hacia la sección de la muestra. Así también para los otros, como por ejemplo contacto.
+
+S21 — Entrance motion. The two blocks changed in T13/T14 enter the viewport with a fade and a short vertical travel, in cascade, not as one block. Decided in L18.
+
+S22 — Same-page anchor navigation is animated. `/#muestra` and `/#contacto` glide instead of jumping, and still land on the section's `scroll-mt-*` offset under the sticky header. Pages outside the landing keep whatever motion they own; that is not this task.
+
+T17 | Landing motion: `Reveal` + smooth anchors | S21, S22 | inline | done |
+
+Implementation and evidence (L18):
+
+- `scroll-behavior: smooth` on `html`, reset to `auto` under `prefers-reduced-motion: reduce`. No JavaScript: CSS already applies to hash navigation and to Next's `scrollIntoView`, so the header needed no change at all.
+- `src/components/ui/reveal.tsx` is the only new piece: a one-shot IntersectionObserver that flips `data-reveal` to `in`. The hidden state is CSS only, and both `prefers-reduced-motion: reduce` and `@media (scripting: none)` reset it, so a block can never stay invisible when motion is unwanted or JavaScript never ran. The component accepts `as` so the plan card stays a `<figure>` instead of becoming a div.
+- Applied to the «Qué es Post-Cronos» column (delay 0), the «El recorrido» heading (0), the plan figure (1) and the rooms accordion (1).
+- Measured: clicking «La muestra» from the top produced scrollY `0 → 56 → 561 → 722 → 797 → 819 → 822` over ~640 ms, and «Contacto» rests at `contactoTop: 96`, exactly the `scroll-mt-24` offset. Reveal opacity on the journey block went `0 → 0.14 → 0.55 → 0.79 → 0.89 → 0.95 → 0.99` over 820 ms with `attr: in` afterwards, so it is one-shot.
+- Two `next/image` warnings found in the dev log and fixed in this same batch: the sticky background handed `fill` an ancestor it does not whitelist (`sticky`), now an `absolute inset-0` layer; and the plan figure declared `sizes="100vw"` while `container-pc` caps it at 78rem, now `(min-width: 78rem) 1136px, 100vw`. Zero occurrences after the fix, checked with the page loaded in a real browser tab.
+
+
 

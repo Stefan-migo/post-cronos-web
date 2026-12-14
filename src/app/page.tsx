@@ -7,6 +7,7 @@ import { AccordionGallery } from "@/components/gallery/accordion-gallery";
 import { HeroScene } from "@/components/hero/hero-scene";
 import { EditionList } from "@/components/newsletter/edition-list";
 import { SubscribeForm } from "@/components/newsletter/subscribe-form";
+import { Reveal } from "@/components/ui/reveal";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { absoluteUrl, contactTopics, isHttps } from "@/lib/navigation";
 
@@ -71,13 +72,18 @@ export default async function HomePage() {
           {project.content.sectionImageUrl ? (
             <div className="pointer-events-none absolute inset-0">
               <div className="sticky top-0 h-screen w-full overflow-hidden">
-                <Image
-                  src={project.content.sectionImageUrl}
-                  alt={project.content.sectionImageAlt ?? ""}
-                  fill
-                  sizes="100vw"
-                  className="object-cover object-center"
-                />
+                {/* `fill` needs a positioned ancestor from its own whitelist:
+                    `sticky` works but is not accepted, so the image sits in an
+                    absolute layer instead of warning on every render. */}
+                <div className="absolute inset-0">
+                  <Image
+                    src={project.content.sectionImageUrl}
+                    alt={project.content.sectionImageAlt ?? ""}
+                    fill
+                    sizes="100vw"
+                    className="object-cover object-center"
+                  />
+                </div>
                 <div
                   aria-hidden="true"
                   className="absolute inset-0 bg-void/75 md:bg-void/25"
@@ -91,7 +97,7 @@ export default async function HomePage() {
           ) : null}
 
           <div className="container-pc relative py-20 md:py-28">
-            <div className="max-w-[38rem] md:ml-auto">
+            <Reveal className="max-w-[38rem] md:ml-auto">
               <SectionHeading title={project.content.title} lede={projectParagraphs[0]} />
 
               <div className="prose-pc mt-10">
@@ -143,17 +149,23 @@ export default async function HomePage() {
                   ) : null}
                 </dl>
               )}
-            </div>
+            </Reveal>
           </div>
         </div>
 
         <div className="container-pc pb-20 pt-16 md:pb-28 md:pt-24">
           {/* Journey block (S17): the plan render carries the dossier text. */}
           <div>
-            <SectionHeading title="El recorrido" />
+            <Reveal>
+              <SectionHeading title="El recorrido" />
+            </Reveal>
 
             {journeyImageUrl ? (
-              <figure className="mt-10 overflow-hidden rounded-3xl border border-line bg-night">
+              <Reveal
+                as="figure"
+                delay={1}
+                className="mt-10 overflow-hidden rounded-3xl border border-line bg-night"
+              >
                 {/*
                   The wrapper reserves the render's real 1772:803 ratio, so the
                   block never shifts when the image lands. On narrow screens a
@@ -168,7 +180,7 @@ export default async function HomePage() {
                     src={journeyImageUrl}
                     alt={project.content.journeyImageAlt ?? ""}
                     fill
-                    sizes="100vw"
+                    sizes="(min-width: 78rem) 1136px, 100vw"
                     className="object-contain object-center"
                   />
                   {/* Dark enough for white text at every width, and it keeps the
@@ -185,7 +197,7 @@ export default async function HomePage() {
                     </div>
                   </figcaption>
                 </div>
-              </figure>
+              </Reveal>
             ) : (
               <div className="prose-pc mt-8">
                 {journeyParagraphs.map((part) => (
@@ -196,7 +208,7 @@ export default async function HomePage() {
           </div>
 
           {linkedRooms.length > 0 ? (
-            <div className="mt-16 md:mt-20">
+            <Reveal delay={1} className="mt-16 md:mt-20">
               <AccordionGallery
                 items={linkedRooms.map((room, index) => ({
                   slug: room.slug,
@@ -210,7 +222,7 @@ export default async function HomePage() {
                   imageHeight: room.content.imageHeight,
                 }))}
               />
-            </div>
+            </Reveal>
           ) : null}
         </div>
       </section>
