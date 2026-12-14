@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { getContentProvider } from "@/content";
-import { PLACEHOLDERS } from "@/content/seeds/provenance";
 import { ContactForm } from "@/components/contact/contact-form";
 import { HeroScene } from "@/components/hero/hero-scene";
 import { EditionList } from "@/components/newsletter/edition-list";
 import { SubscribeForm } from "@/components/newsletter/subscribe-form";
-import { PendingNote } from "@/components/ui/pending-note";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { absoluteUrl, contactTopics, isHttps } from "@/lib/navigation";
 
@@ -43,14 +42,15 @@ function paragraphs(text: string): string[] {
 
 export default async function HomePage() {
   const provider = getContentProvider();
-  const [home, project, rooms, team, editions, settings] = await Promise.all([
+  const [home, project, rooms, editions, settings] = await Promise.all([
     provider.getHomeContent(),
     provider.getProject(),
     provider.listRooms(),
-    provider.listTeam(),
     provider.listPublicNewsletters(),
     provider.getSiteSettings(),
   ]);
+
+  const projectParagraphs = paragraphs(project.content.description);
 
   const helmetOverride =
     home.content.helmetUrl && isHttps(home.content.helmetUrl) ? home.content.helmetUrl : undefined;
@@ -60,67 +60,91 @@ export default async function HomePage() {
       <HeroScene tagline={home.content.tagline} helmetSrc={helmetOverride} />
 
       {/* 2. What Post-Cronos is, and the three rooms */}
-      <section id="muestra" className="scroll-mt-24 border-t border-line/60 bg-void py-20 md:py-28">
-        <div className="container-pc">
-          <div className="grid gap-12 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] md:gap-16">
-            <SectionHeading
-              title={project.content.title}
-              lede={project.content.description.split(/\n{2,}/)[0]}
-            />
-            <div className="prose-pc md:pt-14">
-              {paragraphs(project.content.description)
-                .slice(1)
-                .map((part) => (
-                  <p key={part.slice(0, 24)}>{part}</p>
-                ))}
+      <section id="muestra" className="scroll-mt-24 border-t border-line/60 bg-void">
+        <div className="relative isolate">
+          {project.content.sectionImageUrl ? (
+            <div className="pointer-events-none absolute inset-0">
+              <div className="sticky top-0 h-screen w-full overflow-hidden">
+                <Image
+                  src={project.content.sectionImageUrl}
+                  alt={project.content.sectionImageAlt ?? ""}
+                  fill
+                  sizes="100vw"
+                  className="object-cover object-center"
+                />
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-void/75 md:bg-void/25"
+                />
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-gradient-to-l from-void via-void/85 to-transparent"
+                />
+              </div>
             </div>
-          </div>
-
-          {(project.content.venue || project.content.dateLabel) && (
-            <dl className="mt-14 grid gap-6 border-y border-line/60 py-8 sm:grid-cols-2 lg:grid-cols-4">
-              {project.content.dateLabel ? (
-                <div>
-                  <dt className="eyebrow">Fecha</dt>
-                  <dd className="mt-2 font-display text-xl uppercase text-starlight">
-                    {project.content.dateLabel}
-                  </dd>
-                </div>
-              ) : null}
-              {project.content.venue ? (
-                <div>
-                  <dt className="eyebrow">Sede</dt>
-                  <dd className="mt-2 font-display text-xl uppercase text-starlight">
-                    {project.content.venue}
-                  </dd>
-                </div>
-              ) : null}
-              <div>
-                <dt className="eyebrow">Salas</dt>
-                <dd className="mt-2 font-display text-xl uppercase text-starlight">
-                  {rooms.length} en recorrido
-                </dd>
-              </div>
-              <div>
-                <dt className="eyebrow">Escuadrona</dt>
-                <dd className="mt-2 font-display text-xl uppercase text-starlight">
-                  {team.length} personas
-                </dd>
-              </div>
-            </dl>
-          )}
-
-          {project.content.visitInfo ? (
-            <p className="prose-pc mt-8">{project.content.visitInfo}</p>
           ) : null}
 
-          <PendingNote
-            className="mt-8 max-w-2xl"
-            message={PLACEHOLDERS["project-post-cronos"]}
-            label="Datos a confirmar"
-          />
+          <div className="container-pc relative py-20 md:py-28">
+            <div className="max-w-[38rem] md:ml-auto">
+              <SectionHeading title={project.content.title} lede={projectParagraphs[0]} />
+
+              <div className="prose-pc mt-10">
+                {projectParagraphs.slice(1).map((part) => (
+                  <p key={part.slice(0, 24)}>{part}</p>
+                ))}
+              </div>
+
+              {project.content.quote ? (
+                <figure className="mt-12 border-l-2 border-ember pl-6">
+                  <blockquote className="font-display text-2xl uppercase leading-tight text-starlight md:text-3xl">
+                    {project.content.quote}
+                  </blockquote>
+                  {project.content.quoteSource ? (
+                    <figcaption className="eyebrow mt-4 italic">
+                      {project.content.quoteSource}
+                    </figcaption>
+                  ) : null}
+                </figure>
+              ) : null}
+
+              {project.content.closingLine ? (
+                <p className="mt-10 font-display text-xl uppercase leading-snug text-starlight md:text-2xl">
+                  {project.content.closingLine}
+                </p>
+              ) : null}
+
+              {project.content.visitInfo ? (
+                <p className="prose-pc mt-8">{project.content.visitInfo}</p>
+              ) : null}
+
+              {(project.content.venue || project.content.dateLabel) && (
+                <dl className="mt-14 grid gap-6 border-y border-starlight/20 py-8 sm:grid-cols-2">
+                  {project.content.dateLabel ? (
+                    <div>
+                      <dt className="eyebrow">Fecha</dt>
+                      <dd className="mt-2 font-display text-xl uppercase text-starlight">
+                        {project.content.dateLabel}
+                      </dd>
+                    </div>
+                  ) : null}
+                  {project.content.venue ? (
+                    <div>
+                      <dt className="eyebrow">Sede</dt>
+                      <dd className="mt-2 font-display text-xl uppercase text-starlight">
+                        {project.content.venue}
+                      </dd>
+                    </div>
+                  ) : null}
+                </dl>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="container-pc pb-20 pt-16 md:pb-28 md:pt-24">
 
           {rooms.length > 0 ? (
-            <div className="mt-20">
+            <div>
               <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
                 <SectionHeading title="Tres salas, un loop" />
                 <p className="prose-pc max-w-md text-sm md:text-right">{home.content.journeyIntro}</p>

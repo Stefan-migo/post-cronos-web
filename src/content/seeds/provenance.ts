@@ -28,8 +28,6 @@ export const PLACEHOLDERS: Readonly<Record<string, string>> = {
   "team-lucas-aguirre": "Statement pendiente: el dossier aporta el rol, no la biografía.",
   "team-octavio-revol-molina": "Statement pendiente: el dossier aporta el rol, no la biografía.",
   "artist-hora-french": "Retrato oficial pendiente y derechos de imagen sin confirmar.",
-  "project-post-cronos":
-    "Sede y fecha provienen del dossier y `docs/content-models.md` pide confirmarlas antes de publicarlas. `visitInfo` no tiene fuente: no se inventan horarios.",
   "site-settings-2026": "Correo, dominio y redes citados en el dossier; falta confirmación operativa.",
 };
 

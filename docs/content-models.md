@@ -48,8 +48,13 @@ El modelo `home` existente de MIDI no es el modelo Post-Cronos. Esta instalació
 | `visitInfo` | textarea, 600 | Información práctica confirmada |
 | `journeyImageUrl` | url | Plano del recorrido |
 | `journeyImageAlt` | text, 240 | Obligatorio si hay plano |
+| `sectionImageUrl` | url | Imagen a sangre del bloque «Qué es» |
+| `sectionImageAlt` | text, 240 | Obligatorio si hay imagen de sección |
+| `quote` | text, 240 | Cita destacada del bloque «Qué es» |
+| `quoteSource` | text, 120 | Atribución de la cita |
+| `closingLine` | text, 160 | Remate del bloque «Qué es» |
 
-Julio de 2027 y Museo Evita Palacio Ferreyra proceden del dossier; confirmar antes de publicarlos. La fecha legible no programa procesos.
+Julio de 2027 y Museo Evita Palacio Ferreyra están confirmados por el proyecto y se muestran como datos finales; son los únicos datos prácticos del bloque. La fecha legible no programa procesos.
 
 ### `rooms` — Salas · collection · v1
 

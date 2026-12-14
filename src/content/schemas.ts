@@ -171,6 +171,13 @@ export const projectContentSchema = z.strictObject({
   visitInfo: optionalText(600),
   journeyImageUrl: optionalMediaUrl,
   journeyImageAlt: optionalText(240),
+  /** Section device: full-bleed background image for the "what it is" block. */
+  sectionImageUrl: optionalMediaUrl,
+  sectionImageAlt: optionalText(240),
+  /** Pull quote and closing line of the "what it is" block. */
+  quote: optionalText(240),
+  quoteSource: optionalText(120),
+  closingLine: optionalText(160),
 });
 
 // ---------------------------------------------------------------------------
