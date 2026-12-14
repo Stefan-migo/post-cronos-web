@@ -1,127 +1,141 @@
 # Inventario de contenido editable
 
-Contrato propuesto para Post-Cronos, versión 1, 9 de diciembre de 2026. Las claves y los campos de este documento todavía no están registrados en HandCode. «Compatible» indica compatibilidad con sus tipos actuales, no disponibilidad del editor o endpoint.
+Contrato de Post-Cronos, versión 1, actualizado el 14 de diciembre de 2026. El admin es el Studio de
+Sanity embebido en `/studio`; los tipos están en `src/sanity/schemas/` y los contratos runtime en
+`src/content/schemas.ts`. Las claves y límites de este documento coinciden con esos esquemas.
+
+Alcance del copy (decisión L3): se edita sólo copy editorial — headings, párrafos, citas, labels de
+sección, CTA y textos alternativos. Labels de inputs, consentimiento, estados y errores quedan en
+código.
 
 ## Convenciones
 
-- Todos los documentos llevan un ID estable, independiente del título y del slug. El ID pertenece al envelope editorial, no se duplica como campo editable.
-- Tipos actuales: `text`, `textarea`, `slug`, `boolean`, `number`, `select`, `url`.
-- En las tablas, `*` significa obligatorio. Los textos obligatorios deben rechazar espacios y cadenas vacías mediante validación adicional; `required` por sí solo no lo garantiza hoy.
-- Límites de texto expresados en caracteres. Son propuestas iniciales para verificar con el diseño.
-- `position` es un número entero no negativo, validado adicionalmente, y ordena ascendentemente; empate resuelto por ID estable. El adaptador aplica el orden después de completar la paginación.
-- Los slugs usan minúsculas, números y guiones, sin barras, con unicidad por colección. La normalización, unicidad y redirección son capacidades a implementar/verificar, no garantías actuales del campo `slug`.
-- Medios públicos: URL HTTPS estable, texto alternativo y dimensiones positivas. No guardar URLs firmadas temporales. Verificar los destinos permitidos en el consumidor.
-- Las proporciones y los valores numéricos de diseño se restringen mediante modelos/validadores. Nunca guardar código, JSX, nombres arbitrarios de componentes o JSON disimulado en texto.
+- **Tipos Sanity**: `siteSettings`, `homePage`, `project`, `escuadronaPage`, `newsletterPage`,
+  `artist` (singletons); `room`, `teamMember`, `processPhoto`, `newsletterEdition` (colecciones).
+- **IDs**: los singletons usan IDs fijos (`site-settings`, `home-page`, `project-post-cronos`,
+  `escuadrona-page`, `newsletter-page`, `artist-hora-french`). Las colecciones usan IDs deterministas
+  (`room-…`, `team-…`, `process-…`, `newsletter-…`). El proveedor deriva el `id` del contrato con
+  `toDocumentId` a partir del `_id`.
+- **Textos**: los obligatorios rechazan vacío y espacios; los límites están en caracteres.
+- **Slugs**: minúsculas, números y guiones simples; unicidad por colección.
+- **Orden**: `position` es un entero no negativo, ascendente, con empate resuelto por ID. En los
+  créditos manda el orden del array.
+- **Imágenes**: asset de Sanity con hotspot, servido desde `https://cdn.sanity.io`; las dimensiones se
+  leen de `asset->metadata.dimensions`. Según el esquema, el `alt` puede ir dentro del campo imagen
+  (`homePage.backgroundImage`, `homePage.helmetImage` y el bloque `newsletterImage`) o como campo de
+  contenido junto a la imagen (`project`, `room`, `teamMember`, `processPhoto`, `artist`,
+  `escuadronaPage`, `newsletterEdition.coverAlt`).
 
-## Modelos
+## Singletons
 
-### `home` — Inicio · singleton · v1
+### `siteSettings` — Configuración compartida · ID `site-settings`
 
-Uso: hero, introducción del proyecto y llamadas a las demás secciones.
+Campos: `title`* (100), `contactEmail`* (254, email), `instagramUrl` (https), `websiteUrl`* (https),
+`footerCredit` (300), `processTitle`* (120), `processSubtitle` (300), `teamSeoTitle`* (70),
+`newsletterSeoTitle`* (70), `teamSeoDescription`* (180), `newsletterSeoDescription`* (180).
 
-| Campo | Tipo y límite | Uso |
-|---|---|---|
-| `title`* | text, 100 | Título accesible y editorial |
-| `tagline`* | textarea, 240 | Presentación breve y estable bajo el hero |
-| `projectIntro`* | textarea, 1200 | Qué es Post-Cronos |
-| `journeyIntro`* | textarea, 500 | Introducción a las salas |
-| `teamIntro`* | textarea, 500 | Presentación de Escuadrona |
-| `newsletterIntro`* | textarea, 400 | Invitación a suscribirse |
-| `backgroundUrl`* | url | Fondo del hero |
-| `helmetUrl`* | url | Casco con transparencia |
-| `symbolUrl`* | url | Símbolo de fondo |
-| `wordmarkUrl`* | url | Marca gráfica |
-| `heroImageAlt`* | text, 200 | Descripción para la alternativa estática |
-| `seoTitle`* | text, 70 | Título del inicio |
-| `seoDescription`* | text, 180 | Descripción del inicio |
+### `homePage` — Inicio · ID `home-page`
 
-El modelo `home` existente de MIDI no es el modelo Post-Cronos. Esta instalación requiere su propia configuración. Los límites de movimiento, la luz, las estrellas, la respuesta al mouse y las rutas de los botones pertenecen al código. Los recursos decorativos se ocultan a tecnologías de asistencia; la marca conserva un nombre accesible sin repetirlo por capa.
+`title`* (100), `tagline`* (240), `projectIntro`* (1200), `journeyTitle`* (120), `journeyIntro`*
+(500), `roomsCtaLabel`* (80), `teamTitle`* (120), `teamIntro`* (500), `teamCtaLabel`* (120),
+`newsletterTitle`* (120), `newsletterIntro`* (400), `newsletterListTitle`* (120),
+`newsletterCtaLabel`* (80), `contactTitle`* (160), `contactLede`* (600), `contactMailtoLabel`* (160),
+`backgroundImage` (imagen con `alt` hasta 240), `helmetImage` (imagen con `alt` hasta 240),
+`heroImageAlt`* (200), `seoTitle`* (70), `seoDescription`* (180).
 
-### `project` — Muestra · singleton · v1
+`symbolUrl` y `wordmarkUrl` del contrato siguen opcionales y no tienen campo en Sanity: los símbolos de
+marca se resuelven con los vectores del repositorio.
 
-| Campo | Tipo y límite | Uso |
-|---|---|---|
-| `title`* | text, 120 | Nombre de la muestra |
-| `description`* | textarea, 2000 | Desarrollo conceptual |
-| `venue` | text, 160 | Lugar confirmado |
-| `dateLabel` | text, 120 | Fecha legible, sin inventar día u horario |
-| `visitInfo` | textarea, 600 | Información práctica confirmada |
-| `journeyImageUrl` | url | Plano del recorrido |
-| `journeyImageAlt` | text, 240 | Obligatorio si hay plano |
-| `sectionImageUrl` | url | Imagen a sangre del bloque «Qué es» |
-| `sectionImageAlt` | text, 240 | Obligatorio si hay imagen de sección |
-| `quote` | text, 240 | Cita destacada del bloque «Qué es» |
-| `quoteSource` | text, 120 | Atribución de la cita |
-| `closingLine` | text, 160 | Remate del bloque «Qué es» |
+### `project` — Muestra · ID `project-post-cronos`
 
-Julio de 2027 y Museo Evita Palacio Ferreyra están confirmados por el proyecto y se muestran como datos finales; son los únicos datos prácticos del bloque. La fecha legible no programa procesos.
+`title`* (120), `description`* (2000), `venue` (160), `venueCaption`* (60), `dateLabel` (120),
+`dateCaption`* (60), `visitInfo` (600), `quote` (240), `quoteSource` (120), `closingLine` (160),
+`journeyImage` (imagen), `journeyImageAlt` (240), `sectionImage` (imagen), `sectionImageAlt` (240).
 
-### `rooms` — Salas · collection · v1
+Julio de 2027 y Museo Evita Palacio Ferreyra están confirmados por el proyecto; no inventar horarios ni
+direcciones en `visitInfo`.
 
-Campos: `title`* (text, 100), `slug`* (slug, 100), `summary`* (textarea, 600), `imageUrl`* (url), `imageAlt`* (text, 240), `imageWidth`* y `imageHeight`* (number, enteros positivos), `position`* (number).
+### `escuadronaPage` — Página de La Escuadrona · ID `escuadrona-page`
 
-Tres entradas iniciales: La distopía, La utopía y La tienda de los deseos. En las tres salas sembradas `imageUrl`, `imageAlt`, `imageWidth` e `imageHeight` son obligatorios en la práctica: cada sala se publica con su fotografía y sus dimensiones reales, que evitan el salto de maquetación. El esquema los mantiene opcionales para una entrada del CMS sin medios todavía, y toda entrada que los declare debe apuntar a un archivo existente bajo `public/`.
+`eyebrow`* (120), `heading`* (120), `intro`* (500), `artistRoleLabel`* (120), `teamGridTitle`* (160),
+`teamGridLede`* (400), `creditsTitle`* (120), `backgroundImage` (imagen), `backgroundAlt` (240),
+`credits`* (1 a 60 entradas, en orden editorial).
 
-Cada sala se publica en `/salas/<slug>`: el slug es la URL de la página de la sala, no un ancla del inicio. Una colección vacía omite el recorrido en desarrollo; en lanzamiento es un incumplimiento del contenido requerido.
+Cada crédito es `{ label*: 160, people*: string[] (1 a 20, cada uno hasta 200), note?: 300 }`. Los
+créditos no son perfiles: no se convierten automáticamente en `teamMember`. El orden visible es el
+orden del array; arrastrar las entradas en el Studio cambia el orden publicado.
 
-### `team` — Escuadrona · collection · v1
+### `newsletterPage` — Página del newsletter · ID `newsletter-page`
 
-| Campo | Tipo y límite | Uso |
-|---|---|---|
-| `name`* | text, 100 | Nombre visible |
-| `slug`* | slug, 100 | Identificador legible; no implica página individual |
-| `role`* | text, 160 | Función en el proyecto |
-| `statement`* | textarea, 700 | Reverso de la tarjeta |
-| `imageUrl`* | url | Retrato |
-| `imageAlt`* | text, 200 | Descripción del retrato |
-| `imageWidth`*, `imageHeight`* | number | Dimensiones del recurso; enteros positivos |
-| `cardRatio`* | select | `portrait`, `square` o `landscape` |
-| `websiteUrl` | url | Enlace externo opcional |
-| `socialUrl` | url | Red social opcional |
-| `featured`* | boolean, false | Selección para el inicio |
-| `position`* | number | Orden editorial |
+`heading`* (140), `intro`* (400), `note`* (400), `archiveTitle`* (80), `editionBackLabel`* (80),
+`editionContinueLabel`* (80), `editionClosingNote`* (300), `editionManagePrompt`* (120),
+`editionManageLabel`* (120). Los conteos, estados vacíos, labels del formulario y mensajes de
+error/estado quedan en código.
 
-El diseño asignará proporciones concretas a `cardRatio`; ambos lados mantienen el mismo tamaño. Validar 700 caracteres en móvil antes de cerrar el límite. Si no resulta legible, reducir el límite o acordar ficha ampliada, sin introducir scroll interno por defecto. Una tarjeta abierta a la vez; los enlaces del reverso no deben disparar otro giro. Entrada al viewport y flip tienen transformaciones independientes.
+### `artist` — Hora French · ID `artist-hora-french`
 
-Sin integrantes: omitir el módulo y su llamada desde inicio. Antes de lanzamiento: nómina, roles, derechos de imagen y perfiles confirmados. No convertir automáticamente todos los créditos del dossier en perfiles individuales.
+`name`* (100), `bio`* (1800), `image` (imagen), `imageAlt` (200), `websiteUrl` (https). Se consume en
+`/escuadrona`; no duplicar la biografía en `teamMember`.
 
-### `artist` — Hora French · singleton · v1
+## Colecciones
 
-Campos: `name`* (text, 100), `bio`* (textarea, 1800), `imageUrl` (url), `imageAlt` (text, 200; obligatorio con imagen), `websiteUrl` (url). Se consume en Escuadrona. No duplicar una segunda biografía en `team`: allí solo se conserva su rol y statement específico si tiene tarjeta.
+### `room` — Salas
 
-### `processPhotos` — Galería del proceso · collection · v1
+`title`* (100), `slug`* (slug, 120), `summary`* (600), `image` (imagen), `imageAlt` (240),
+`position`* (entero ≥ 0).
 
-Campos: `title`* (text, 120; etiqueta editorial), `imageUrl`* (url), `imageAlt`* (text, 240), `imageWidth`* y `imageHeight`* (number, enteros positivos), `caption` (textarea, 300), `credit`* (text, 160), `roomSlug` (slug, 120), `position`* (number).
+Tres entradas iniciales: La distopía, La utopía y La tienda de los deseos. Cada sala se publica en
+`/salas/<slug>` además de aparecer en el inicio. Las dimensiones de la imagen se resuelven desde el
+asset.
 
-`roomSlug` es opcional y nombra la sala a cuya página pertenece la fotografía; su valor es el slug de la colección `rooms`, sin URL ni título. Una fotografía sin `roomSlug` no pertenece a ninguna página de sala y sigue apareciendo en la galería general del proceso. No crea un modelo nuevo: la página de cada sala filtra esta misma colección.
+### `teamMember` — Escuadrona
 
-Una fotografía por documento. Cero fotos: ocultar galería; una: imagen estática; varias: Flex Carousel, con pausa y alternativa de navegación accesible. La publicación editorial decide qué fotos aparecen. La subida a R2 depende de la futura biblioteca de HandCode.
+`name`* (100), `role`* (160), `statement`* (700), `image` (fotografía), `imageAlt` (200),
+`cardRatio`* (`portrait` | `square` | `landscape`), `websiteUrl` (https), `socialUrl` (https),
+`featured`* (boolean), `position`* (entero ≥ 0).
 
-### `siteSettings` — Configuración compartida · global · v1
+Una tarjeta abierta a la vez; los enlaces del reverso no disparan otro giro. Un integrante sin retrato
+no inventa imagen: la tarjeta usa su estado sin fotografía.
 
-Campos: `title`* (text, 100; nombre del sitio), `contactEmail`* (text, 254; validar email adicionalmente), `instagramUrl` (url), `websiteUrl`* (url; origen canónico), `footerCredit` (textarea, 300), `teamSeoTitle`* y `newsletterSeoTitle`* (text, 70), `teamSeoDescription`* y `newsletterSeoDescription`* (text, 180).
+### `processPhoto` — Galería del proceso
 
-El endpoint de globals está pendiente. Correos destinatarios internos, secretos, credenciales y configuración de infraestructura no son contenido público.
+`title`* (120), `image`* (imagen obligatoria), `imageAlt`* (240), `caption` (300), `credit`* (160),
+`room` (referencia opcional a `room`), `position`* (entero ≥ 0).
 
-### `newsletters` — Ediciones · collection · contrato pendiente
+`room` reemplaza al viejo `roomSlug`: la proyección del proveedor resuelve `room->slug.current` como
+`roomSlug` del contrato. Una foto sin sala pertenece a la galería general de `/escuadrona`; con sala,
+también aparece en `/salas/<slug>`. La colección puede estar vacía: la galería muestra su estado
+aprobado de «sin fotografías».
 
-Campos propuestos: `title`* (text, 140), `slug`* (slug, 120), `excerpt`* (textarea, 400), `body`* (formato editorial por acordar), `coverUrl` (url), `coverAlt` (text, 240), `seoTitle`* (text, 70), `seoDescription`* (text, 180).
+### `newsletterEdition` — Ediciones
 
-`body` necesita una decisión: texto plano inicial o extensión de rich text/bloques para imágenes, enlaces y subtítulos. No esconder bloques como JSON en `textarea` ni aceptar HTML arbitrario. Sanitización y render de email/web deben acordarse junto con el formato.
+`title`* (140), `slug`* (slug, 120), `excerpt`* (400), `cover` (imagen), `coverAlt` (240, obligatorio
+si hay portada), `releasedAt` (datetime), `sendRequestedAt` (datetime, sólo lo escribe la acción
+**Enviar edición**), `sentAt` (datetime, lo sella el envío; no se edita a mano), `seoTitle`* (70),
+`seoDescription`* (180), `body`* (1 a 120 nodos Portable Text).
 
-La programación no está resuelta por los tipos actuales. Fechas de envío y liberación requieren un contrato temporal validado y servicios de programación; un campo de texto con fecha no implementa ese comportamiento. Consultar [dependencias](handcode-integration.md).
+`body` admite bloques de texto con estilos `normal`, `h2`, `h3` y listas `bullet`/`number`, y nodos de
+imagen `newsletterImage` con `alt`* (240), `caption` (300) y `credit`* (160). El proveedor proyecta
+Portable Text a la unión validada de bloques del sitio (`paragraph | heading | quote | list | image`),
+agrupando ítems consecutivos en una lista y resolviendo la imagen a URL y dimensiones del asset.
+
+Frontera de liberación: una edición es pública sólo si tiene `sentAt` y `releasedAt`, el envío no es
+posterior a la liberación y `releasedAt` ya pasó. Sin esos datos, o con fecha futura, nunca aparece en
+el archivo, la lectura, el sitemap, metadata ni una URL directa.
 
 ## Datos operativos privados
 
-Suscriptores, consentimientos, tokens, bajas, envíos, rebotes y consultas del formulario no son colecciones editoriales públicas. Necesitan almacenamiento, permisos y políticas propios. Una cuenta de suscriptor no concede membresía editorial.
+Suscriptores, consentimientos, tokens de baja, envíos, rebotes y consultas del formulario no son
+contenido editorial. Viven en Supabase (`newsletter_subscribers`, RLS cerrado, sin políticas públicas)
+y en el servidor; nunca en Sanity. Una cuenta de suscriptor no concede membresía editorial.
 
 ## Contenido inicial pendiente
 
-- Originales separados del hero y versiones optimizadas para móvil.
-- Nómina definitiva, retratos, roles, statements y créditos.
-- Selección de fotografías del proceso y textos alternativos.
+- Originales separados del hero y versiones optimizadas para móvil (hoy resueltos con assets locales).
+- Nómina definitiva, retratos con derechos de imagen, roles y statements aprobados.
+- Selección de fotografías del proceso, textos alternativos y créditos.
 - Textos finales de muestra, salas y Hora French.
-- Ediciones de newsletter y decisión de envío general o secuencia individual.
+- Ediciones de newsletter adicionales y decisión de envío general o secuencia individual.
 - Confirmación de fecha, sede, contacto, dominio y redes.
 
-No usar testimonios, perfiles o fechas inventados como contenido de producción. Los futuros seeds deben identificar cualquier placeholder y excluirlo de la publicación.
+No usar testimonios, perfiles o fechas inventados como contenido de producción.

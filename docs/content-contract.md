@@ -1,79 +1,128 @@
 # Contrato de consumo de contenido
 
-Post-Cronos consumirá el mismo formato validado desde un proveedor local o desde publicaciones HTTP de HandCode. Esta es una propuesta del sitio, no un SDK ni endpoints ya implementados.
+Post-Cronos consume el mismo formato validado desde el proveedor local (`local`) o desde Sanity
+(`sanity`). `src/content/schemas.ts` (Zod) es la única descripción del formato editorial: ningún
+documento llega a un componente sin pasar por esa validación.
 
 ## Frontera del sitio
 
 ```text
 src/content/
-  schemas.ts        # Contratos y validación runtime del sitio
-  types.ts          # Tipos derivados de los contratos
-  seeds/            # JSON versionado, IDs estables, sin secretos
+  schemas.ts              # Contratos Zod y validación runtime
+  types.ts                # Tipos derivados, ContentProvider y errores tipados
+  newsletter-release.ts   # Portón de liberación de ediciones
+  seeds/                  # Contenido local versionado, IDs estables, sin secretos
   providers/
-    local.ts        # Lectura y validación de seeds
-    handcode.ts     # HTTP, envelope, versión y transformación
-  index.ts          # Selección explícita del proveedor
+    local.ts              # Seeds validados en cada lectura
+    sanity.ts             # GROQ, proyección al contrato y validación Zod
+  index.ts                # Selección explícita del proveedor
 ```
 
-Operaciones propuestas: `getHomeContent`, `getProject`, `listRooms`, `listTeam`, `getArtist`, `listProcessPhotos`, `getSiteSettings`, `listPublicNewsletters` y `getPublicNewsletterBySlug`. Las dos últimas quedan condicionadas al contrato editorial y temporal del newsletter.
+Operaciones del contrato: `getHomeContent`, `getProject`, `getEscuadronaPage`, `getNewsletterPage`,
+`listRooms`, `listTeam`, `getArtist`, `listProcessPhotos`, `getSiteSettings`, `listPublicNewsletters`
+y `getPublicNewsletterBySlug`.
 
-Los componentes reciben datos ya validados. No importan servicios internos, base de datos, autenticación ni módulos del núcleo CMS. Tampoco incorporan textos editoriales duplicados.
+Los componentes reciben datos ya validados. No importan servicios internos, base de datos,
+autenticación ni módulos del CMS. Tampoco incorporan textos editoriales duplicados.
 
-`CONTENT_SOURCE=local|handcode` y `HANDCODE_CMS_URL` serían convenciones nuevas de Post-Cronos. Configuraciones incompletas deben producir un error visible de configuración; no seleccionar otro proveedor silenciosamente.
+## Selección de proveedor y entorno
 
-## Entrada HTTP y salida al componente
+`CONTENT_SOURCE` acepta únicamente `local` o `sanity`:
 
-La API observada devuelve documentos con `document_id`, `data`, `schema_version`, `published_at` y, para colecciones, `slug`. Los listados incluyen `pagination.limit`, `offset` y `total`.
+- `local`: seeds versionados en el repo, pensados para desarrollo y tests.
+- `sanity`: proyecto de Sanity leído por la API HTTP de consultas.
 
-El adaptador debe:
+Convenciones de entorno (ver `env.example`):
 
-1. Comprobar estado HTTP y formato del envelope.
-2. Validar `schema_version` contra las versiones admitidas por el sitio.
-3. Validar campos, URLs, slugs y restricciones adicionales en runtime.
-4. Transformar a un documento del sitio con `id`, `schemaVersion`, `publishedAt`, `slug` cuando aplique y `content` validado.
-5. Recorrer toda la paginación necesaria y ordenar por `position`/ID donde corresponda.
+| Variable | Uso |
+| --- | --- |
+| `CONTENT_SOURCE` | Obligatoria en builds de producción. Sin valor, el sitio falla en vez de elegir un proveedor. |
+| `NEXT_PUBLIC_SANITY_PROJECT_ID` | Proyecto de Sanity. Obligatoria con `CONTENT_SOURCE=sanity` y para el Studio. |
+| `NEXT_PUBLIC_SANITY_DATASET` | Dataset de Sanity. Obligatoria con `CONTENT_SOURCE=sanity` y para el Studio. |
+| `NEXT_PUBLIC_SANITY_API_VERSION` | Versión de API; por defecto `2026-12-01`. |
+| `SANITY_API_READ_TOKEN` | Opcional, sólo datasets privados; se usa en el servidor. |
+| `SANITY_API_WRITE_TOKEN` | Sólo servidor: envío de ediciones y `npm run seed:sanity`. Nunca al navegador. |
+| `SANITY_REVALIDATE_SECRET` | Secreto del webhook de publicación. |
+| `SANITY_REVALIDATE_SECONDS` | Ventana de caché de lecturas; por defecto `300`. |
 
-Un genérico TypeScript no valida respuestas JSON. Una versión desconocida falla explícitamente hasta agregar un adaptador/migración. No fabricar endpoints ni reutilizar `works` para personas o fotografías.
+Una configuración incompleta es un error visible de configuración (`ContentConfigurationError`);
+nunca selecciona otro proveedor ni cae a los seeds silenciosamente. `local` no es un fallback de
+producción.
+
+## Consultas y transformación
+
+El proveedor `sanity` consulta `https://<projectId>.api.sanity.io/v<apiVersion>/data/query/<dataset>`
+con proyecciones GROQ (`src/content/providers/sanity.ts`) que ya devuelven la forma del contrato del
+sitio. Luego:
+
+1. Deriva `id` del `_id` de Sanity con `toDocumentId` (quita `drafts.`/`versions.`, pasa a minúsculas
+   y normaliza puntuación).
+2. Arma el envelope `{ id, schemaVersion: 1, publishedAt: _updatedAt, slug?, content }`.
+3. Elimina claves `null`/`undefined` con `stripNulls` para que los campos opcionales de Zod no fallen
+   cuando GROQ devuelve `null`.
+4. Convierte el cuerpo Portable Text de las ediciones a la unión validada de bloques
+   (`paragraph | heading | quote | list | image`).
+5. Valida cada documento con el esquema Zod correspondiente.
+
+Un documento que no cumple el contrato lanza `ContentContractError`; no se degrada a contenido
+parcial ni a texto de relleno.
 
 ## Publicación, caché y fallos
 
-Decisión propuesta: Next.js con lectura de servidor y regeneración con caché para contenido editorial público. Evitar una consulta desde cada tarjeta o fotografía. Definir TTL e invalidación con el mecanismo real de propagación de HandCode antes de conectar producción; objetivo inicial propuesto: actualización visible dentro de cinco minutos, pendiente de validar con el hosting.
+Las lecturas usan el caché de `fetch` de Next con una ventana positiva
+(`SANITY_REVALIDATE_SECONDS`, 300 s por defecto) y el tag compartido `sanity`. Las páginas públicas
+declaran `revalidate = 300`. El webhook autenticado de publicación invalida ese tag:
 
-- CMS inaccesible durante build: fallar conservando el despliegue anterior.
-- Error en regeneración: conservar la última versión válida con antigüedad registrable; si no existe, devolver un estado de error recuperable, no contenido ficticio.
-- GET: timeout y reintentos acotados solo ante fallos transitorios; no reintentar indefinidamente ni ocultar errores de contrato.
-- `404` en singleton obligatorio: error de contenido/configuración; también puede indicar que no existe publicación aunque sí borrador.
-- Colección opcional vacía: aplicar el comportamiento de su modelo; no tratarla como caída del CMS.
-- Separar «publicado en CMS» de «visible en web»; registrar versión/build y mecanismo de recuperación.
+- `POST /api/revalidate/sanity` con la firma `sanity-webhook-signature` del webhook de Sanity (campo
+  *Secret* igual a `SANITY_REVALIDATE_SECRET`), o el header `x-revalidate-secret` para llamadas manuales.
+- `503 not_configured` si falta el secreto, `401 unauthorized` si no coincide, `200` con
+  `{ revalidated: true, tag: "sanity" }` si invalida.
 
-Los borradores no entran en cachés públicas. El preview necesita un canal autenticado pendiente de acordar, sin indexación ni inclusión en sitemap.
+Política de fallos (sin cambios respecto de la v1):
+
+- Configuración incompleta o credenciales ausentes: error explícito (`ContentConfigurationError`), no
+  se simula contenido ni se usa el proveedor local.
+- CMS inaccesible o respuesta 5xx/429: `ContentUnavailableError` tras un único reintento acotado y un
+  timeout por request. No hay reintentos indefinidos.
+- `404` o respuesta no-lista en una colección: error de disponibilidad, no una lista vacía.
+- Singleton obligatorio ausente: `ContentContractError`.
+- Documento inválido según Zod: `ContentContractError`.
+- En build: fallar conservando el despliegue anterior; nunca sustituir contenido válido por seeds.
+- Una colección opcional vacía (por ejemplo `processPhoto` sin fotos) sí es una lista vacía válida.
 
 ## Restricción especial: newsletters
 
-La fecha de liberación es una frontera de acceso. Las ediciones anticipadas no pueden viajar al navegador, a la API pública, a caches compartidas, al sitemap o a metadatos/feeds públicos. Ocultar enlaces en el listado no basta.
+La fecha de liberación es una frontera de acceso en el servidor
+(`src/content/newsletter-release.ts`): una edición es públicamente legible sólo si tiene `sentAt` y
+`releasedAt`, el envío no es posterior a la liberación y `releasedAt` ya pasó. El proveedor filtra y
+ordena (más reciente primero) antes de entregar cualquier lista o búsqueda por slug, así que una
+edición anticipada nunca viaja al navegador, al archivo, al sitemap, a metadata ni a una URL directa.
 
-La primera publicación pública debe ocurrir como máximo cuando corresponda según el mecanismo programado acordado. La propuesta de cinco minutos para contenido editorial general no define ni implementa esta programación.
-
-Antes de liberar, «Ver en navegador» requiere un endpoint privado separado, con token limitado a la edición, revocable y política de caducidad acordada. Responder sin caché compartida ni indexación. Un enlace con token puede reenviarse; no prometer identidad verificada sin autenticación adicional. Este acceso es para lectura y nunca concede permisos CMS.
-
-El envío debe usar una versión congelada de la edición, con registro del snapshot enviado. Corregir el contenido público después no modifica emails ya entregados. Reintentos, webhooks y bajas deben ser idempotentes y verificables.
+El envío de ediciones es una operación protegida del servidor (ver `docs/sanity-integration.md`):
+la acción del Studio escribe `sendRequestedAt`, el servidor reclama `sentAt` con
+`setIfMissing` + `ifRevisionID` y recién entonces entrega con Resend a los suscriptores confirmados de
+Supabase. Los suscriptores y consentimientos no son contenido editorial y nunca se guardan en Sanity.
 
 ## SEO, medios y navegación
 
 - SEO usa los mismos datos validados que la página; canonical deriva del origen configurado y de la ruta.
-- Slugs de newsletters únicos. Cambiarlos requiere registrar redirección de la URL anterior.
-- Imágenes con dimensiones y tamaños adecuados, sin depender de originales pesados del dossier.
-- Recursos HTTPS en orígenes permitidos. Las referencias futuras de media se resolverán dentro del adaptador.
+- Slugs de newsletters únicos; cambiarlos requiere registrar redirección de la URL anterior.
+- Las imágenes de Sanity se sirven desde `https://cdn.sanity.io`; el proveedor resuelve URL y
+  dimensiones (`asset->metadata.dimensions`). `next.config.ts` declara ese origen en
+  `images.remotePatterns`.
 - Enlaces externos y medios se validan según su uso; un `url` válido no garantiza un destino autorizado.
 
-## Migración local → CMS
+## Migración local → Sanity
 
-Exportar seeds con IDs estables y versiones. Importar de manera controlada e idempotente, preservando identidad y slugs; comprobar recuentos y contenido antes de cambiar de proveedor. Desde el corte, HandCode será la única fuente editable. Conservar exportación de respaldo; no sincronizar bidireccionalmente ni volver a seeds antiguos de forma automática.
+`npm run seed:sanity` exporta los seeds con IDs deterministas e idempotentes (`createOrReplace`),
+sube las imágenes locales de `public/` una vez por ejecución y omite las URLs remotas informándolas.
+Después del corte, Sanity es la única fuente editable: no se sincroniza bidireccionalmente ni se vuelve
+a los seeds automáticamente. Conservar exportaciones de respaldo del dataset.
 
 ## Criterios del proveedor local
 
 - Mismos modelos y validación que el remoto.
 - Contenido separado de componentes y metadatos derivados del mismo origen.
 - Casos de títulos largos, acentos, campos opcionales ausentes y colecciones vacías contemplados.
-- Estados de publicación simulados solo como datos de desarrollo claramente identificados.
-- Ningún secreto o dependencia del checkout local de HandCode.
+- Estados de publicación simulados sólo como datos de desarrollo claramente identificados
+  (`CONTENT_FIXTURES=1`); nunca en producción.

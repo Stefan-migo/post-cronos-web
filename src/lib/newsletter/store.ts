@@ -21,6 +21,8 @@ export interface SubscriberRecord {
 export interface SubscriberStore {
   get(email: string): Promise<SubscriberRecord | null>;
   put(record: SubscriberRecord): Promise<void>;
+  /** Every subscriber with status `confirmed`, normalized addresses only. */
+  listConfirmed(): Promise<{ email: string }[]>;
 }
 
 /** The state the UI must show when no durable store exists. */
@@ -96,6 +98,14 @@ class FileSubscriberStore implements SubscriberStore {
       await this.write(data);
     });
     await this.queue;
+  }
+
+  async listConfirmed(): Promise<{ email: string }[]> {
+    const data = await this.read();
+    return Object.values(data.subscribers)
+      .filter((record) => record.status === "confirmed")
+      .map((record) => ({ email: record.email }))
+      .sort((left, right) => left.email.localeCompare(right.email));
   }
 }
 

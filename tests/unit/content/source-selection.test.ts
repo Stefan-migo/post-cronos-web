@@ -31,15 +31,17 @@ describe("content source selection", () => {
     expect(() => getContentProvider()).toThrow(/not a supported source/);
   });
 
-  it("rejects handcode without a base URL instead of falling back to local", () => {
-    vi.stubEnv("CONTENT_SOURCE", "handcode");
-    vi.stubEnv("HANDCODE_CMS_URL", "");
-    expect(() => getContentProvider()).toThrow(/requires HANDCODE_CMS_URL/);
+  it("rejects sanity without a project id or dataset instead of falling back to local", () => {
+    vi.stubEnv("CONTENT_SOURCE", "sanity");
+    vi.stubEnv("NEXT_PUBLIC_SANITY_PROJECT_ID", "");
+    vi.stubEnv("NEXT_PUBLIC_SANITY_DATASET", "");
+    expect(() => getContentProvider()).toThrow(/requires NEXT_PUBLIC_SANITY_PROJECT_ID/);
   });
 
-  it("builds a handcode provider when the base URL is present", () => {
-    vi.stubEnv("CONTENT_SOURCE", "handcode");
-    vi.stubEnv("HANDCODE_CMS_URL", "https://cms.example.com");
-    expect(getContentProvider().source).toBe("handcode");
+  it("builds a sanity provider when the project id and dataset are present", () => {
+    vi.stubEnv("CONTENT_SOURCE", "sanity");
+    vi.stubEnv("NEXT_PUBLIC_SANITY_PROJECT_ID", "project");
+    vi.stubEnv("NEXT_PUBLIC_SANITY_DATASET", "production");
+    expect(getContentProvider().source).toBe("sanity");
   });
 });

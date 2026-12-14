@@ -1,16 +1,19 @@
 import type { ContentProvider } from "./types";
 import { ContentConfigurationError } from "./types";
 import { createLocalContentProvider } from "./providers/local";
-import { createHandCodeContentProvider } from "./providers/handcode";
+import { createSanityContentProvider, SANITY_CACHE_TAG } from "./providers/sanity";
 
 export * from "./types";
 export { isPubliclyReadable, selectPublicEditions, findPublicEdition } from "./newsletter-release";
-export { credits } from "./credits";
 export { PLACEHOLDERS, LAUNCH_BLOCKERS, PENDING_STATEMENT } from "./seeds/provenance";
+export { SANITY_CACHE_TAG };
 
-const SUPPORTED_SOURCES = ["local", "handcode"] as const;
+const SUPPORTED_SOURCES = ["local", "sanity"] as const;
 
 type ContentSource = (typeof SUPPORTED_SOURCES)[number];
+
+const DEFAULT_SANITY_API_VERSION = "2026-12-01";
+const DEFAULT_REVALIDATE_SECONDS = 300;
 
 let cachedProvider: ContentProvider | null = null;
 let warnedImplicitSource = false;
@@ -23,7 +26,7 @@ function resolveSource(): ContentSource {
     if (process.env.NODE_ENV === "production") {
       throw new ContentConfigurationError(
         "CONTENT_SOURCE is not configured.",
-        "Set CONTENT_SOURCE=local or CONTENT_SOURCE=handcode. See .env.example.",
+        "Set CONTENT_SOURCE=local or CONTENT_SOURCE=sanity. See env.example.",
       );
     }
     if (!warnedImplicitSource) {
@@ -52,19 +55,26 @@ function buildProvider(): ContentProvider {
     return createLocalContentProvider();
   }
 
-  const baseUrl = process.env.HANDCODE_CMS_URL?.trim();
-  if (!baseUrl) {
+  const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID?.trim();
+  const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET?.trim();
+  if (!projectId || !dataset) {
     throw new ContentConfigurationError(
-      "CONTENT_SOURCE=handcode requires HANDCODE_CMS_URL.",
+      "CONTENT_SOURCE=sanity requires NEXT_PUBLIC_SANITY_PROJECT_ID and NEXT_PUBLIC_SANITY_DATASET.",
       "A half-configured provider is an error; the site never falls back to seeds automatically.",
     );
   }
 
-  const revalidate = Number.parseInt(process.env.HANDCODE_REVALIDATE_SECONDS ?? "", 10);
+  const apiVersion = process.env.NEXT_PUBLIC_SANITY_API_VERSION?.trim() || DEFAULT_SANITY_API_VERSION;
+  const readToken = process.env.SANITY_API_READ_TOKEN?.trim() || undefined;
+  const revalidate = Number.parseInt(process.env.SANITY_REVALIDATE_SECONDS ?? "", 10);
 
-  return createHandCodeContentProvider({
-    baseUrl,
-    revalidateSeconds: Number.isFinite(revalidate) && revalidate > 0 ? revalidate : undefined,
+  return createSanityContentProvider({
+    projectId,
+    dataset,
+    apiVersion,
+    readToken,
+    revalidateSeconds:
+      Number.isFinite(revalidate) && revalidate > 0 ? revalidate : DEFAULT_REVALIDATE_SECONDS,
   });
 }
 

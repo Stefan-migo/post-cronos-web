@@ -3,7 +3,17 @@
 import { useEffect, useRef, useState } from "react";
 import type { ProcessPhotoDocument } from "@/content/types";
 
-export function ProcessGallery({ photos }: { photos: ProcessPhotoDocument[] }) {
+export function ProcessGallery({
+  photos,
+  title,
+  subtitle,
+}: {
+  photos: ProcessPhotoDocument[];
+  /** Editable section title (siteSettings.processTitle). */
+  title: string;
+  /** Optional editable subtitle (siteSettings.processSubtitle). */
+  subtitle?: string;
+}) {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
   const [reduced, setReduced] = useState(true);
@@ -29,7 +39,12 @@ export function ProcessGallery({ photos }: { photos: ProcessPhotoDocument[] }) {
   }, [count, paused, reduced]);
 
   const move = (delta: number) => setActive((index) => (index + delta + count) % count);
-  const sectionHeading = <h2 id="process-title" className="display-md">Proceso</h2>;
+  const sectionHeading = (
+    <div>
+      <h2 id="process-title" className="display-md">{title}</h2>
+      {subtitle ? <p className="mt-3 max-w-xl text-starlight">{subtitle}</p> : null}
+    </div>
+  );
 
   if (count === 0) return <section className="container-pc py-16" aria-labelledby="process-title">{sectionHeading}<p className="mt-4 max-w-xl text-starlight">La selección de fotografías todavía está siendo aprobada.</p></section>;
 

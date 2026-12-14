@@ -7,6 +7,8 @@ import type {
   projectContentSchema,
   roomContentSchema,
   siteSettingsContentSchema,
+  escuadronaPageContentSchema,
+  newsletterPageContentSchema,
   teamContentSchema,
   artistDocumentSchema,
   homeDocumentSchema,
@@ -15,6 +17,8 @@ import type {
   projectDocumentSchema,
   roomDocumentSchema,
   siteSettingsDocumentSchema,
+  escuadronaPageDocumentSchema,
+  newsletterPageDocumentSchema,
   teamDocumentSchema,
 } from "./schemas";
 
@@ -35,18 +39,24 @@ export type TeamDocument = z.infer<typeof teamDocumentSchema>;
 export type ArtistDocument = z.infer<typeof artistDocumentSchema>;
 export type ProcessPhotoDocument = z.infer<typeof processPhotoDocumentSchema>;
 export type SiteSettings = z.infer<typeof siteSettingsDocumentSchema>;
+export type EscuadronaPageContent = z.infer<typeof escuadronaPageContentSchema>;
+export type EscuadronaPageDocument = z.infer<typeof escuadronaPageDocumentSchema>;
+export type NewsletterPageContent = z.infer<typeof newsletterPageContentSchema>;
+export type NewsletterPageDocument = z.infer<typeof newsletterPageDocumentSchema>;
 export type NewsletterDocument = z.infer<typeof newsletterDocumentSchema>;
 
 /**
- * The single boundary every page consumes. Local seeds and the future HandCode
- * HTTP adapter both implement it; nothing above this line knows where content
+ * The single boundary every page consumes. Local seeds and the Sanity
+ * provider both implement it; nothing above this line knows where content
  * came from.
  */
 export interface ContentProvider {
   /** Name used in build logs and in the `/api/health/content` report. */
-  readonly source: "local" | "handcode";
+  readonly source: "local" | "sanity";
   getHomeContent(): Promise<HomeDocument>;
   getProject(): Promise<ProjectDocument>;
+  getEscuadronaPage(): Promise<EscuadronaPageDocument>;
+  getNewsletterPage(): Promise<NewsletterPageDocument>;
   listRooms(): Promise<RoomDocument[]>;
   listTeam(): Promise<TeamDocument[]>;
   getArtist(): Promise<ArtistDocument>;

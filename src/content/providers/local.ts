@@ -2,8 +2,10 @@ import { z } from "zod";
 import type {
   ArtistDocument,
   ContentProvider,
+  EscuadronaPageDocument,
   HomeDocument,
   NewsletterDocument,
+  NewsletterPageDocument,
   ProcessPhotoDocument,
   ProjectDocument,
   RoomDocument,
@@ -15,16 +17,20 @@ import {
   artistDocumentSchema,
   homeDocumentSchema,
   newsletterDocumentSchema,
+  newsletterPageDocumentSchema,
   processPhotoDocumentSchema,
   projectDocumentSchema,
   roomDocumentSchema,
   siteSettingsDocumentSchema,
+  escuadronaPageDocumentSchema,
   sortByPosition,
   teamDocumentSchema,
 } from "../schemas";
 import { artistSeed } from "../seeds/artist";
+import { escuadronaPageSeed } from "../seeds/escuadrona-page";
 import { fixtureNewsletters, fixtureProcessPhotos } from "../seeds/fixtures";
 import { homeSeed } from "../seeds/home";
+import { newsletterPageSeed } from "../seeds/newsletter-page";
 import { newsletterSeeds } from "../seeds/newsletters";
 import { processPhotoSeeds } from "../seeds/process-photos";
 import { projectSeed } from "../seeds/project";
@@ -79,6 +85,14 @@ export function createLocalContentProvider(options: LocalProviderOptions = {}): 
 
     async getProject(): Promise<ProjectDocument> {
       return parseDocument(projectDocumentSchema, projectSeed, "project");
+    },
+
+    async getEscuadronaPage(): Promise<EscuadronaPageDocument> {
+      return parseDocument(escuadronaPageDocumentSchema, escuadronaPageSeed, "escuadronaPage");
+    },
+
+    async getNewsletterPage(): Promise<NewsletterPageDocument> {
+      return parseDocument(newsletterPageDocumentSchema, newsletterPageSeed, "newsletterPage");
     },
 
     async listRooms(): Promise<RoomDocument[]> {

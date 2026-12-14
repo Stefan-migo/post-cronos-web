@@ -25,8 +25,12 @@ Sí: **un solo `.env.local`** en la raíz del proyecto. Es la convención de Nex
 # --- Contenido -------------------------------------------------------------
 CONTENT_SOURCE=local
 NEXT_PUBLIC_SITE_URL=https://www.postcronos.com
-# HANDCODE_CMS_URL=https://cms.postcronos.com
-# HANDCODE_REVALIDATE_SECONDS=300
+NEXT_PUBLIC_SANITY_PROJECT_ID=<project id>
+NEXT_PUBLIC_SANITY_DATASET=production
+NEXT_PUBLIC_SANITY_API_VERSION=2026-12-01
+# SANITY_API_WRITE_TOKEN=<token de escritura, sólo servidor>
+# SANITY_REVALIDATE_SECRET=<secreto del webhook>
+# SANITY_REVALIDATE_SECONDS=300
 
 # --- Supabase (base de datos) ---------------------------------------------
 SUPABASE_URL=https://<ref>.supabase.co
@@ -292,13 +296,14 @@ bucket y `MEDIA_PUBLIC_BASE_URL`; el sitio no se toca.
 Con 1 a 4, la suscripción real funciona de punta a punta: alguien se suscribe, recibe confirmación,
 confirma, recibe bienvenida, y queda en Supabase.
 
-**Cuando el CMS esté operativo**:
+**Cuando Sanity esté operativo**:
 
-6. Crear el bucket R2 y su token (las claves van al CMS).
-7. Cargar las fotos en el bucket `media` y usar la URL pública como `MEDIA_PUBLIC_BASE_URL` acá.
-8. Apuntar `CONTENT_SOURCE=handcode` y `HANDCODE_CMS_URL`.
-9. Importar los seeds al CMS preservando `id` y `slug`, y verificar recuentos antes del corte.
-10. Preview de ediciones desde el CMS (HC-03) para el «ver en navegador» previo a la liberación.
+6. Configurar el proyecto y el dataset en `.env.local` y agregar el origen del sitio en CORS.
+7. Cargar los seeds y las imágenes locales con `npm run seed:sanity` y verificar los recuentos.
+8. Apuntar `CONTENT_SOURCE=sanity` y configurar el webhook `POST /api/revalidate/sanity` con
+   `SANITY_REVALIDATE_SECRET`.
+9. Verificar el envío de ediciones desde la acción «Enviar edición» del Studio con `RESEND_API_KEY`,
+   `SANITY_API_WRITE_TOKEN` y `NEWSLETTER_TOKEN_SECRET`.
 
 ## 7. Notas ya decididas
 

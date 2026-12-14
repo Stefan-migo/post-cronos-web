@@ -45,6 +45,26 @@ describe("Supabase subscriber store", () => {
     expect(JSON.parse(String(init?.body))).toMatchObject({ email: record.email, consent_text: "yes" });
   });
 
+  it("lists confirmed emails with Range pagination", async () => {
+    const firstPage = Array.from({ length: 1000 }, (_, index) => ({ email: `user${index}@test.com` }));
+    const fetcher = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(JSON.stringify(firstPage), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify([{ email: "last@test.com" }]), { status: 200 }));
+    const store = createSupabaseSubscriberStore({ url, serviceRoleKey: key }, fetcher);
+    const confirmed = await store.listConfirmed();
+    expect(confirmed).toHaveLength(1001);
+    expect(confirmed[0]).toEqual({ email: "user0@test.com" });
+    expect(confirmed[1000]).toEqual({ email: "last@test.com" });
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    const [firstUrl, firstInit] = fetcher.mock.calls[0]!;
+    const [secondUrl, secondInit] = fetcher.mock.calls[1]!;
+    expect(String(firstUrl)).toContain("status=eq.confirmed");
+    expect(String(firstUrl)).toContain("select=email");
+    expect(String(secondUrl)).toContain("status=eq.confirmed");
+    expect(new Headers(firstInit?.headers).get("range")).toBe("0-999");
+    expect(new Headers(secondInit?.headers).get("range")).toBe("1000-1999");
+  });
+
   it("does not leak credentials or URL in HTTP errors", async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response("private detail", { status: 503 }));
     await expect(createSupabaseSubscriberStore({ url, serviceRoleKey: key }, fetcher).get(record.email))

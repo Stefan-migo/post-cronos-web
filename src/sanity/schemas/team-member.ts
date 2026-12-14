@@ -1,0 +1,83 @@
+import { defineField, defineType } from "sanity";
+
+export const teamMember = defineType({
+  name: "teamMember",
+  title: "Integrante del equipo",
+  type: "document",
+  fields: [
+    defineField({
+      name: "name",
+      title: "Nombre",
+      type: "string",
+      validation: (Rule) => Rule.required().max(100),
+    }),
+    defineField({
+      name: "role",
+      title: "Rol",
+      type: "string",
+      validation: (Rule) => Rule.required().max(160),
+    }),
+    defineField({
+      name: "statement",
+      title: "Declaración",
+      type: "text",
+      rows: 5,
+      validation: (Rule) => Rule.required().max(700),
+    }),
+    defineField({
+      name: "image",
+      title: "Fotografía",
+      type: "image",
+      options: { hotspot: true },
+    }),
+    defineField({
+      name: "imageAlt",
+      title: "Texto alternativo de la fotografía",
+      type: "string",
+      validation: (Rule) => Rule.max(200),
+    }),
+    defineField({
+      name: "cardRatio",
+      title: "Proporción de la tarjeta",
+      type: "string",
+      options: {
+        list: [
+          { title: "Retrato", value: "portrait" },
+          { title: "Cuadrado", value: "square" },
+          { title: "Apaisado", value: "landscape" },
+        ],
+        layout: "radio",
+      },
+      initialValue: "portrait",
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: "websiteUrl",
+      title: "Sitio web",
+      type: "url",
+      description: "URL completa del sitio personal (https).",
+      validation: (Rule) => Rule.uri({ scheme: ["https"] }),
+    }),
+    defineField({
+      name: "socialUrl",
+      title: "Red social",
+      type: "url",
+      description: "URL completa del perfil público (https).",
+      validation: (Rule) => Rule.uri({ scheme: ["https"] }),
+    }),
+    defineField({
+      name: "featured",
+      title: "Destacado",
+      type: "boolean",
+      initialValue: false,
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: "position",
+      title: "Posición",
+      type: "number",
+      description: "Orden en que aparece la tarjeta (menor primero).",
+      validation: (Rule) => Rule.required().integer().min(0),
+    }),
+  ],
+});

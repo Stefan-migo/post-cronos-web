@@ -63,7 +63,17 @@ const COLLAPSED_PANEL =
 const OPEN_BODY = "grid-rows-[1fr]";
 const CLOSED_BODY = "grid-rows-[0fr]";
 
-export function AccordionGallery({ items }: { items: AccordionGalleryItem[] }) {
+export function AccordionGallery({
+  items,
+  ctaLabel,
+  numberLabel,
+}: {
+  items: AccordionGalleryItem[];
+  /** Editorial call to action shown inside the expanded mobile panel. */
+  ctaLabel: string;
+  /** Editorial prefix of the room number (siteSettings.roomNumberLabel). */
+  numberLabel: string;
+}) {
   /**
    * `active` is the desktop expansion, driven by hover and focus on the panel
    * link. `openMobile` drives the mobile accordion and can also be `null`,
@@ -85,7 +95,7 @@ export function AccordionGallery({ items }: { items: AccordionGalleryItem[] }) {
         const expanded = index === active;
         const open = openMobile === index;
         const bodyId = `${baseId}-${item.slug}`;
-        const panelName = `Sala ${label(item.number)}: ${item.title}`;
+        const panelName = `${numberLabel} ${label(item.number)}: ${item.title}`;
         const ratio =
           item.imageWidth && item.imageHeight
             ? `${item.imageWidth} / ${item.imageHeight}`
@@ -180,7 +190,7 @@ export function AccordionGallery({ items }: { items: AccordionGalleryItem[] }) {
                     aria-hidden={open ? undefined : true}
                     className="mx-5 mb-5 inline-flex items-center gap-3 rounded-full border border-line bg-void/40 px-5 py-2.5 text-sm font-medium text-starlight transition-colors hover:border-ember hover:text-ember focus-visible:outline-2 focus-visible:[outline-offset:2px] focus-visible:outline-ember motion-reduce:transition-none md:hidden"
                   >
-                    Conocé la sala
+                    {ctaLabel}
                     <span aria-hidden="true">→</span>
                     <span className="sr-only">: {item.title}</span>
                   </Link>
