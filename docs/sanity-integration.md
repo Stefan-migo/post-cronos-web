@@ -72,12 +72,14 @@ declaran `revalidate = 300`.
 
 Para que publicar en Sanity refresque el sitio sin rebuild:
 
-1. En Sanity, creá un **webhook** de publicación que apunte a
-   `https://<dominio>/api/revalidate/sanity`.
-2. Configurá el header personalizado `x-revalidate-secret` con el mismo valor que
-   `SANITY_REVALIDATE_SECRET`.
-3. El endpoint responde `503 not_configured` si falta el secreto, `401 unauthorized` si el header no
-   coincide y `200 { "revalidated": true, "tag": "sanity" }` cuando invalida el tag.
+1. En Sanity: **API → Webhooks → Create webhook**, URL `https://<dominio>/api/revalidate/sanity`,
+   dataset `production`, trigger *Create / Update / Delete*.
+2. En el campo **Secret** del webhook, pegá el mismo valor que `SANITY_REVALIDATE_SECRET`. Sanity
+   firma cada envío con HMAC-SHA256 y lo manda en el header `sanity-webhook-signature`
+   (`t=<ms>,v1=<firma>`); el endpoint verifica esa firma.
+3. Llamadas manuales o scripts pueden usar en su lugar el header `x-revalidate-secret`.
+4. El endpoint responde `503 not_configured` si falta el secreto, `401 unauthorized` si la firma o
+   el header no coinciden y `200 { "revalidated": true, "tag": "sanity" }` cuando invalida el tag.
 
 Un fallo del CMS o un documento inválido produce un error visible (`ContentUnavailableError` /
 `ContentContractError`); el sitio nunca muestra seeds viejos como si fueran contenido publicado.

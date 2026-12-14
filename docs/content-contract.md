@@ -73,7 +73,8 @@ Las lecturas usan el caché de `fetch` de Next con una ventana positiva
 (`SANITY_REVALIDATE_SECONDS`, 300 s por defecto) y el tag compartido `sanity`. Las páginas públicas
 declaran `revalidate = 300`. El webhook autenticado de publicación invalida ese tag:
 
-- `POST /api/revalidate/sanity` con el header `x-revalidate-secret` igual a `SANITY_REVALIDATE_SECRET`.
+- `POST /api/revalidate/sanity` con la firma `sanity-webhook-signature` del webhook de Sanity (campo
+  *Secret* igual a `SANITY_REVALIDATE_SECRET`), o el header `x-revalidate-secret` para llamadas manuales.
 - `503 not_configured` si falta el secreto, `401 unauthorized` si no coincide, `200` con
   `{ revalidated: true, tag: "sanity" }` si invalida.
 
