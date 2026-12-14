@@ -76,6 +76,13 @@ export const newsletterEdition = defineType({
       description: "Una edición con fecha futura no se muestra en el sitio hasta ese momento.",
     }),
     defineField({
+      name: "sendRequestedAt",
+      title: "Envío solicitado",
+      type: "datetime",
+      readOnly: true,
+      description: "Lo registra la acción «Enviar edición»; autoriza el envío server-side",
+    }),
+    defineField({
       name: "sentAt",
       title: "Fecha de envío",
       type: "datetime",

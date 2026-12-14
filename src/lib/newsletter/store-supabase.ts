@@ -40,7 +40,7 @@ export function createSupabaseSubscriberStore(
     "content-type": "application/json",
   };
 
-  async function request(operation: "get" | "put", url: string, init: RequestInit): Promise<Response> {
+  async function request(operation: "get" | "put" | "list", url: string, init: RequestInit): Promise<Response> {
     let response: Response;
     try {
       response = await fetchImpl(url, { ...init, signal: AbortSignal.timeout(8000) });
@@ -94,6 +94,31 @@ export function createSupabaseSubscriberStore(
           source: record.source,
         }),
       });
+    },
+    async listConfirmed() {
+      const pageSize = 1000;
+      const confirmed: { email: string }[] = [];
+      for (let offset = 0; ; offset += pageSize) {
+        const query = new URLSearchParams({ status: "eq.confirmed", select: "email" });
+        const response = await request("list", `${baseUrl}/rest/v1/newsletter_subscribers?${query}`, {
+          method: "GET",
+          headers: { ...headers, Range: `${offset}-${offset + pageSize - 1}` },
+        });
+        let rows: { email?: unknown }[];
+        try {
+          rows = (await response.json()) as { email?: unknown }[];
+        } catch {
+          throw new Error("Supabase subscriber list failed (invalid JSON response).");
+        }
+        if (!Array.isArray(rows)) {
+          throw new Error("Supabase subscriber list failed (invalid JSON response).");
+        }
+        for (const row of rows) {
+          if (row && typeof row.email === "string") confirmed.push({ email: row.email });
+        }
+        if (rows.length < pageSize) break;
+      }
+      return confirmed;
     },
   };
 }

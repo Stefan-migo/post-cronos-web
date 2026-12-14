@@ -4,6 +4,7 @@ import { structureTool } from "sanity/structure";
 import { sanityEnv } from "./env";
 import { schemaTypes } from "./schemas";
 import { structure } from "./structure";
+import { sendEditionAction } from "./actions/send-edition";
 
 export default defineConfig({
   name: "Post-Cronos",
@@ -17,4 +18,10 @@ export default defineConfig({
     visionTool({ defaultApiVersion: sanityEnv.apiVersion }),
   ],
   schema: { types: schemaTypes },
+  document: {
+    actions: (previous, context) =>
+      context.schemaType === "newsletterEdition"
+        ? [...previous, sendEditionAction]
+        : previous,
+  },
 });

@@ -7,7 +7,7 @@ import { isPubliclyReadable } from "@/content/newsletter-release";
 import type { SubscriberRecord, SubscriberStore } from "@/lib/newsletter/store";
 import type { EmailProvider, OutboundEmail } from "@/lib/newsletter/resend";
 const now=new Date("2027-06-10T00:00:00Z"), secret="test-secret";
-class FakeStore implements SubscriberStore { records=new Map<string,SubscriberRecord>(); calls=0; async get(email:string){this.calls++;return this.records.get(email)??null;} async put(record:SubscriberRecord){this.calls++;this.records.set(record.email,record);} }
+class FakeStore implements SubscriberStore { records=new Map<string,SubscriberRecord>(); calls=0; async get(email:string){this.calls++;return this.records.get(email)??null;} async put(record:SubscriberRecord){this.calls++;this.records.set(record.email,record);} async listConfirmed(){this.calls++;return [...this.records.values()].filter((record)=>record.status==="confirmed").map((record)=>({email:record.email}));} }
 class FakeEmail implements EmailProvider {name="fake"; messages:OutboundEmail[]=[];async send(m:OutboundEmail){this.messages.push(m);return{id:"ok"};} }
 const deps=(store:SubscriberStore|null,email:EmailProvider|null)=>({store,email,now,origin:"https://post-cronos.test",tokenSecret:secret});
 describe("newsletter backend",()=>{
