@@ -1,57 +1,151 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import type { ProcessPhotoDocument } from "@/content/types";
+import FlexCarousel from "./flex-carousel";
 
-export function ProcessGallery({
-  photos,
-  title,
-  subtitle,
-}: {
+/**
+ * Process gallery of `/escuadrona`: the Flex carousel of React Bits (vendored
+ * in `flex-carousel.tsx`), configured with the reference tunables of the
+ * published demo: gap 30, lensWidth 0.96, lensHeight 1.24, bend 0.55 and
+ * cardHeight 0.61 over the default `liquid` bend preset.
+ *
+ * The WebGL silhouette needs WebGL2. When the context is unavailable the
+ * section falls back to a plain photo grid so the process pictures never
+ * disappear; the band keeps its height while the capability is probed so the
+ * page never shifts.
+ */
+const BAND_HEIGHT = "clamp(22rem, 46vw, 40rem)";
+
+/** Reference parameters of the Flex carousel demo. */
+const FLEX = {
+  gap: 30,
+  lensWidth: 0.96,
+  lensHeight: 1.24,
+  bend: 0.55,
+  cardHeight: 0.61,
+  /** Softly rounds the WebGL cards to match the site's card corners. */
+  radius: 6,
+} as const;
+
+interface ProcessGalleryProps {
   photos: ProcessPhotoDocument[];
   /** Editable section title (siteSettings.processTitle). */
   title: string;
   /** Optional editable subtitle (siteSettings.processSubtitle). */
   subtitle?: string;
-}) {
-  const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [reduced, setReduced] = useState(true);
-  const root = useRef<HTMLElement>(null);
+}
+
+function supportsWebgl2(): boolean {
+  try {
+    return Boolean(document.createElement("canvas").getContext("webgl2"));
+  } catch {
+    return false;
+  }
+}
+
+export function ProcessGallery({ photos, title, subtitle }: ProcessGalleryProps) {
   const count = photos.length;
+  const [webgl, setWebgl] = useState<boolean | null>(null);
 
   useEffect(() => {
-    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setReduced(query.matches);
-    update();
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
-  }, []);
+    if (count < 2) return;
+    setWebgl(supportsWebgl2());
+  }, [count]);
 
-  useEffect(() => {
-    if (count < 2 || paused || reduced) return;
-    const timer = window.setInterval(() => {
-      if (document.visibilityState === "visible" && !root.current?.matches(":hover, :focus-within")) {
-        setActive((index) => (index + 1) % count);
-      }
-    }, 6000);
-    return () => window.clearInterval(timer);
-  }, [count, paused, reduced]);
-
-  const move = (delta: number) => setActive((index) => (index + delta + count) % count);
-  const sectionHeading = (
+  const heading = (
     <div>
       <h2 id="process-title" className="display-md">{title}</h2>
       {subtitle ? <p className="mt-3 max-w-xl text-starlight">{subtitle}</p> : null}
     </div>
   );
 
-  if (count === 0) return <section className="container-pc py-16" aria-labelledby="process-title">{sectionHeading}<p className="mt-4 max-w-xl text-starlight">La selección de fotografías todavía está siendo aprobada.</p></section>;
+  if (count === 0) {
+    return (
+      <section className="container-pc py-16" aria-labelledby="process-title">
+        {heading}
+        <p className="mt-4 max-w-xl text-starlight">
+          La selección de fotografías todavía está siendo aprobada.
+        </p>
+      </section>
+    );
+  }
 
   if (count === 1) {
     const photo = photos[0]!;
-    return <section className="container-pc py-16" aria-labelledby="process-title">{sectionHeading}<figure className="mt-8 max-w-4xl"><img src={photo.content.imageUrl} alt={photo.content.imageAlt} width={photo.content.imageWidth} height={photo.content.imageHeight} loading="lazy" decoding="async" className="max-h-[72vh] w-full object-contain object-left" /><figcaption className="mt-3 break-words text-sm text-starlight">{photo.content.caption ? <span>{photo.content.caption} </span> : null}<span>{photo.content.credit}</span></figcaption></figure></section>;
+    return (
+      <section className="container-pc py-16" aria-labelledby="process-title">
+        {heading}
+        <figure className="mt-8 max-w-4xl">
+          <img
+            src={photo.content.imageUrl}
+            alt={photo.content.imageAlt}
+            width={photo.content.imageWidth}
+            height={photo.content.imageHeight}
+            loading="lazy"
+            decoding="async"
+            className="max-h-[72vh] w-full object-contain object-left"
+          />
+          <figcaption className="mt-3 break-words text-sm text-starlight">
+            {photo.content.caption ? <span>{photo.content.caption} </span> : null}
+            <span>{photo.content.credit}</span>
+          </figcaption>
+        </figure>
+      </section>
+    );
   }
 
-  return <section ref={root} className="container-pc py-16" aria-labelledby="process-title" onKeyDown={(event) => { if (event.key === "ArrowLeft") { event.preventDefault(); move(-1); } if (event.key === "ArrowRight") { event.preventDefault(); move(1); } }}><div aria-roledescription="carousel" aria-label="Galería del proceso" tabIndex={0} className="focus-visible:outline-ember">{sectionHeading}<div className="mt-8 flex items-center justify-center gap-3 overflow-hidden py-5 sm:gap-6">{[-1, 0, 1].map((offset) => { const index = (active + offset + count) % count; const photo = photos[index]!; return <figure key={`${offset}-${photo.id}`} aria-label={`${index + 1} de ${count}`} aria-hidden={offset !== 0} className={`min-w-0 flex-[0_0_76%] transition-[transform,opacity] duration-500 sm:flex-[0_0_60%] md:flex-[0_0_48%] ${offset === 0 ? "scale-100 opacity-100" : "scale-90 opacity-45"}`}><img src={photo.content.imageUrl} alt={photo.content.imageAlt} width={photo.content.imageWidth} height={photo.content.imageHeight} loading="lazy" decoding="async" className="max-h-[65vh] w-full object-contain" /><figcaption className="mt-3 break-words text-sm text-starlight">{photo.content.caption ? <span>{photo.content.caption} </span> : null}<span>{photo.content.credit}</span></figcaption></figure>; })}</div><div className="flex flex-wrap items-center justify-center gap-3"><button type="button" aria-label="Fotografía anterior" onClick={() => move(-1)} className="rounded-full border border-line px-4 py-2 text-starlight hover:border-ember">Anterior</button><button type="button" aria-label="Fotografía siguiente" onClick={() => move(1)} className="rounded-full border border-line px-4 py-2 text-starlight hover:border-ember">Siguiente</button><button type="button" aria-pressed={paused} onClick={() => setPaused((value) => !value)} className="rounded-full border border-line px-4 py-2 text-starlight hover:border-ember">{paused ? "Reanudar" : "Pausar"}</button></div><p className="sr-only" aria-live="polite" aria-atomic="true">{active + 1} de {count}</p></div></section>;
+  const items = photos.map((photo) => ({
+    src: photo.content.imageUrl,
+    alt: photo.content.imageAlt,
+    title: photo.content.title,
+    subtitle: photo.content.credit,
+  }));
+
+  return (
+    <section className="py-16" aria-labelledby="process-title">
+      <div className="container-pc">{heading}</div>
+
+      <div className="mt-10 w-full text-starlight" style={{ height: BAND_HEIGHT }}>
+        {webgl === true ? (
+          <FlexCarousel
+            items={items}
+            ariaLabel="Galería del proceso"
+            gap={FLEX.gap}
+            lensWidth={FLEX.lensWidth}
+            lensHeight={FLEX.lensHeight}
+            bend={FLEX.bend}
+            cardHeight={FLEX.cardHeight}
+            radius={FLEX.radius}
+          />
+        ) : null}
+
+        {webgl === false ? (
+          <div className="container-pc h-full overflow-y-auto">
+            <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {photos.map((photo) => (
+                <li key={photo.id}>
+                  <figure>
+                    <img
+                      src={photo.content.imageUrl}
+                      alt={photo.content.imageAlt}
+                      width={photo.content.imageWidth}
+                      height={photo.content.imageHeight}
+                      loading="lazy"
+                      decoding="async"
+                      className="aspect-[4/3] w-full object-cover"
+                    />
+                    <figcaption className="mt-2 break-words text-sm text-starlight">
+                      <span className="eyebrow block">{photo.content.title}</span>
+                      <span className="mt-1 block text-xs text-muted">{photo.content.credit}</span>
+                    </figcaption>
+                  </figure>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+      </div>
+    </section>
+  );
 }
