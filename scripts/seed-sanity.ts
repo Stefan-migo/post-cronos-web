@@ -71,7 +71,7 @@ function readConfig(): SeedConfig {
     console.error(
       [
         `[seed] Faltan variables de entorno de Sanity: ${missing.join(", ")}.`,
-        "Definilas en el entorno (por ejemplo, exportándolas desde .env.local) y reintentá.",
+        "Definilas en .env.local (el script lo lee solo) o en el entorno, y reintentá.",
         "No se escribió ningún documento.",
       ].join("\n"),
     );
