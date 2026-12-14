@@ -61,6 +61,8 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  revalidateTag(SANITY_CACHE_TAG, "max");
+  // `{ expire: 0 }` makes the next request wait for the fresh render instead of
+  // serving stale HTML once after a publish.
+  revalidateTag(SANITY_CACHE_TAG, { expire: 0 });
   return Response.json({ revalidated: true, tag: SANITY_CACHE_TAG });
 }
