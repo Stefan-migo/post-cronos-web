@@ -45,6 +45,16 @@ S19 — Room pages. `Al hacer clic en cada sala que abra una pagina exclusiva pa
 
 S20 — Room page process images. `esta pagina tendra imagenes del proceso (cada una de estas paginas debe ser modificable desde el cms)`. The page renders the room's process photographs from the existing `process-photos` collection through the existing `ProcessGallery`, selected by a new optional `roomSlug` on the photo document — no new CMS model. **Decision L16:** no photographs are seeded, so until the CMS carries them each page shows the gallery's approved empty state (`La selección de fotografías todavía está siendo aprobada.`). S13 applies with full force: no fabricated process photograph.
 
+S21 — Entrance motion. The two blocks changed in T13/T14 enter the viewport with a fade and a short vertical travel, in cascade, not as one block. Decided in L18.
+
+S22 — Same-page anchor navigation is animated. `/#muestra` and `/#contacto` glide instead of jumping, and still land on the section's `scroll-mt-*` offset under the sticky header. Pages outside the landing keep whatever motion they own; that is not this task.
+
+S23 — Hero on mobile. The repulsion parallax only runs with a fine pointer, so on a phone the idle levitation carries the whole anti-gravity read: below `md` the helmet travels further over a shorter cycle, with a small sway and rotation. The logotype keeps breathing room under the sticky header instead of sitting at its edge.
+
+S24 — Rooms accordion on mobile. Below `md` the three rooms are a **vertical** accordion: each is a collapsed bar showing its photograph, number and title; exactly one is expanded, tapping a bar expands it vertically to reveal the image, the summary and the link to the room page. Desktop keeps the horizontal accordion untouched.
+
+S25 — The muestra background must read on mobile. The desktop scrim is a left-to-right gradient whose opaque side lands exactly over the figure; on mobile the block takes one uniform veil and the render is biased so the observador is visible behind the copy.
+
 ## Tasks
 
 | ID | Task | Specs | Route | State |
@@ -65,6 +75,10 @@ S20 — Room page process images. `esta pagina tendra imagenes del proceso (cada
 | T14 | Rooms accordion (CSS transitions, no gsap) linking each room to its page | S18, S19 | writer | done |
 | T15 | `/salas/[slug]` route, metadata, sitemap and per-room process gallery | S19, S20 | writer | done |
 | T16 | Verification, browser check and ship | S16 | inline | done |
+| T17 | Landing motion: entrance reveals + smooth same-page anchors | S21, S22 | inline | done |
+| T18 | Hero on mobile: levitation amplitude and logotype offset | S23 | inline | done |
+| T19 | Rooms accordion: vertical mode below md | S24 | writer | done |
+| T20 | Muestra background visible on mobile | S25 | inline | done |
 
 Commits: the working copy is not a Git repository (`.git` absent at session start), so work-unit commits are not available. Tracked as a pending decision for the user, not as a delivered step.
 
@@ -369,12 +383,6 @@ L18 — Landing motion, requested verbatim by the user, 14 dic 2026:
 
 > Necesitamos animaciones, animaciones dinámicas de ingreso como transiciones de entrada para las secciones tanto que es post cronos como el recorrido, que son las últimas que modificamos. [...] en el nav bar, en el header, cuando cliqueo en alguno de estos y estos lleven dentro del mismo landing page, por ejemplo cuando cliqueo en la muestra, me redirecciona al la sección de la landing page donde está la muestra, que esto también sea animado. Ahora lo envía directo. Lo ideal sería que genere una animación de scroll sutil, smooth hacia la sección de la muestra. Así también para los otros, como por ejemplo contacto.
 
-S21 — Entrance motion. The two blocks changed in T13/T14 enter the viewport with a fade and a short vertical travel, in cascade, not as one block. Decided in L18.
-
-S22 — Same-page anchor navigation is animated. `/#muestra` and `/#contacto` glide instead of jumping, and still land on the section's `scroll-mt-*` offset under the sticky header. Pages outside the landing keep whatever motion they own; that is not this task.
-
-T17 | Landing motion: `Reveal` + smooth anchors | S21, S22 | inline | done |
-
 Implementation and evidence (L18):
 
 - `scroll-behavior: smooth` on `html`, reset to `auto` under `prefers-reduced-motion: reduce`. No JavaScript: CSS already applies to hash navigation and to Next's `scrollIntoView`, so the header needed no change at all.
@@ -382,6 +390,21 @@ Implementation and evidence (L18):
 - Applied to the «Qué es Post-Cronos» column (delay 0), the «El recorrido» heading (0), the plan figure (1) and the rooms accordion (1).
 - Measured: clicking «La muestra» from the top produced scrollY `0 → 56 → 561 → 722 → 797 → 819 → 822` over ~640 ms, and «Contacto» rests at `contactoTop: 96`, exactly the `scroll-mt-24` offset. Reveal opacity on the journey block went `0 → 0.14 → 0.55 → 0.79 → 0.89 → 0.95 → 0.99` over 820 ms with `attr: in` afterwards, so it is one-shot.
 - Two `next/image` warnings found in the dev log and fixed in this same batch: the sticky background handed `fill` an ancestor it does not whitelist (`sticky`), now an `absolute inset-0` layer; and the plan figure declared `sizes="100vw"` while `container-pc` caps it at 78rem, now `(min-width: 78rem) 1136px, 100vw`. Zero occurrences after the fix, checked with the page loaded in a real browser tab.
+
+L19 — Mobile pass, requested verbatim by the user, 14 dic 2026:
+
+> Me gustaría también trabajar en la versión móvil. [...] el hero section al llevarlo a la versión móvil se pierde absolutamente la reacción con el mouse [...] Y el efecto de movimiento que tiene el casco es muy, muy sutil. Habría que incrementarlo un poco para que sea más notorio este efecto como de levitación antigravedad respecto al logotipo Postcronos. Está muy arriba. [...] en la versión móvil el logotipo debería estar un poco más abajo. [...] Después en la sección que es Post Cronos, la imagen que elegimos prácticamente no se ve. Habría que moverla un poco más hacia la derecha, ya que se ve casi puro negro. [...] y después respecto al recorrido [...] las tarjetas de cada sala en la versión móvil se ven como tarjetas. No cumple con el acordeón que creamos para la desktop version. Entonces pensaba aquí crear el mismo tipo de acordeón, pero vertical, o sea que las cartas se abran verticalmente y que estén colapsadas verticalmente, o sea que sean un banner o una barra con la imagen de cada sala y cuando se cliquea que se despliegue verticalmente.
+
+Implementation and evidence (L19):
+
+- `pc-bob-mobile` replaces `pc-bob` below 48rem: `translate3d(-2%, -6.4%, 0) rotate(0.9deg)` on an 8s cycle. Measured travel over a full cycle at 538 CSS px: **17.3px vertical (6.37% of the 271px box) and 3.8px horizontal**, against ~6px before. Reduced motion still holds it still.
+- Logotype gained `mt-6` below `md` only; the desktop clamp is untouched.
+- Muestra background: mobile veil `bg-void/75` → `bg-void/50`, the `bg-gradient-to-l` scrim became `hidden md:block`, and the image is `object-[62%_30%] md:object-center`. The figure now reads behind the copy at 538px.
+- Rooms accordion, one DOM with two presentations. Below `md` the mobile header is an empty `<button aria-expanded aria-controls>` overlay and the whole panel is driven by `openMobile`; the body is a one-cell grid animated `grid-rows-[0fr] → [1fr]` with `motion-reduce:transition-none`, so the bar, the image band, the summary and the CTA grow together without a measured height. From `md` up the body is `md:block` (inert), the button and the CTA are `md:hidden`, and navigation is a `hidden md:block absolute inset-0` overlay link carrying the same `aria-label`, hover and focus handlers as before. One `<img>`, one `<h3>`, one `<p>` per panel.
+- Measured at 538 CSS px: panel heights `[464, 78, 78]` with `aria-expanded [true, false, false]`; tapping bar 2 gives `[78, 464, 78]` and `[false, true, false]`; tapping the open header returns all three to `78` and all `false`. The open body's CTA is tabbable, the clipped CTAs are `tabindex="-1"`, and the desktop overlay links report `display: none` below `md`.
+- New UI copy approved by the parent: the mobile CTA reads `Conocé la sala`, mirroring the existing `Conocé a la Escuadrona`. It is the only string this batch adds.
+- The desktop rendering of the accordion could not be re-checked visually: the app browser panel is pinned at 538 CSS px in this session. Desktop is covered structurally (the `md:` gating above, every previously delivered `md:` utility preserved, compiled-CSS variant order re-checked) on top of the pre-change desktop screenshots.
+
 
 
 
