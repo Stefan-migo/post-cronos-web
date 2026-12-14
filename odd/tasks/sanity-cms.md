@@ -50,16 +50,16 @@ S42 — Verification and docs. Schema validation (Zod) still gates every documen
 
 | ID | Task | Specs | Route | Commit | State |
 |---|---|---|---|---|---|
-| T1 | Sanity foundation: deps installed; `/studio` route, route groups, env wiring | S26, S27 | inline + writer | — | in progress |
-| T2 | Sanity schemas + studio config (singletons, documents, Portable Text body, structure, vision, send action stub) | S27, S40 | writer | — | pending |
-| T3 | Provider: GROQ queries, document→Zod mapping written; HandCode provider/tests removed; provider tests pending | S26, S41, S42 | inline | — | in progress |
-| T4 | Content model extension: page-copy singletons, credits order, new copy fields, process copy, seeds written; tests pending | S28–S40 | inline | — | in progress |
-| T5 | Landing wired to new copy fields (`/`) | S28–S33 | inline | — | in progress |
-| T6 | Escuadrona page wired: copy, background image, team, process gallery, credits order | S34–S38 | inline | — | in progress |
-| T7 | Newsletter pages wired to Sanity copy and Portable Text editions | S39, S40 | inline | — | in progress |
-| T8 | Newsletter sending from `/studio`: send action, protected send route, duplicate-send guard, `sentAt` stamp | S40 | writer | — | pending |
-| T9 | Revalidation webhook + `next.config.ts` Sanity image pattern | S41 | inline | — | pending |
-| T10 | Seed script (upload `public/` assets + seed documents), docs, env.example, tests, verification | S42 | writer | — | pending |
+| T1 | Sanity foundation: deps installed; `/studio` route, route groups, env wiring | S26, S27 | inline + writer | e65fd9a, 51be583 | done |
+| T2 | Sanity schemas + studio config (singletons, documents, Portable Text body, structure, vision) | S27, S40 | writer | 51be583 | done |
+| T3 | Provider: GROQ queries, document→Zod mapping; HandCode provider/test removed | S26, S41, S42 | inline | e65fd9a, 4adbb71 | done |
+| T4 | Content model extension: page-copy singletons, credits order, new copy fields, process copy, seeds | S28–S40 | inline | e65fd9a, 27aeaa7 | done |
+| T5 | Landing wired to new copy fields (`/`) | S28–S33 | inline | e65fd9a, 27aeaa7 | done |
+| T6 | Escuadrona page wired: copy, background image, team, process gallery, credits order | S34–S38 | inline | e65fd9a, 27aeaa7 | done |
+| T7 | Newsletter pages wired to Sanity copy and Portable Text editions | S39, S40 | inline | e65fd9a | done |
+| T8 | Newsletter sending from `/studio`: send action, protected send route, duplicate-send guard, `sentAt` stamp | S40 | writer | 38b682c | done |
+| T9 | Revalidation webhook + `next.config.ts` Sanity image pattern | S41 | inline | 38b682c | done |
+| T10 | Seed script (upload `public/` assets + seed documents), docs, env.example, tests, verification | S42 | writer | 4adbb71, 27aeaa7 | done |
 
 ## Log
 
@@ -88,3 +88,10 @@ L2 — Pending decisions (asked of the user before T2/T4 freeze the copy scope a
 - Newsletter sending route: (a) `Enviar edición` document action inside Sanity Studio calling a protected Next route, (b) protected route only (manual/cron), (c) authoring only, no send yet.
 - Copy scope: (a) all visible copy including form labels, buttons and CTA labels; (b) editorial copy only, keeping technical/status/error messages and aria labels in code.
 - Credentials: Sanity project id, dataset name and API version; a writer token only for running the seed script.
+
+L5 — Verification and review, 14 dic 2026:
+
+- Parent checks after the L4 fixes: `npm run typecheck` exit 0; `npx vitest run` 12 files / 89 tests passed; `npm run build` exit 0, route table lists `/studio/[[...tool]]`, `/api/newsletter/send`, `/api/revalidate/sanity` and every site route; `npm run seed:sanity` exits 1 with the missing variables and writes nothing.
+- Native review (`gentle_review_run`, base `a540f6408f3081090685687f2f851c9ea4a7d0d0`, committed-only, lenses risk/resilience/reliability/readability) stopped at preflight with `lens_context_budget_exceeded`: the whole branch (5 commits, ~3.6k lines including the Sanity dependency lockfile and the route-group moves) does not fit one reviewer context, no authority was created, and the provider gives `next_action: stop`. A native review needs smaller candidates (one commit or slice per transaction). The independent verifier (L4) covered S26–S42 in the meantime.
+- Branch `feat/sanity-cms`: e65fd9a, 51be583, 38b682c, 4adbb71, 27aeaa7. Not pushed.
+- Still external: real Sanity project id/dataset and a write token for the first seed, plus CORS origin and publish webhook in the Sanity project; no live Sanity/Resend/Supabase call has been made.
