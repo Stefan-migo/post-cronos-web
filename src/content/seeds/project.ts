@@ -21,6 +21,9 @@ export const projectSeed: ProjectDocument = {
     quote: "No podemos crear lo que no podemos imaginar primero.",
     quoteSource: "Dunne & Raby",
     closingLine: "Es una invitación, no una advertencia.",
+    journeyImageUrl: "/muestra/recorrido-planta.webp",
+    journeyImageAlt:
+      "Planta isométrica del Palacio Ferreyra: las tres salas rectangulares alrededor de un patio central oscuro, unidas por cuatro pasillos en loop.",
     sectionImageUrl: "/muestra/observador-2060.webp",
     sectionImageAlt:
       "Figura con máscara esférica negra que mira por un catalejo dorado, cubierta por un velo bordado que se despliega sobre un fondo azul profundo.",
