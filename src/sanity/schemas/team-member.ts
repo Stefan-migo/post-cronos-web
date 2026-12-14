@@ -39,12 +39,12 @@ export const teamMember = defineType({
     defineField({
       name: "cardRatio",
       title: "Proporción de la tarjeta",
+      description: "Dos tamaños de tarjeta: retrato (3:4) y cuadrado (1:1).",
       type: "string",
       options: {
         list: [
           { title: "Retrato", value: "portrait" },
           { title: "Cuadrado", value: "square" },
-          { title: "Apaisado", value: "landscape" },
         ],
         layout: "radio",
       },

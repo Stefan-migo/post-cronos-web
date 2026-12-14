@@ -16,9 +16,10 @@ export const escuadronaPageSeed: EscuadronaPageDocument = {
       "La Escuadrona firma la dirección, la curaduría, la producción y la construcción material de Post-Cronos. Estas son las personas que lo hacen posible.",
     artistRoleLabel: "Dirección",
     teamGridTitle: "Quiénes construyen Post-Cronos",
-    teamGridLede:
-      "Cada tarjeta se abre con clic, toque o teclado. Solo una puede estar abierta a la vez.",
     creditsTitle: "Créditos",
+    backgroundUrl: "/escuadrona/escuadrona-hero.webp",
+    backgroundAlt:
+      "Dos integrantes de la Escuadrona con respiradores trabajan sobre una pieza en el taller.",
     credits: [
       { label: "Dirección", people: ["Hora French"] },
       { label: "Curaduría", people: ["Luz Novillo Corvalán"] },

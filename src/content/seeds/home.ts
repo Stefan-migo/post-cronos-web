@@ -19,8 +19,11 @@ export const homeSeed: HomeDocument = {
     roomsCtaLabel: "Conocé la sala",
     teamTitle: "Escuadrona",
     teamIntro:
-      "La Escuadrona firma la dirección, la curaduría, la producción y la construcción material de Post-Cronos. Estas son las personas que lo hacen posible.",
+      "Dirección, curaduría, producción y construcción material: la Escuadrona es el equipo que hizo posible Post-Cronos. Artistas, coordinadores y asistentes que convirtieron una idea sobre 2060 en tres salas para recorrer.",
     teamCtaLabel: "Conocé a la Escuadrona",
+    teamImageUrl: "/escuadrona/escuadrona-landing.webp",
+    teamImageAlt:
+      "Dos integrantes de la Escuadrona pintan con esponjas sobre un pliego extendido en la mesa de trabajo.",
     newsletterTitle: "Cartas desde 2060",
     newsletterIntro:
       "Una carta desde 2060. Suscribite para recibir las ediciones del newsletter: avances de la muestra, el proceso de la Escuadrona y las preguntas que abre cada sala.",

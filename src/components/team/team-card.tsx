@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import type { TeamDocument } from "@/content/types";
+import { cardAspectRatio } from "./card-ratio";
 import styles from "./team-card.module.css";
 
 const fields = [
@@ -41,7 +42,9 @@ export function TeamCard({
   const revealRef = useRef<HTMLElement | null>(null);
   const [revealed, setRevealed] = useState(false);
   const backId = `team-back-${member.id}`;
-  const heightRatio = member.content.cardRatio === "portrait" ? "3 / 4" : member.content.cardRatio === "landscape" ? "4 / 3" : "1 / 1";
+  /* Two sizes only: portrait (3:4) and square (1:1). Anything the CMS still
+     carries from the retired landscape ratio falls back to the square card. */
+  const heightRatio = cardAspectRatio(member.content.cardRatio);
 
   useEffect(() => {
     const element = revealRef.current;

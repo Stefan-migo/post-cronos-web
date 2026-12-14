@@ -110,6 +110,12 @@ export const position = z.number().int().min(0);
 
 export const positiveInteger = z.number().int().min(1);
 
+/**
+ * Card size selector. Only two sizes render: `portrait` (3:4) and `square`
+ * (1:1). `landscape` is kept in the contract because documents published
+ * before the normalization still carry it; the card renders it as `square`
+ * (see `components/team/card-ratio.ts`), so the grid never shows tiny cards.
+ */
 export const cardRatio = z.enum(["portrait", "square", "landscape"]);
 
 export type CardRatio = z.infer<typeof cardRatio>;
@@ -147,6 +153,9 @@ export const homeContentSchema = z.strictObject({
   teamTitle: requiredText(120),
   teamIntro: requiredTextarea(500),
   teamCtaLabel: requiredText(120),
+  /** Landing Escuadrona section photo (optional until HC-05 media exists). */
+  teamImageUrl: optionalMediaUrl,
+  teamImageAlt: optionalText(240),
   newsletterTitle: requiredText(120),
   newsletterIntro: requiredTextarea(400),
   newsletterListTitle: requiredText(120),
@@ -304,7 +313,6 @@ export const escuadronaPageContentSchema = z.strictObject({
   intro: requiredTextarea(500),
   artistRoleLabel: requiredText(120),
   teamGridTitle: requiredText(160),
-  teamGridLede: requiredTextarea(400),
   creditsTitle: requiredText(120),
   backgroundUrl: optionalMediaUrl,
   backgroundAlt: optionalText(240),
