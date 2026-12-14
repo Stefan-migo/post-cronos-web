@@ -62,12 +62,13 @@ const HOME_QUERY = `*[_type == "homePage"][0]{
   _id, _updatedAt,
   "content": {
     title, tagline, projectIntro, journeyTitle, journeyIntro, roomsCtaLabel,
-    teamTitle, teamIntro, teamCtaLabel,
+    teamTitle, teamIntro, teamCtaLabel, teamImageAlt,
     newsletterTitle, newsletterIntro, newsletterListTitle, newsletterCtaLabel,
     contactTitle, contactLede, contactMailtoLabel,
     heroImageAlt, seoTitle, seoDescription,
     "backgroundUrl": backgroundImage.asset->url,
-    "helmetUrl": helmetImage.asset->url
+    "helmetUrl": helmetImage.asset->url,
+    "teamImageUrl": teamImage.asset->url
   }
 }`;
 
@@ -94,7 +95,7 @@ const SITE_SETTINGS_QUERY = `*[_type == "siteSettings"][0]{
 const ESCUADRONA_PAGE_QUERY = `*[_type == "escuadronaPage"][0]{
   _id, _updatedAt,
   "content": {
-    eyebrow, heading, intro, artistRoleLabel, teamGridTitle, teamGridLede, creditsTitle,
+    eyebrow, heading, intro, artistRoleLabel, teamGridTitle, creditsTitle,
     backgroundAlt,
     "backgroundUrl": backgroundImage.asset->url,
     credits[]{ label, people, note }

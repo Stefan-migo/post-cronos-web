@@ -19,15 +19,19 @@ describe("local provider", () => {
     expect(team.map((member) => member.content.name)).toContain("Luz Novillo Corvalán");
   });
 
-  it("ships an empty public archive and an empty gallery", async () => {
+  it("ships the seeded process gallery without fixture plates", async () => {
     const provider = createLocalContentProvider();
     expect(await provider.listPublicNewsletters()).toHaveLength(1);
-    expect(await provider.listProcessPhotos()).toEqual([]);
+    const photos = await provider.listProcessPhotos();
+    expect(photos).toHaveLength(10);
+    expect(photos.some((photo) => photo.id.startsWith("fixture-"))).toBe(false);
   });
 
   it("serves fixtures only when explicitly enabled", async () => {
     const provider = createLocalContentProvider({ fixtures: true, now: () => new Date("2026-06-01T00:00:00Z") });
-    expect(await provider.listProcessPhotos()).toHaveLength(4);
+    const photos = await provider.listProcessPhotos();
+    expect(photos).toHaveLength(14);
+    expect(photos.filter((photo) => photo.id.startsWith("fixture-"))).toHaveLength(4);
     // `now` is injected before the real edition's release date, so only the two
     // released fixtures qualify; the future fixture never does.
     const editions = await provider.listPublicNewsletters();

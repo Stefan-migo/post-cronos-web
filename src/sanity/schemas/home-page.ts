@@ -64,6 +64,18 @@ export const homePage = defineType({
       validation: (Rule) => Rule.required().max(120),
     }),
     defineField({
+      name: "teamImage",
+      title: "Imagen de la sección del equipo",
+      type: "image",
+      options: { hotspot: true },
+    }),
+    defineField({
+      name: "teamImageAlt",
+      title: "Texto alternativo de la imagen del equipo",
+      type: "string",
+      validation: (Rule) => Rule.max(240),
+    }),
+    defineField({
       name: "newsletterTitle",
       title: "Título del newsletter",
       type: "string",

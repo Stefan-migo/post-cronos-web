@@ -56,6 +56,8 @@ export default async function EscuadronaPage() {
               alt={page.content.backgroundAlt ?? ""}
               fill
               sizes="100vw"
+              loading="eager"
+              fetchPriority="high"
               className="-z-10 object-cover object-center"
             />
             <div aria-hidden="true" className="absolute inset-0 -z-10 bg-void/70" />
@@ -76,10 +78,7 @@ export default async function EscuadronaPage() {
 
       <section className="bg-void py-20 md:py-28">
         <div className="container-pc">
-          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-            <SectionHeading title={page.content.teamGridTitle} lede={page.content.teamGridLede} />
-            <p className="eyebrow md:text-right">{team.length} personas</p>
-          </div>
+          <SectionHeading title={page.content.teamGridTitle} />
 
           {team.length > 0 ? (
             <div className="mt-12">

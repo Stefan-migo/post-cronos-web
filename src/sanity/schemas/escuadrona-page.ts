@@ -37,13 +37,6 @@ export const escuadronaPage = defineType({
       validation: (Rule) => Rule.required().max(160),
     }),
     defineField({
-      name: "teamGridLede",
-      title: "Bajada de la grilla del equipo",
-      type: "text",
-      rows: 3,
-      validation: (Rule) => Rule.required().max(400),
-    }),
-    defineField({
       name: "creditsTitle",
       title: "Título de los créditos",
       type: "string",

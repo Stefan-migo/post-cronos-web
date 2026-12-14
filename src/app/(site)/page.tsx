@@ -53,6 +53,7 @@ export default async function HomePage() {
   const projectParagraphs = paragraphs(project.content.description);
   const journeyParagraphs = paragraphs(home.content.journeyIntro);
   const journeyImageUrl = project.content.journeyImageUrl;
+  const teamImageUrl = home.content.teamImageUrl;
 
   /* A room without a slug has no page to link to, so it stays out of the accordion. */
   const linkedRooms = rooms.filter(
@@ -234,14 +235,32 @@ export default async function HomePage() {
       </section>
 
       {/* 3. Escuadrona */}
-      <section className="border-t border-line/60 bg-night py-20 md:py-28">
+      <section className="relative isolate overflow-hidden border-t border-line/60 bg-night py-20 md:py-28">
+        {/* The photo is the section's background: the block keeps its compact
+            height and the image is cropped into it instead of pushing it down. */}
+        {teamImageUrl ? (
+          <>
+            <Image
+              src={teamImageUrl}
+              alt={home.content.teamImageAlt ?? ""}
+              fill
+              sizes="100vw"
+              className="-z-10 object-cover object-center"
+            />
+            <div aria-hidden="true" className="absolute inset-0 -z-10 bg-void/70" />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 -z-10 hidden bg-gradient-to-r from-void/80 via-void/40 to-transparent md:block"
+            />
+          </>
+        ) : null}
         <div className="container-pc grid gap-12 md:grid-cols-2 md:items-end md:gap-16">
           <SectionHeading title={home.content.teamTitle} level={2} />
           <div>
-            <p className="text-lg leading-relaxed text-muted">{home.content.teamIntro}</p>
+            <p className="text-lg leading-relaxed text-starlight/85">{home.content.teamIntro}</p>
             <Link
               href="/escuadrona"
-              className="mt-8 inline-flex items-center gap-3 rounded-full border border-line px-6 py-3 text-sm font-medium text-starlight transition-colors hover:border-ember hover:text-ember"
+              className="mt-8 inline-flex items-center gap-3 rounded-full border border-line bg-void/40 px-6 py-3 text-sm font-medium text-starlight backdrop-blur-sm transition-colors hover:border-ember hover:text-ember"
             >
               {home.content.teamCtaLabel}
               <span aria-hidden="true">→</span>

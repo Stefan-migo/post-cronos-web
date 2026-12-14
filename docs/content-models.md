@@ -22,8 +22,8 @@ código.
   créditos manda el orden del array.
 - **Imágenes**: asset de Sanity con hotspot, servido desde `https://cdn.sanity.io`; las dimensiones se
   leen de `asset->metadata.dimensions`. Según el esquema, el `alt` puede ir dentro del campo imagen
-  (`homePage.backgroundImage`, `homePage.helmetImage` y el bloque `newsletterImage`) o como campo de
-  contenido junto a la imagen (`project`, `room`, `teamMember`, `processPhoto`, `artist`,
+  (`homePage.backgroundImage`, `homePage.helmetImage`, `homePage.teamImage` y el bloque `newsletterImage`) o como campo de
+  contenido junto a la imagen (`project`, `room`, `teamMember`, `processPhoto`, `artist`, `homePage.teamImageAlt`,
   `escuadronaPage`, `newsletterEdition.coverAlt`).
 
 ## Singletons
@@ -38,6 +38,7 @@ Campos: `title`* (100), `contactEmail`* (254, email), `instagramUrl` (https), `w
 
 `title`* (100), `tagline`* (240), `projectIntro`* (1200), `journeyTitle`* (120), `journeyIntro`*
 (500), `roomsCtaLabel`* (80), `teamTitle`* (120), `teamIntro`* (500), `teamCtaLabel`* (120),
+`teamImage` (imagen), `teamImageAlt` (240),
 `newsletterTitle`* (120), `newsletterIntro`* (400), `newsletterListTitle`* (120),
 `newsletterCtaLabel`* (80), `contactTitle`* (160), `contactLede`* (600), `contactMailtoLabel`* (160),
 `backgroundImage` (imagen con `alt` hasta 240), `helmetImage` (imagen con `alt` hasta 240),
@@ -58,8 +59,11 @@ direcciones en `visitInfo`.
 ### `escuadronaPage` — Página de La Escuadrona · ID `escuadrona-page`
 
 `eyebrow`* (120), `heading`* (120), `intro`* (500), `artistRoleLabel`* (120), `teamGridTitle`* (160),
-`teamGridLede`* (400), `creditsTitle`* (120), `backgroundImage` (imagen), `backgroundAlt` (240),
+`creditsTitle`* (120), `backgroundImage` (imagen), `backgroundAlt` (240),
 `credits`* (1 a 60 entradas, en orden editorial).
+
+La bajada `teamGridLede` y el conteo «N personas» se quitaron de la página: el encabezado de la
+grilla muestra solo `teamGridTitle`.
 
 Cada crédito es `{ label*: 160, people*: string[] (1 a 20, cada uno hasta 200), note?: 300 }`. Los
 créditos no son perfiles: no se convierten automáticamente en `teamMember`. El orden visible es el
@@ -91,11 +95,13 @@ asset.
 ### `teamMember` — Escuadrona
 
 `name`* (100), `role`* (160), `statement`* (700), `image` (fotografía), `imageAlt` (200),
-`cardRatio`* (`portrait` | `square` | `landscape`), `websiteUrl` (https), `socialUrl` (https),
+`cardRatio`* (`portrait` | `square`; `landscape` queda aceptado como legado y se dibuja cuadrado), `websiteUrl` (https), `socialUrl` (https),
 `featured`* (boolean), `position`* (entero ≥ 0).
 
 Una tarjeta abierta a la vez; los enlaces del reverso no disparan otro giro. Un integrante sin retrato
-no inventa imagen: la tarjeta usa su estado sin fotografía.
+no inventa imagen: la tarjeta usa su estado sin fotografía. Solo existen dos tamaños de tarjeta
+(`portrait` 3:4 y `square` 1:1); el Studio ofrece solo esas dos opciones y cualquier documento
+viejo con `landscape` se dibuja como cuadrado (ver `src/components/team/card-ratio.ts`).
 
 ### `processPhoto` — Galería del proceso
 
@@ -106,6 +112,13 @@ no inventa imagen: la tarjeta usa su estado sin fotografía.
 `roomSlug` del contrato. Una foto sin sala pertenece a la galería general de `/escuadrona`; con sala,
 también aparece en `/salas/<slug>`. La colección puede estar vacía: la galería muestra su estado
 aprobado de «sin fotografías».
+
+En `/escuadrona` la galería se muestra como carrusel Flex infinito: el componente
+`FlexCarousel` de React Bits vendorizado en `src/components/gallery/flex-carousel.tsx` (dependencia
+`ogl`), con los parámetros de referencia `gap` 30, `lensWidth` 0.96, `lensHeight` 1.24, `bend` 0.55 y
+`cardHeight` 0.61 sobre el preset `liquid`. Sin WebGL2 la sección cae a una grilla simple de fotos.
+Los diez seeds actuales son una selección provisoria de
+front-end con crédito provisorio, a reemplazar desde el CMS.
 
 ### `newsletterEdition` — Ediciones
 
@@ -133,7 +146,8 @@ y en el servidor; nunca en Sanity. Una cuenta de suscriptor no concede membresí
 
 - Originales separados del hero y versiones optimizadas para móvil (hoy resueltos con assets locales).
 - Nómina definitiva, retratos con derechos de imagen, roles y statements aprobados.
-- Selección de fotografías del proceso, textos alternativos y créditos.
+- Selección definitiva de fotografías del proceso, textos alternativos y créditos (hoy hay diez fotos
+  provisorias con crédito provisorio).
 - Textos finales de muestra, salas y Hora French.
 - Ediciones de newsletter adicionales y decisión de envío general o secuencia individual.
 - Confirmación de fecha, sede, contacto, dominio y redes.

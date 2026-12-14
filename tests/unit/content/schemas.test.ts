@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  cardRatio,
   homeContentSchema,
   mediaUrl,
   newsletterContentSchema,
@@ -81,7 +82,7 @@ describe("seeded documents", () => {
   it("validates every seeded team member and keeps card ratios inside the enum", () => {
     for (const member of teamSeeds) {
       expect(teamContentSchema.safeParse(member.content).success, member.id).toBe(true);
-      expect(["portrait", "square", "landscape"]).toContain(member.content.cardRatio);
+      expect(cardRatio.options).toContain(member.content.cardRatio);
     }
   });
 
