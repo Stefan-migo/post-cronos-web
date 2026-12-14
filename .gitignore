@@ -18,3 +18,6 @@ supabase/.temp/
 
 # Vercel link
 .vercel/
+
+# Local render exports: source material, not site assets
+docs/fotos\ render-*/
