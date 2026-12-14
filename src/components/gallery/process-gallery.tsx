@@ -29,9 +29,9 @@ export function ProcessGallery({ photos }: { photos: ProcessPhotoDocument[] }) {
   }, [count, paused, reduced]);
 
   const move = (delta: number) => setActive((index) => (index + delta + count) % count);
-  const sectionHeading = <><p className="eyebrow">Detrás de escena</p><h2 className="display-md mt-3">Proceso</h2></>;
+  const sectionHeading = <h2 id="process-title" className="display-md">Proceso</h2>;
 
-  if (count === 0) return <section className="container-pc py-16" aria-labelledby="process-title"><p className="eyebrow">Detrás de escena</p><h2 id="process-title" className="display-md mt-3">Proceso</h2><p className="mt-4 max-w-xl text-starlight">La selección de fotografías todavía está siendo aprobada.</p></section>;
+  if (count === 0) return <section className="container-pc py-16" aria-labelledby="process-title">{sectionHeading}<p className="mt-4 max-w-xl text-starlight">La selección de fotografías todavía está siendo aprobada.</p></section>;
 
   if (count === 1) {
     const photo = photos[0]!;

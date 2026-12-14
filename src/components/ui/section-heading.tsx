@@ -1,6 +1,12 @@
+/**
+ * Section heading for every page in the site.
+ *
+ * The section header is a system element, not a table of contents: no ordinal
+ * number and no kicker label. Only the title, and the lede when the section
+ * needs one. Anything numeric belongs to the content itself (rooms, editions,
+ * credits), never to the heading.
+ */
 interface SectionHeadingProps {
-  index?: string;
-  eyebrow: string;
   title: string;
   lede?: string;
   id?: string;
@@ -9,8 +15,6 @@ interface SectionHeadingProps {
 }
 
 export function SectionHeading({
-  index,
-  eyebrow,
   title,
   lede,
   id,
@@ -21,10 +25,6 @@ export function SectionHeading({
 
   return (
     <div className={`flex flex-col gap-5 ${className}`}>
-      <div className="flex items-baseline gap-4">
-        {index ? <span className="font-display text-sm text-ember/80">{index}</span> : null}
-        <p className="eyebrow">{eyebrow}</p>
-      </div>
       <Heading id={id} className="display-md max-w-[22ch] text-starlight">
         {title}
       </Heading>

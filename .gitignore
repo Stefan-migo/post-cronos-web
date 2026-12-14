@@ -11,6 +11,7 @@ next-env.d.ts
 tmp/
 coverage/
 .vitest/
+output/
 
 # Supabase CLI cache
 supabase/.temp/
