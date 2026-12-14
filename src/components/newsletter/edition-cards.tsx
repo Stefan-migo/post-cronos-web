@@ -1,22 +1,45 @@
 import Link from "next/link";
 import type { NewsletterDocument } from "@/content/types";
-import { formatEditionDate } from "./edition-list";
+
+const DATE_FORMAT = new Intl.DateTimeFormat("es-AR", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "America/Argentina/Cordoba",
+});
+
+export function formatEditionDate(iso: string | undefined): string | null {
+  if (!iso) return null;
+  const parsed = new Date(iso);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return DATE_FORMAT.format(parsed);
+}
 
 /**
  * The landing shows at most the two newest editions: a third card pushed the
  * contact block out of the section's rhythm. The cap lives here, not in the
- * page, so the component enforces it on its own.
+ * page, so the component enforces it on its own; the archive overrides it via
+ * `limit` to list every released edition.
  */
 const MAX_FEATURED_EDITIONS = 2;
 
 /**
- * Featured edition cards for the landing: the cover is the card's background
- * with a dark veil behind the type. The veil is fixed, not measured: covers
- * are editorial photos of unknown brightness, so contrast cannot be guessed.
- * Without a cover the card falls back to the site's own dark gradient.
+ * Public edition cards: the cover is the card's background with a dark veil
+ * behind the type. The veil is fixed, not measured: covers are editorial
+ * photos of unknown brightness, so contrast cannot be guessed. Without a
+ * cover the card falls back to the site's own dark gradient.
  */
-export function EditionCards({ editions }: { editions: readonly NewsletterDocument[] }) {
-  const featured = editions.slice(0, MAX_FEATURED_EDITIONS);
+export function EditionCards({
+  editions,
+  titleAs = "h3",
+  limit = MAX_FEATURED_EDITIONS,
+}: {
+  editions: readonly NewsletterDocument[];
+  titleAs?: "h2" | "h3";
+  limit?: number;
+}) {
+  const Title = titleAs;
+  const featured = editions.slice(0, limit);
 
   if (featured.length === 0) {
     return (
@@ -63,11 +86,11 @@ export function EditionCards({ editions }: { editions: readonly NewsletterDocume
               )}
 
               <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-                <h3 className="font-display text-xl uppercase tracking-wide text-starlight md:text-2xl">
+                <Title className="font-display text-xl uppercase tracking-wide text-starlight md:text-2xl">
                   <Link href={`/newsletter/${edition.slug}`} className="after:absolute after:inset-0">
                     {edition.content.title}
                   </Link>
-                </h3>
+                </Title>
                 {date ? (
                   <time dateTime={edition.content.releasedAt} className="eyebrow text-starlight/70">
                     {date}

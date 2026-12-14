@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { getContentProvider } from "@/content";
 import { EditionList } from "@/components/newsletter/edition-list";
 import { SubscribeForm } from "@/components/newsletter/subscribe-form";
@@ -36,7 +37,19 @@ export default async function NewsletterPage() {
 
   return (
     <>
-      <section className="border-b border-line/60 bg-void pb-16 pt-28 md:pb-24 md:pt-36">
+      {/* The hero sits over the newsletter's own render: the veil keeps the
+          type legible while the turquoise still reads as the section's face. */}
+      <section className="relative isolate overflow-hidden border-b border-line/60 bg-void pb-16 pt-28 md:pb-24 md:pt-36">
+        <Image
+          src="/newsletter/cartas-desde-2060.webp"
+          alt=""
+          fill
+          sizes="100vw"
+          loading="eager"
+          fetchPriority="high"
+          className="-z-10 object-cover object-center"
+        />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-void/65" />
         <div className="container-pc grid gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-20">
           <div>
             <SectionHeading title={page.content.heading} />
@@ -44,16 +57,17 @@ export default async function NewsletterPage() {
           </div>
           <div className="lg:pt-6">
             <SubscribeForm source="newsletter-page" fallbackEmail={settings.content.contactEmail} />
-            <p className="mt-6 text-xs leading-relaxed text-muted/80">{page.content.note}</p>
+            <p className="mt-6 text-xs leading-relaxed text-starlight/70">{page.content.note}</p>
           </div>
         </div>
       </section>
 
-      <section className="bg-void py-20 md:py-28">
+      {/* White archive block, matching the landing's newsletter section. */}
+      <section className="bg-white py-20 [color-scheme:light] md:py-28">
         <div className="container-pc">
           <div className="flex flex-col gap-3 md:flex-row md:items-baseline md:justify-between">
-            <h2 className="display-md text-starlight">{page.content.archiveTitle}</h2>
-            <p className="eyebrow">{editions.length} ediciones públicas</p>
+            <h2 className="display-md text-void">{page.content.archiveTitle}</h2>
+            <p className="eyebrow text-void/60">{editions.length} ediciones públicas</p>
           </div>
           <div className="mt-10">
             <EditionList editions={editions} titleAs="h3" />
