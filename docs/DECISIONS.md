@@ -140,6 +140,33 @@ El directorio no era un repositorio Git al comenzar el trabajo. No se inicializ�
 remoto, rama y política de commits es del equipo. Como consecuencia no hay commits por unidad de trabajo
 ni revisión nativa sobre un rango commiteado; queda como paso siguiente.
 
+## D16. Sanity reemplaza a HandCode (2026-12-14)
+
+Se descartó HandCode y se adoptó **Sanity** como CMS de Post-Cronos. Se eliminaron el proveedor, sus
+variables de entorno, sus tests y sus documentos de integración. `CONTENT_SOURCE` acepta únicamente
+`local` (desarrollo y tests) y `sanity` (producción); una configuración incompleta es un error visible y
+nunca un fallback silencioso a seeds.
+
+- **Copy**: sólo se edita copy editorial en Sanity (headings, párrafos, citas, labels de sección,
+  CTA y textos alternativos). Labels de inputs, consentimiento, estados y errores quedan en código.
+- **Admin**: es el Studio de Sanity embebido en este repositorio, servido en `/studio` con la sesión
+  de Sanity del editor. No hay panel propio ni segunda base de contenido.
+- **Envío de ediciones**: la acción «Enviar edición» del Studio escribe `sendRequestedAt` con la sesión
+  autenticada de Sanity (escribir en Sanity autoriza). El servidor reclama `sentAt` de forma atómica
+  con `setIfMissing` + `ifRevisionID`, evita duplicados y luego entrega con Resend. Ningún secreto de
+  envío viaja al navegador.
+- **Suscriptores**: siguen en Supabase (`newsletter_subscribers`, RLS cerrado, sin políticas públicas).
+  Sanity no almacena datos personales ni ofrece control de acceso por fila.
+- **Caché e imágenes**: lecturas con ventana positiva (`SANITY_REVALIDATE_SECONDS`, 300 s por defecto)
+  y tag `sanity`, invalidado por el webhook autenticado `POST /api/revalidate/sanity`
+  (`x-revalidate-secret`). Las imágenes se sirven desde `cdn.sanity.io`, declarado en
+  `images.remotePatterns`.
+- **Carga inicial**: `npm run seed:sanity` sube las imágenes locales de `public/` y escribe los seeds
+  con `createOrReplace` e IDs deterministas; es idempotente y nunca imprime el token.
+
+**Qué lo revierte**: volver a un proveedor de contenido distinto exige reintroducir su adaptador,
+variables de entorno, tests y documentación, y decidir el destino de los datos ya cargados en Sanity.
+
 ## Pendientes que requieren decisión humana
 
 1. Envío general por calendario o secuencia por alta (recomendación inicial: bienvenida + envíos generales).
