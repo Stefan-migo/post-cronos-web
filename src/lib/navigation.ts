@@ -14,12 +14,26 @@ export const heroActions = [
   { href: "/newsletter", label: "Suscribite" },
 ] as const;
 
-export const footerLinks = [
-  { href: "/escuadrona", label: "Escuadrona" },
-  { href: "/newsletter", label: "Newsletter" },
-  { href: "/privacidad", label: "Privacidad" },
-  { href: "/suscripcion", label: "Gestionar suscripción" },
-  { href: "/#contacto", label: "Contacto" },
+/**
+ * Footer link groups. Contact details (email, social) come from site settings,
+ * so they are rendered by the footer itself rather than listed here.
+ */
+export const footerNavGroups = [
+  {
+    title: "Explorar",
+    links: [
+      { href: "/#muestra", label: "La muestra" },
+      { href: "/escuadrona", label: "Escuadrona" },
+      { href: "/newsletter", label: "Newsletter" },
+    ],
+  },
+  {
+    title: "Suscripción",
+    links: [
+      { href: "/suscripcion", label: "Gestionar suscripción" },
+      { href: "/privacidad", label: "Privacidad" },
+    ],
+  },
 ] as const;
 
 export const contactTopics = [
