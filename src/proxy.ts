@@ -15,18 +15,23 @@ const CONSTRUCTION_PATH = "/construccion";
 /**
  * Proxy runs before routing, so everything that is not an HTML page is kept
  * out of its reach: webhooks and health routes (`api`), the Sanity Studio
- * (`studio`), build assets (`_next`), metadata files (`robots.txt`,
- * `sitemap.xml`, icons) and the construction page itself.
+ * (`studio`), build assets (`_next`), the construction page itself, and any
+ * path with a file extension — `robots.txt`, icons and, above all, the
+ * hero and brand images the construction page itself loads from `public/`.
+ * Rewriting those to `/construccion` would serve HTML in place of a picture.
  */
 export const config = {
+  /* Each literal keeps a path-segment boundary, and the extension rule is anchored to the end of the path. */
   matcher: [
-    "/((?!api/|studio|_next/|favicon|icon|apple-icon|robots\\.txt|sitemap\\.xml|construccion).*)",
+    "/((?!api/|api$|studio/|studio$|_next/|_next$|construccion/|construccion$|.*\\.[a-zA-Z0-9]+$).*)",
   ],
 };
 
 export function proxy(request: NextRequest): NextResponse {
-  /* `Host` carries the port in development and is case-insensitive per RFC 9110. */
-  const host = (request.headers.get("host") ?? "").split(":")[0]?.toLowerCase() ?? "";
+  /* `Host` carries the port in development, may end in a DNS root dot, and is
+     case-insensitive per RFC 9110. */
+  const host =
+    (request.headers.get("host") ?? "").split(":")[0]?.toLowerCase().replace(/\.+$/, "") ?? "";
   if (!PRODUCTION_HOSTS.has(host)) return NextResponse.next();
 
   const url = request.nextUrl.clone();
