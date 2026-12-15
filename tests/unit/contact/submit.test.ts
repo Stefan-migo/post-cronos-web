@@ -26,6 +26,29 @@ describe("contact submission", () => {
     expect(calls[0]!.to).toBe("team@example.com"); expect(calls[0]!.subject).toContain("Prensa");
     expect(calls[0]!.text).toContain(valid.message); expect(calls[0]!.idempotencyKey).toMatch(/^contact-/);
   });
+  it("renders the branded html email with fields, escaped content and absolute brand assets", async () => {
+    const calls: OutboundEmail[] = [];
+    const submission = {
+      ...valid,
+      name: "María <López>",
+      organization: "Fundación Córdoba Viva",
+      message: "Hola equipo, escribo para coordinar una nota sobre la apertura de Post-Cronos.",
+    };
+    expect(await submitContact(submission, deps(provider(calls), "team@example.com"))).toEqual({ status: "sent" });
+    expect(calls).toHaveLength(1);
+    const html = calls[0]!.html;
+    expect(html).toContain("Nueva consulta");
+    expect(html).toContain("María &lt;López&gt;");
+    expect(html).not.toContain("María <López>");
+    expect(html).toContain("Fundación Córdoba Viva");
+    expect(html).toContain("Prensa");
+    expect(html).toContain("Hola equipo, escribo para coordinar una nota sobre la apertura de Post-Cronos.");
+    expect(html).toContain("mailto:ada@example.com");
+    expect(html).toContain("https://www.postcronos.com/brand/isotipo-blanco.png");
+    expect(html).toContain("https://www.postcronos.com/brand/hora-french.png");
+    expect(html).toContain("https://www.postcronos.com/brand/cabustra.png");
+    expect(html).not.toContain("<pre>");
+  });
   it("limits to three submissions in the sliding window", async () => {
     const calls: OutboundEmail[] = []; const email = provider(calls); const now = new Date("2031-01-01T00:00:00Z");
     const shared = { email, to: "team@example.com", now, clientKey: "shared-rate-test" };

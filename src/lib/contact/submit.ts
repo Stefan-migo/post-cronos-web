@@ -3,6 +3,7 @@ import { contactTopics } from "@/lib/navigation";
 import type { EmailProvider } from "@/lib/newsletter/resend";
 import { detectAbuse, validateContactSubmission } from "./validation";
 import { checkContactRateLimit } from "./rate-limit";
+import { renderContactEmailHtml } from "./email";
 
 export type ContactOutcome =
   | { status: "sent" }
@@ -11,7 +12,7 @@ export type ContactOutcome =
   | { status: "not_configured"; reason: string }
   | { status: "error"; message: string };
 
-export async function submitContact(input: unknown, deps: { email: EmailProvider | null; to: string | null; now: Date; clientKey: string }): Promise<ContactOutcome> {
+export async function submitContact(input: unknown, deps: { email: EmailProvider | null; to: string | null; now: Date; clientKey: string; origin?: string }): Promise<ContactOutcome> {
   const abuse = detectAbuse(input, deps.now.getTime());
   // Return the ordinary success response to abuse signals; revealing detection would help bots adapt.
   if (abuse.suspicious) return { status: "sent" };
@@ -25,6 +26,7 @@ export async function submitContact(input: unknown, deps: { email: EmailProvider
   if (limit.limited) return { status: "rate_limited", retryAfterSeconds: limit.retryAfterSeconds! };
 
   const submission = validated.value;
+  const origin = (deps.origin?.trim() || "https://www.postcronos.com").replace(/\/+$/, "");
   const topicLabel = contactTopics.find(({ value }) => value === submission.topic)!.label;
   const content = { name: submission.name, email: submission.email, organization: submission.organization ?? "", topic: submission.topic, message: submission.message };
   const idempotencyKey = `contact-${createHash("sha256").update(JSON.stringify(content)).digest("hex")}`;
@@ -35,14 +37,18 @@ export async function submitContact(input: unknown, deps: { email: EmailProvider
     `Organización: ${submission.organization || "No indicada"}`, `Motivo: ${topicLabel}`,
     `Mensaje: ${submission.message}`, "Aceptó la política de privacidad: Sí",
   ].join("\n");
+  const html = renderContactEmailHtml({
+    name: submission.name,
+    email: submission.email,
+    organization: submission.organization,
+    topicLabel,
+    message: submission.message,
+    origin,
+  });
   try {
-    await deps.email.send({ to: deps.to.trim(), replyTo: submission.email, subject: `[Post-Cronos] ${topicLabel}`, text, html: `<pre>${escapeHtml(text)}</pre>`, idempotencyKey });
+    await deps.email.send({ to: deps.to.trim(), replyTo: submission.email, subject: `[Post-Cronos] ${topicLabel}`, text, html, idempotencyKey });
     return { status: "sent" };
   } catch {
     return { status: "error", message: "No pudimos enviar tu consulta. Intentá nuevamente." };
   }
-}
-
-function escapeHtml(value: string): string {
-  return value.replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]!);
 }
