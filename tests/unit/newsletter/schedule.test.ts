@@ -42,6 +42,7 @@ interface HarnessOptions {
   publishStatus?: number;
   releasedPatchStatus?: number;
   subscribers?: string[];
+  publishedStates?: { _id: string; sentAt?: string | null }[];
 }
 
 function createHarness(options: HarnessOptions = {}) {
@@ -56,6 +57,9 @@ function createHarness(options: HarnessOptions = {}) {
 
     if (url.includes("/data/query/")) {
       const query = new URL(url).searchParams.get("query") ?? "";
+      if (query.includes("_id in $ids")) {
+        return Response.json({ result: options.publishedStates ?? [] });
+      }
       if (query.includes('_id in path("drafts.**") && _type == "newsletterEdition"')) {
         return Response.json({ result: options.drafts ?? [] });
       }
@@ -229,6 +233,21 @@ describe("scheduled newsletter editions", () => {
     const result = await runScheduledNewsletters(libDeps(harness.fetchImpl));
     expect(result.status).toBe("partial");
     expect(result.errors).toEqual([{ id: "drafts.ed-1", reason: "invalid_body" }]);
+    expect(harness.actions).toHaveLength(0);
+    expect(harness.resend).toHaveLength(0);
+  });
+
+  it("does not republish a stale due draft whose published counterpart was already sent", async () => {
+    const harness = createHarness({
+      drafts: [DRAFT],
+      published: [],
+      publishedStates: [{ _id: "ed-1", sentAt: "2026-05-02T11:00:00.000Z" }],
+    });
+    const result = await runScheduledNewsletters(libDeps(harness.fetchImpl));
+    expect(result.status).toBe("partial");
+    expect(result.published).toBe(0);
+    expect(result.sent).toBe(0);
+    expect(result.errors).toEqual([{ id: "drafts.ed-1", reason: "published_already_sent" }]);
     expect(harness.actions).toHaveLength(0);
     expect(harness.resend).toHaveLength(0);
   });

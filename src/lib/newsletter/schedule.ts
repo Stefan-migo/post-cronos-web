@@ -76,6 +76,8 @@ const DUE_PUBLISHED_QUERY = `*[_type == "newsletterEdition" && !(_id in path("dr
   _id, _rev, "slug": slug.current, releasedAt
 }`;
 
+const PUBLISHED_STATE_QUERY = `*[_id in $ids]{ _id, sentAt }`;
+
 function apiBase(sanity: SanitySendConfiguration): string {
   return `https://${sanity.projectId}.api.sanity.io/v${sanity.apiVersion}`;
 }
@@ -90,7 +92,7 @@ function headers(sanity: SanitySendConfiguration): Record<string, string> {
 
 async function querySanity<T>(
   query: string,
-  params: Record<string, string>,
+  params: Record<string, unknown>,
   sanity: SanitySendConfiguration,
   fetchImpl: typeof fetch,
 ): Promise<T[]> {
@@ -268,9 +270,28 @@ export async function runScheduledNewsletters(
   let failed = 0;
 
   const dueDrafts = await querySanity<DueDraft>(DUE_DRAFTS_QUERY, { $now: nowIso }, sanity, fetchImpl);
+  const draftPublishedIds = dueDrafts
+    .filter((draft) => typeof draft._id === "string" && typeof draft._rev === "string")
+    .map((draft) => draft._id.replace(/^drafts\./, ""));
+  const publishedStates = draftPublishedIds.length > 0
+    ? await querySanity<{ _id: string; sentAt?: string | null }>(
+        PUBLISHED_STATE_QUERY,
+        { $ids: draftPublishedIds },
+        sanity,
+        fetchImpl,
+      )
+    : [];
+  const alreadySentPublished = new Set(
+    publishedStates.filter((state) => nonEmpty(state.sentAt)).map((state) => state._id),
+  );
   for (const draft of dueDrafts) {
     if (typeof draft._id !== "string" || typeof draft._rev !== "string") {
       errors.push({ id: String(draft._id ?? "unknown"), reason: "invalid_draft" });
+      continue;
+    }
+    const publishedId = draft._id.replace(/^drafts\./, "");
+    if (alreadySentPublished.has(publishedId)) {
+      errors.push({ id: draft._id, reason: "published_already_sent" });
       continue;
     }
     const invalid = validateDueDraft(draft);
@@ -278,7 +299,6 @@ export async function runScheduledNewsletters(
       errors.push({ id: draft._id, reason: invalid });
       continue;
     }
-    const publishedId = draft._id.replace(/^drafts\./, "");
     const outcome = await publishDueDraft(draft, publishedId, sanity, fetchImpl);
     if (!outcome.ok) {
       errors.push({ id: draft._id, reason: outcome.reason });
