@@ -17,6 +17,7 @@ export async function POST(request: Request): Promise<Response> {
     to: process.env.CONTACT_TO_EMAIL?.trim() || null,
     now: new Date(),
     clientKey,
+    origin: process.env.NEXT_PUBLIC_SITE_URL?.trim() || new URL(request.url).origin,
   });
   const status = outcome.status === "sent" ? 200
     : outcome.status === "invalid" ? 400

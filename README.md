@@ -40,6 +40,7 @@ El admin es el Sanity Studio embebido en `/studio` (mismo dominio, login de Sani
 | --- | --- | --- |
 | `CONTENT_SOURCE` | siempre | `local` (seeds validados) o `sanity` (proyecto de Sanity). Sin valor, build de producción falla. |
 | `NEXT_PUBLIC_SITE_URL` | recomendado | Origen canónico de metadata, canonical, sitemap y llamadas del Studio. |
+| `CRON_SECRET` | cron | Secreto del cron `/api/cron/newsletter`; Vercel lo envía como `Authorization: Bearer`. |
 | `NEXT_PUBLIC_SANITY_PROJECT_ID` | `sanity` / Studio | ID del proyecto de Sanity. |
 | `NEXT_PUBLIC_SANITY_DATASET` | `sanity` / Studio | Dataset de Sanity. |
 | `NEXT_PUBLIC_SANITY_API_VERSION` | opcional | Versión de API; por defecto `2026-12-01`. |
@@ -85,6 +86,7 @@ por Git).
 | `/newsletter/[edicion]` | Lectura de una edición liberada. |
 | `/salas/[slug]` | Página de cada sala con su galería de proceso. |
 | `/studio` | Sanity Studio embebido (requiere login de Sanity). |
+| `/api/cron/newsletter` | Cron de envíos programados: publica borradores due y envía las ediciones (requiere `CRON_SECRET`). |
 | `/privacidad` | Tratamiento de datos (versión preliminar). |
 | `/suscripcion` | Confirmar, baja y estado de la suscripción. |
 | `/sitemap.xml`, `/robots.txt` | Sólo rutas y ediciones públicas. |

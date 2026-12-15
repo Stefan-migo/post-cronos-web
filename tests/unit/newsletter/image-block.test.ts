@@ -171,8 +171,9 @@ describe("newsletter gallery block", () => {
     expect(html).toContain('cellspacing="0"');
     expect(html).toContain("Cap one &lt;script&gt;&quot; &amp; · Cap two · Credit A &lt;script&gt;&quot; &amp; · Credit B");
     expect(html).not.toContain("<script>");
-    // 3 images in 2 columns -> two table rows
-    expect(html.match(/<tr>/g)).toHaveLength(2);
+    // 3 images in 2 columns -> two rows inside the gallery figure
+    const galleryFigure = html.match(/<figure[\s\S]*?<\/figure>/)?.[0] ?? "";
+    expect(galleryFigure.match(/<tr>/g)).toHaveLength(2);
   });
 
   it("renders the web gallery as a 2/3-column grid with one deduplicated caption/credit line", () => {
