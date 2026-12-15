@@ -262,6 +262,11 @@ describe("newsletter edition send", () => {
       expect(String(entry.body.text)).toContain(
         "https://post-cronos.test/api/newsletter/unsubscribe?token=",
       );
+      const headers = entry.body.headers as Record<string, string> | undefined;
+      expect(headers?.["List-Unsubscribe"]).toMatch(
+        /^<https:\/\/post-cronos\.test\/api\/newsletter\/unsubscribe\?token=.+>$/,
+      );
+      expect(headers?.["List-Unsubscribe-Post"]).toBe("List-Unsubscribe=One-Click");
       const expectedKey = createHash("sha256")
         .update(`edition-send:edicion-prueba:${to}`)
         .digest("hex");

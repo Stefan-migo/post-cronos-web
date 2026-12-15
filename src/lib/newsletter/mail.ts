@@ -182,5 +182,9 @@ export function editionEmail(input: {
     text: renderNewsletterText({ edition, origin, unsubscribeUrl }),
     html: renderNewsletterHtml({ edition, origin, unsubscribeUrl }),
     idempotencyKey,
+    headers: {
+      "List-Unsubscribe": `<${unsubscribeUrl}>`,
+      "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+    },
   };
 }
