@@ -5,6 +5,10 @@ import { sanityEnv } from "./env";
 import { schemaTypes } from "./schemas";
 import { structure } from "./structure";
 import { sendEditionAction } from "./actions/send-edition";
+import {
+  cancelScheduledEditionAction,
+  scheduleEditionAction,
+} from "./actions/schedule-edition";
 
 export default defineConfig({
   name: "Post-Cronos",
@@ -21,7 +25,12 @@ export default defineConfig({
   document: {
     actions: (previous, context) =>
       context.schemaType === "newsletterEdition"
-        ? [...previous, sendEditionAction]
+        ? [...
+            previous,
+            scheduleEditionAction,
+            sendEditionAction,
+            cancelScheduledEditionAction,
+          ]
         : previous,
   },
 });

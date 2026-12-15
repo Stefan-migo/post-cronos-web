@@ -73,14 +73,23 @@ export const newsletterEdition = defineType({
       name: "releasedAt",
       title: "Fecha de liberación",
       type: "datetime",
-      description: "Una edición con fecha futura no se muestra en el sitio hasta ese momento.",
+      description:
+        "Cuándo la edición se hace pública en el sitio. Tiene que ser igual o posterior a la fecha de envío programada; si al enviar ya pasó, se ajusta a la hora del envío.",
+    }),
+    defineField({
+      name: "sendAt",
+      title: "Fecha de envío programada",
+      type: "datetime",
+      description:
+        "Cuándo el cron publica la edición (si está en borrador) y la envía a los suscriptores. Usá la acción «Programar edición» para sellar la solicitud.",
     }),
     defineField({
       name: "sendRequestedAt",
       title: "Envío solicitado",
       type: "datetime",
       readOnly: true,
-      description: "Lo registra la acción «Enviar edición»; autoriza el envío server-side",
+      description:
+        "Lo registra la acción «Enviar edición» o «Programar edición»; autoriza el envío server-side",
     }),
     defineField({
       name: "sentAt",
