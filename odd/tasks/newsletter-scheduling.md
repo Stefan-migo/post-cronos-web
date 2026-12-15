@@ -39,3 +39,9 @@ del Studio iguala los límites del servidor (título 140, slug 120, resumen 400,
 servidor valida el cuerpo (alt/epígrafe/crédito, galería 2-3 columnas y 2-9 imágenes, bloques conocidos);
 GROQ compara con `dateTime()`; el patch de `releasedAt` usa `ifRevisionID`. Segundo pase: los 5 puntos
 resueltos, sin blockers. `npm run typecheck` OK; `npm test` 130/130; `npm run build` OK.
+
+L4 (revisión nativa RDD, lineage review-6fa4d5255adfce1b): hallazgo CRITICAL R3-001 (un borrador vencido
+obsoleto podía pisar una edición publicada ya enviada y duplicar el envío). Corrección acotada en commit
+d9e9e36: antes de publicar un borrador se consulta `sentAt` de su contraparte publicada y se omite con
+`published_already_sent`. Validación dirigida aprobada; autoridad quemada con `acknowledge-approved`.
+`npm run typecheck` OK; `npm test` 131/131.
