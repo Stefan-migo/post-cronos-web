@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Post-Cronos — Sistema de diseño</title>
+<style>
+  :root {
+    --void: #04050a; --night: #080a12; --dust: #10131d; --line: #232735;
+    --starlight: #f3f5fa; --muted: #98a1b1; --ember: #f0dcb2;
+    --dystopia: #8e7cc3; --solar: #7fd1ae; --desire: #e4a45b; --warning: #e8b06a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--void); color: var(--starlight); font-family: "sol-pro", "Sol Pro", ui-sans-serif, system-ui, sans-serif; }
+  main { max-width: 1120px; margin: 0 auto; padding: 56px 32px 80px; }
+  .eyebrow { font-size: 11px; font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
+  h1 { font-size: 48px; line-height: 1.02; text-transform: uppercase; letter-spacing: -0.01em; margin: 0 0 8px; }
+  h2 { font-size: 22px; text-transform: uppercase; line-height: 1.02; margin: 56px 0 18px; }
+  .lede { color: var(--muted); line-height: 1.65; max-width: 640px; margin: 0; }
+  .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 20px; }
+  .swatch { border: 1px solid var(--line); background: var(--night); }
+  .swatch .chip { height: 64px; }
+  .swatch .meta { padding: 10px 12px; }
+  .swatch code { display: block; font-size: 12px; color: var(--starlight); }
+  .swatch span { font-size: 11px; color: var(--muted); }
+  .type-row { display: grid; grid-template-columns: 180px 1fr; gap: 24px; align-items: baseline; padding: 18px 0; border-top: 1px solid var(--line); }
+  .type-row:last-child { border-bottom: 1px solid var(--line); }
+  .type-label { font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); }
+  .specimen-display { font-size: 56px; font-weight: 700; text-transform: uppercase; line-height: 1.02; letter-spacing: -0.01em; }
+  .specimen-h2 { font-size: 28px; font-weight: 700; text-transform: uppercase; letter-spacing: -0.01em; }
+  .specimen-body { font-size: 17px; line-height: 1.75; color: var(--muted); max-width: 560px; }
+  .specimen-eyebrow { font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); }
+  .components { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .card { border: 1px solid var(--line); background: var(--night); padding: 24px; }
+  .card p { color: var(--muted); line-height: 1.65; margin: 0 0 18px; }
+  .btn { display: inline-block; background: var(--ember); color: var(--void); text-decoration: none; font-size: 12px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; padding: 14px 26px; }
+  .link-underline { color: var(--starlight); text-decoration: underline; text-underline-offset: 0.35em; text-decoration-thickness: 1px; text-decoration-color: rgba(243,245,250,.3); }
+  .hairline { height: 1px; background: var(--line); margin: 18px 0; }
+  .note { font-size: 12px; color: var(--muted); line-height: 1.6; }
+  @media (max-width: 760px) { .swatches { grid-template-columns: repeat(2, 1fr); } .components { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">Post-Cronos · Sistema de diseño</p>
+  <h1>Sistema de diseño</h1>
+  <p class="lede">Tokens vigentes tomados de <code>src/app/(site)/globals.css</code>. Los correos reutilizan esta paleta, la tipografía Sol Pro (con fallback de sistema) y las hairlines de 1 px.</p>
+
+  <h2>Color</h2>
+  <div class="swatches">
+    <div class="swatch"><div class="chip" style="background:#04050a"></div><div class="meta"><code>--color-void</code><span>#04050a · fondo</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#080a12"></div><div class="meta"><code>--color-night</code><span>#080a12 · pie</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#10131d"></div><div class="meta"><code>--color-dust</code><span>#10131d · superficie</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#232735"></div><div class="meta"><code>--color-line</code><span>#232735 · borde</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#f3f5fa"></div><div class="meta"><code>--color-starlight</code><span>#f3f5fa · texto</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#98a1b1"></div><div class="meta"><code>--color-muted</code><span>#98a1b1 · secundario</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#f0dcb2"></div><div class="meta"><code>--color-ember</code><span>#f0dcb2 · acento</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#8e7cc3"></div><div class="meta"><code>--color-dystopia</code><span>#8e7cc3 · sala</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#7fd1ae"></div><div class="meta"><code>--color-solar</code><span>#7fd1ae · sala</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#e4a45b"></div><div class="meta"><code>--color-desire</code><span>#e4a45b · sala</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#e8b06a"></div><div class="meta"><code>--color-warning</code><span>#e8b06a · aviso</span></div></div>
+  </div>
+
+  <h2>Tipografía</h2>
+  <div class="type-row">
+    <div class="type-label">Display · 700</div>
+    <div class="specimen-display">Futuro posible</div>
+  </div>
+  <div class="type-row">
+    <div class="type-label">Título · 700</div>
+    <div class="specimen-h2">Tres salas, un relato</div>
+  </div>
+  <div class="type-row">
+    <div class="type-label">Cuerpo · 17 / 1.75</div>
+    <div class="specimen-body">Post-Cronos propone un recorrido por la Córdoba de 2060. La instalación de Hora French se organiza en tres salas que se atraviesan como un solo relato.</div>
+  </div>
+  <div class="type-row">
+    <div class="type-label">Eyebrow · 0.22em</div>
+    <div class="specimen-eyebrow">Cartas desde 2060</div>
+  </div>
+
+  <h2>Componentes</h2>
+  <div class="components">
+    <div class="card">
+      <p class="specimen-eyebrow">Acción principal</p>
+      <a class="btn" href="#">Confirmar suscripción</a>
+      <p class="note" style="margin-top:18px">Botón en ember sobre void: el único elemento saturado del correo.</p>
+    </div>
+    <div class="card">
+      <p class="specimen-eyebrow">Enlace</p>
+      <p style="margin:0 0 14px"><a class="link-underline" href="#">Leer en el navegador</a></p>
+      <div class="hairline"></div>
+      <p class="note">Hairline de 1 px con <code>--color-line</code>. Sin radios: recto editorial.</p>
+    </div>
+  </div>
+
+  <h2>Molde de correo</h2>
+  <div class="card">
+    <p class="specimen-eyebrow">Cabecera</p>
+    <p class="note">Símbolo + logotipo Post-Cronos a la izquierda; “CARTAS DESDE 2060” en eyebrow a la derecha. Hairline inferior.</p>
+    <p class="specimen-eyebrow">Pie</p>
+    <p class="note">Fondo <code>--color-night</code>, lockup de Post-Cronos, logos de Hora French y Cabustra en blanco, línea legal y enlace de baja visible.</p>
+  </div>
+</main>
+</body>
+</html>

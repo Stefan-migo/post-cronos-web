@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "chosen": "01-confirmacion.html",
+  "handoffs": {
+    "04-contacto.html": {
+      "status": "implemented",
+      "queued": false,
+      "sentAt": "2026-12-15T16:27:43.603Z",
+      "startedAt": "2026-12-15T16:28:23.322Z",
+      "implementedAt": "2026-12-15T16:35:30.825Z",
+      "note": "Consulta de contacto interna implementada en src/lib/contact/email.ts y conectada en submitContact/route",
+      "previewUrl": "http://localhost:3000/"
+    },
+    "03-edicion.html": {
+      "status": "implemented",
+      "queued": true,
+      "sentAt": "2026-12-15T16:27:45.505Z",
+      "startedAt": "2026-12-15T16:36:38.650Z",
+      "implementedAt": "2026-12-15T16:36:53.008Z",
+      "note": "Edición implementada en src/lib/newsletter/render.ts (layout compartido en src/lib/email/layout.ts): cabecera con marca, portada, eyebrow/título/resumen, bloques de texto, cita, lista, imagen y galería, CTA «Leer en línea» y pie con Hora French, Cabustra y baja",
+      "previewUrl": "http://localhost:3000/"
+    },
+    "02-bienvenida.html": {
+      "status": "implemented",
+      "queued": true,
+      "sentAt": "2026-12-15T16:27:46.285Z",
+      "startedAt": "2026-12-15T16:37:10.862Z",
+      "implementedAt": "2026-12-15T16:37:25.098Z",
+      "note": "Bienvenida implementada en welcomeEmail (src/lib/newsletter/mail.ts) con el layout compartido de src/lib/email/layout.ts: cabecera de marca, «Suscripción confirmada» / «Ya estás en Post-Cronos», CTA «Ver las ediciones» al archivo, enlace a Gestión de suscripción y pie con logos Hora French, Cabustra y baja",
+      "previewUrl": "http://localhost:3000/"
+    },
+    "01-confirmacion.html": {
+      "status": "implemented",
+      "queued": true,
+      "sentAt": "2026-12-15T16:27:47.191Z",
+      "startedAt": "2026-12-15T16:37:39.909Z",
+      "implementedAt": "2026-12-15T16:37:55.210Z",
+      "note": "Confirmación implementada en confirmationEmail (src/lib/newsletter/mail.ts) con el layout compartido de src/lib/email/layout.ts: cabecera de marca, eyebrow «Suscripción al newsletter», título «Confirmá tu suscripción», aviso de vencimiento a 7 días y único CTA ember «Confirmar suscripción» con URL fallback; pie con logos Hora French y Cabustra y contacto",
+      "previewUrl": "http://localhost:3000/"
+    }
+  }
+}

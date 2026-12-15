@@ -1,0 +1,10 @@
+{
+  "title": "Emails de Post-Cronos",
+  "brief": "Vista previa de los correos transaccionales y del newsletter de Post-Cronos con la estética del sitio: confirmación de suscripción, bienvenida, edición y consulta de contacto.",
+  "artboards": [
+    { "file": "01-confirmacion.html", "title": "Confirmación de suscripción", "tradeoff": "Un solo CTA ember; foco total en confirmar el correo", "width": 960, "height": 1120 },
+    { "file": "02-bienvenida.html", "title": "Bienvenida", "tradeoff": "Recibe la marca y una acción suave hacia el archivo", "width": 960, "height": 1120 },
+    { "file": "03-edicion.html", "title": "Edición del newsletter", "tradeoff": "Réplica editorial del sitio; soporta bloques de texto, cita y galería", "width": 960, "height": 1720 },
+    { "file": "04-contacto.html", "title": "Consulta de contacto (interno)", "tradeoff": "Tabla ordenada para leer y responder rápido desde el equipo", "width": 960, "height": 1200 }
+  ]
+}
