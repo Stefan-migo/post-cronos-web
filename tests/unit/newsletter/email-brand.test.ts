@@ -77,5 +77,9 @@ describe("branded newsletter emails", () => {
     expect(email.html).toContain("Leer en línea");
     expect(email.html).toContain(`${origin}/newsletter/${edition.slug ?? edition.id}`);
     expect(email.html).toContain(`${origin}/api/newsletter/unsubscribe?token=u`);
+    expect(email.headers).toEqual({
+      "List-Unsubscribe": `<${origin}/api/newsletter/unsubscribe?token=u>`,
+      "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+    });
   });
 });

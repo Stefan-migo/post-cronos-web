@@ -141,6 +141,10 @@ campo de contenido junto a la imagen.
 Los suscriptores y consentimientos permanecen en Supabase (`newsletter_subscribers`, RLS cerrado, sin
 políticas públicas). Sanity no guarda datos personales ni tiene control de acceso por fila.
 
+Cada edición sale con los headers `List-Unsubscribe` y `List-Unsubscribe-Post: List-Unsubscribe=One-Click`
+(RFC 8058). El enlace apunta a `/api/newsletter/unsubscribe?token=...` y esa ruta acepta el `POST` que
+hacen los clientes de correo, además del `GET` con redirección para enlaces manuales.
+
 ## Envío programado de ediciones (cron)
 
 El editor puede dejar la edición **como borrador** y programar su salida sin depender de un plan pago de

@@ -9,6 +9,8 @@ export interface OutboundEmail {
    */
   idempotencyKey: string;
   replyTo?: string;
+  /** Extra headers for the provider, such as List-Unsubscribe on bulk mail. */
+  headers?: Record<string, string>;
 }
 
 export interface EmailProvider {
@@ -59,6 +61,9 @@ export function createResendProvider(
           html: email.html,
           ...(configuration.replyTo || email.replyTo
             ? { reply_to: email.replyTo ?? configuration.replyTo }
+            : {}),
+          ...(email.headers && Object.keys(email.headers).length > 0
+            ? { headers: email.headers }
             : {}),
         }),
         signal: AbortSignal.timeout(10_000),
