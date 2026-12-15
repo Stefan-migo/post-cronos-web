@@ -35,6 +35,11 @@ describe("construction gate", () => {
     expect(new URL(response.headers.get("x-middleware-rewrite") ?? "https://x").search).toBe("");
   });
 
+  it("treats a trailing DNS root dot as the same production host", () => {
+    const response = proxy(requestTo("/", "postcronos.com."));
+    expect(rewrittenPath(response)).toBe("/construccion");
+  });
+
   it("lets every other host through: previews and local development", () => {
     for (const host of [
       "postcronos-web.vercel.app",
@@ -47,10 +52,11 @@ describe("construction gate", () => {
 
   it("never intercepts api, studio, metadata files or the construction page itself", () => {
     const matcher = new RegExp(`^${config.matcher[0]}$`);
-    for (const path of ["/", "/escuadrona", "/newsletter"]) {
+    for (const path of ["/", "/escuadrona", "/newsletter", "/salas/la-distopia"]) {
       expect(matcher.test(path)).toBe(true);
     }
     for (const path of [
+      "/api",
       "/api/newsletter/subscribe",
       "/studio",
       "/construccion",
@@ -58,6 +64,26 @@ describe("construction gate", () => {
       "/favicon.ico",
       "/robots.txt",
       "/sitemap.xml",
+    ]) {
+      expect(matcher.test(path)).toBe(false);
+    }
+  });
+
+  it("keeps page routes that only look like excluded paths inside the gate", () => {
+    const matcher = new RegExp(`^${config.matcher[0]}$`);
+    for (const path of ["/api-docs", "/apicultura", "/studio-abc", "/salas/la.distopia/galeria"]) {
+      expect(matcher.test(path)).toBe(true);
+    }
+  });
+
+  it("never intercepts public assets: the hero and the partner marks", () => {
+    const matcher = new RegExp(`^${config.matcher[0]}$`);
+    for (const path of [
+      "/hero/cielo-1600.jpg",
+      "/hero/cielo-3200.jpg",
+      "/hero/casco-transparente.png",
+      "/brand/cabustra.svg",
+      "/brand/hora-french.svg",
     ]) {
       expect(matcher.test(path)).toBe(false);
     }
