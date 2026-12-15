@@ -150,8 +150,9 @@ Sanity:
    (`sendAt`). `releasedAt` tiene que ser igual o posterior a `sendAt`.
 2. Ejecutá la acción **«Programar edición»** del Studio. Sella `sendRequestedAt` con la sesión del
    editor (escribir en Sanity sigue siendo la autorización). **No hace falta publicar** el documento.
-3. Vercel Cron llama cada 15 minutos a `GET /api/cron/newsletter` con
-   `Authorization: Bearer $CRON_SECRET` (configurado en `vercel.json`).
+3. Vercel Cron llama a `GET /api/cron/newsletter` con `Authorization: Bearer $CRON_SECRET`.
+   En el plan Hobby de Vercel el cron corre una vez por día (`0 12 * * *` en `vercel.json`); en Pro se
+   puede cambiar a cada 15 minutos.
 4. El endpoint busca borradores con `sendAt <= ahora` y `sendRequestedAt`, valida los campos
    obligatorios (la Actions API de Sanity no corre las validaciones del Studio) y los publica con
    `sanity.action.document.publish` + `ifDraftRevisionId`. Después busca ediciones publicadas vencidas
@@ -165,6 +166,7 @@ Sanity:
 La acción manual **«Enviar edición»** sigue funcionando sobre una edición publicada. El cron soporta los
 dos caminos: publica borradores vencidos y envía ediciones publicadas vencidas.
 
-**Límite de Vercel Cron**: en el plan Hobby Vercel corre los cron una vez por día; la frecuencia de 15
-minutos de `vercel.json` necesita Pro o un disparador externo (GitHub Actions, Cloudflare Worker) que
-llame al mismo endpoint con el mismo bearer.
+**Límite de Vercel Cron**: en el plan Hobby Vercel solo acepta cron una vez por día (una expresión más
+frecuente hace fallar el deploy). Con `0 12 * * *`, un envío programado para otra hora se ejecuta en la
+próxima corrida diaria; para precisión de minutos hace falta Pro o un disparador externo (GitHub Actions,
+Cloudflare Worker) que llame al mismo endpoint con el mismo bearer.
