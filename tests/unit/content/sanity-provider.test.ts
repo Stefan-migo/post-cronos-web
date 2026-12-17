@@ -6,6 +6,8 @@ import {
   type SanityProviderOptions,
 } from "@/content/providers/sanity";
 import { homeSeed } from "@/content/seeds/home";
+import { newsletterPageSeed } from "@/content/seeds/newsletter-page";
+import { roomSeeds } from "@/content/seeds/rooms";
 import { ContentContractError, ContentUnavailableError } from "@/content/types";
 
 function jsonResponse(body: unknown, status = 200): Response {
@@ -96,6 +98,79 @@ describe("sanity provider — home singleton", () => {
       next?: { revalidate?: number; tags?: string[] };
     };
     expect(init.next).toEqual({ revalidate: 300, tags: ["sanity"] });
+  });
+});
+
+describe("sanity provider — newsletterPage singleton", () => {
+  it("projects the hero image and archive labels into a valid NewsletterPageDocument", async () => {
+    const heroImageUrl =
+      "https://cdn.sanity.io/images/project/production/cartas-desde-2060.webp";
+    const { provider, calls } = providerWith(() => ({
+      _id: "newsletter-page",
+      _updatedAt: "2026-12-01T10:00:00.000Z",
+      content: {
+        ...newsletterPageSeed.content,
+        heroImageUrl,
+        heroImageAlt: "Cartas desde 2060 sobre fondo nocturno",
+        archiveCountTemplate: "{count} ediciones públicas",
+        archiveEmptyTitle: "Archivo vacío",
+        archiveEmptyBody: "Todavía no hay ediciones públicas.",
+        editionReadLabel: "Leer edición",
+      },
+    }));
+
+    const page = await provider.getNewsletterPage();
+
+    expect(page.id).toBe("newsletter-page");
+    expect(page.content.heroImageUrl).toBe(heroImageUrl);
+    expect(page.content.heroImageAlt).toBe("Cartas desde 2060 sobre fondo nocturno");
+    expect(page.content.archiveCountTemplate).toBe("{count} ediciones públicas");
+    expect(page.content.archiveEmptyTitle).toBe("Archivo vacío");
+    expect(page.content.archiveEmptyBody).toBe("Todavía no hay ediciones públicas.");
+    expect(page.content.editionReadLabel).toBe("Leer edición");
+
+    const query = calls[0]!.url.searchParams.get("query") ?? "";
+    expect(query).toContain('"heroImageUrl": heroImage.asset->url');
+    expect(query).toContain("heroImageAlt");
+    expect(query).toContain("archiveCountTemplate");
+    expect(query).toContain("archiveEmptyTitle");
+    expect(query).toContain("archiveEmptyBody");
+    expect(query).toContain("editionReadLabel");
+  });
+});
+
+describe("sanity provider — rooms collection", () => {
+  it("projects the room number and process copy fields", async () => {
+    const { provider, calls } = providerWith(() => [
+      {
+        _id: "room-la-distopia",
+        _updatedAt: "2026-12-01T10:00:00.000Z",
+        slug: "la-distopia",
+        content: {
+          ...roomSeeds[0]!.content,
+          number: "01",
+          processTitle: "Proceso de La distopía",
+          processSubtitle: "Imágenes del montaje.",
+          processEmptyMessage: "La selección sigue en revisión.",
+        },
+      },
+    ]);
+
+    const rooms = await provider.listRooms();
+
+    expect(rooms).toHaveLength(1);
+    expect(rooms[0]!.slug).toBe("la-distopia");
+    expect(rooms[0]!.content).toMatchObject({
+      number: "01",
+      processTitle: "Proceso de La distopía",
+      processSubtitle: "Imágenes del montaje.",
+      processEmptyMessage: "La selección sigue en revisión.",
+    });
+
+    const query = calls[0]!.url.searchParams.get("query") ?? "";
+    for (const field of ["number", "processTitle", "processSubtitle", "processEmptyMessage"]) {
+      expect(query).toContain(field);
+    }
   });
 });
 

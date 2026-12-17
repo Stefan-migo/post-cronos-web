@@ -5,6 +5,8 @@ import {
   mediaUrl,
   newsletterContentSchema,
   newsletterDocumentSchema,
+  newsletterPageContentSchema,
+  projectContentSchema,
   requiredText,
   roomContentSchema,
   roomDocumentSchema,
@@ -12,7 +14,9 @@ import {
   webUrl,
 } from "@/content/schemas";
 import { fixtureNewsletters } from "@/content/seeds/fixtures";
+import { newsletterPageSeed } from "@/content/seeds/newsletter-page";
 import { newsletterSeeds } from "@/content/seeds/newsletters";
+import { projectSeed } from "@/content/seeds/project";
 import { roomSeeds } from "@/content/seeds/rooms";
 import { teamSeeds } from "@/content/seeds/team";
 import { homeSeed } from "@/content/seeds/home";
@@ -97,6 +101,83 @@ describe("seeded documents", () => {
     expect(parsed.success, JSON.stringify(parsed.error?.issues)).toBe(true);
     expect(edition.content.title).toBe("#1: Mundos");
     expect(edition.content.body.length).toBeGreaterThan(5);
+  });
+});
+
+describe("optional content fields", () => {
+  it("accepts the new optional room fields and a room without them", () => {
+    const room = roomSeeds[0]!;
+    const parsed = roomContentSchema.safeParse({
+      ...room.content,
+      number: "04",
+      processTitle: "Proceso de la sala",
+      processSubtitle: "Imágenes del montaje.",
+      processEmptyMessage: "Todavía no hay fotografías aprobadas.",
+    });
+    expect(parsed.success, JSON.stringify(parsed.error?.issues)).toBe(true);
+    if (parsed.success) {
+      expect(parsed.data.number).toBe("04");
+      expect(parsed.data.processTitle).toBe("Proceso de la sala");
+      expect(parsed.data.processSubtitle).toBe("Imágenes del montaje.");
+      expect(parsed.data.processEmptyMessage).toBe("Todavía no hay fotografías aprobadas.");
+    }
+
+    const legacyRoom = { ...room.content };
+    delete legacyRoom.number;
+    delete legacyRoom.processTitle;
+    delete legacyRoom.processSubtitle;
+    delete legacyRoom.processEmptyMessage;
+    expect(roomContentSchema.safeParse(legacyRoom).success).toBe(true);
+    expect(roomContentSchema.safeParse({ ...room.content, unexpected: "x" }).success).toBe(false);
+  });
+
+  it("accepts the optional project subtitle and parses the seeded project without it", () => {
+    expect("subtitle" in projectSeed.content).toBe(false);
+    expect(projectContentSchema.safeParse(projectSeed.content).success).toBe(true);
+    const parsed = projectContentSchema.safeParse({
+      ...projectSeed.content,
+      subtitle: "Un laboratorio social sobre el tiempo",
+    });
+    expect(parsed.success).toBe(true);
+    if (parsed.success) {
+      expect(parsed.data.subtitle).toBe("Un laboratorio social sobre el tiempo");
+    }
+    expect(projectContentSchema.safeParse({ ...projectSeed.content, unexpected: "x" }).success).toBe(
+      false,
+    );
+  });
+
+  it("accepts the new optional newsletterPage fields and a page without them", () => {
+    const seeded = newsletterPageSeed.content;
+    expect(newsletterPageContentSchema.safeParse(seeded).success).toBe(true);
+    const parsed = newsletterPageContentSchema.safeParse({
+      ...seeded,
+      heroImageUrl: "https://cdn.example.com/cartas-desde-2060.webp",
+      heroImageAlt: "Cartas desde 2060",
+      archiveCountTemplate: "{count} ediciones públicas",
+      archiveEmptyTitle: "Archivo vacío",
+      archiveEmptyBody: "Todavía no hay ediciones públicas.",
+      editionReadLabel: "Leer edición",
+    });
+    expect(parsed.success, JSON.stringify(parsed.error?.issues)).toBe(true);
+    if (parsed.success) {
+      expect(parsed.data.heroImageUrl).toBe("https://cdn.example.com/cartas-desde-2060.webp");
+      expect(parsed.data.heroImageAlt).toBe("Cartas desde 2060");
+      expect(parsed.data.archiveCountTemplate).toBe("{count} ediciones públicas");
+      expect(parsed.data.archiveEmptyTitle).toBe("Archivo vacío");
+      expect(parsed.data.archiveEmptyBody).toBe("Todavía no hay ediciones públicas.");
+      expect(parsed.data.editionReadLabel).toBe("Leer edición");
+    }
+
+    const legacyPage = { ...seeded };
+    delete legacyPage.heroImageUrl;
+    delete legacyPage.heroImageAlt;
+    delete legacyPage.archiveCountTemplate;
+    delete legacyPage.archiveEmptyTitle;
+    delete legacyPage.archiveEmptyBody;
+    delete legacyPage.editionReadLabel;
+    expect(newsletterPageContentSchema.safeParse(legacyPage).success).toBe(true);
+    expect(newsletterPageContentSchema.safeParse({ ...seeded, unexpected: "x" }).success).toBe(false);
   });
 });
 

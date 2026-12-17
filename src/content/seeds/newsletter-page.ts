@@ -14,7 +14,13 @@ export const newsletterPageSeed: NewsletterPageDocument = {
     intro:
       "Una carta desde 2060. Suscribite para recibir las ediciones del newsletter: avances de la muestra, el proceso de la Escuadrona y las preguntas que abre cada sala.",
     note: "La suscripción se confirma por correo. Hasta que confirmes el enlace, no recibís ninguna edición. El acceso con Google no es necesario y no otorga ningún permiso editorial.",
+    heroImageUrl: "/newsletter/cartas-desde-2060.webp",
     archiveTitle: "Archivo",
+    archiveCountTemplate: "{count} ediciones públicas",
+    archiveEmptyTitle: "Archivo vacío",
+    archiveEmptyBody:
+      "Todavía no hay ediciones públicas. Cada edición aparece acá después de su envío por correo y de su liberación pública; mientras tanto no existe una URL que la exponga.",
+    editionReadLabel: "Leer edición",
     editionBackLabel: "← Archivo",
     editionContinueLabel: "Seguir leyendo",
     editionClosingNote: "Esta edición también se envió por correo.",
