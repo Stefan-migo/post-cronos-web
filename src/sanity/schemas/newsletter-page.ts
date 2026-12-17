@@ -78,7 +78,8 @@ export const newsletterPage = defineType({
       title: "Descripción del archivo vacío",
       type: "text",
       rows: 3,
-      description: "Si queda vacío, se usa el mensaje actual del archivo vacío.",
+      description:
+        "Si queda vacío, se muestra «Todavía no hay ediciones públicas. Cada edición aparece acá después de su envío por correo y de su liberación pública; mientras tanto no existe una URL que la exponga.»",
       group: "archivo",
       validation: (Rule) => Rule.max(400),
     }),

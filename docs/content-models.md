@@ -24,15 +24,16 @@ código.
   leen de `asset->metadata.dimensions`. Según el esquema, el `alt` puede ir dentro del campo imagen
   (`homePage.backgroundImage`, `homePage.helmetImage`, `homePage.teamImage` y el bloque `newsletterImage`) o como campo de
   contenido junto a la imagen (`project`, `room`, `teamMember`, `processPhoto`, `artist`, `homePage.teamImageAlt`,
-  `escuadronaPage`, `newsletterEdition.coverAlt`).
+  `escuadronaPage`, `newsletterPage.heroImageAlt`, `newsletterEdition.coverAlt`).
 
 ## Singletons
 
 ### `siteSettings` — Configuración compartida · ID `site-settings`
 
 Campos: `title`* (100), `contactEmail`* (254, email), `instagramUrl` (https), `websiteUrl`* (https),
-`footerCredit` (300), `processTitle`* (120), `processSubtitle` (300), `teamSeoTitle`* (70),
-`newsletterSeoTitle`* (70), `teamSeoDescription`* (180), `newsletterSeoDescription`* (180).
+`footerCredit` (300), `processTitle`* (120), `processSubtitle` (300), `roomNumberLabel`* (40),
+`teamSeoTitle`* (70), `newsletterSeoTitle`* (70), `teamSeoDescription`* (180),
+`newsletterSeoDescription`* (180).
 
 ### `homePage` — Inicio · ID `home-page`
 
@@ -49,7 +50,8 @@ marca se resuelven con los vectores del repositorio.
 
 ### `project` — Muestra · ID `project-post-cronos`
 
-`title`* (120), `description`* (2000), `venue` (160), `venueCaption`* (60), `dateLabel` (120),
+`title`* (120), `subtitle` (160, opcional; la sección «¿Qué es Postcronos?» lo muestra sólo cuando
+tiene contenido), `description`* (2000), `venue` (160), `venueCaption`* (60), `dateLabel` (120),
 `dateCaption`* (60), `visitInfo` (600), `quote` (240), `quoteSource` (120), `closingLine` (160),
 `journeyImage` (imagen), `journeyImageAlt` (240), `sectionImage` (imagen), `sectionImageAlt` (240).
 
@@ -73,8 +75,20 @@ orden del array; arrastrar las entradas en el Studio cambia el orden publicado.
 
 `heading`* (140), `intro`* (400), `note`* (400), `archiveTitle`* (80), `editionBackLabel`* (80),
 `editionContinueLabel`* (80), `editionClosingNote`* (300), `editionManagePrompt`* (120),
-`editionManageLabel`* (120). Los conteos, estados vacíos, labels del formulario y mensajes de
-error/estado quedan en código.
+`editionManageLabel`* (120).
+
+Campos opcionales de portada y archivo, con fallback a los textos publicados actuales:
+
+- `heroImage` (imagen) + `heroImageAlt` (240): fondo del hero; si la imagen falta se usa
+  `/newsletter/cartas-desde-2060.webp` y si el alt falta queda vacío.
+- `archiveCountTemplate` (80): plantilla del contador con el token `{count}`; por defecto
+  `{count} ediciones públicas`.
+- `archiveEmptyTitle` (80) y `archiveEmptyBody` (400): estado de archivo vacío; por defecto
+  `Archivo vacío` y `Todavía no hay ediciones públicas. Cada edición aparece acá después de su envío por
+  correo y de su liberación pública; mientras tanto no existe una URL que la exponga.`
+- `editionReadLabel` (80): enlace de cada tarjeta de edición; por defecto `Leer edición`.
+
+Los labels del formulario de suscripción y los mensajes de error/estado quedan en código.
 
 ### `artist` — Hora French · ID `artist-hora-french`
 
@@ -88,9 +102,18 @@ error/estado quedan en código.
 `title`* (100), `slug`* (slug, 120), `summary`* (600), `image` (imagen), `imageAlt` (240),
 `position`* (entero ≥ 0).
 
+Campos opcionales de configuración de la sala:
+
+- `number` (12): número visible de la sala (por ejemplo `01`); si falta o está en blanco se usa el
+  orden editorial con dos dígitos (`01`, `02`, `03`…), prefijado por `siteSettings.roomNumberLabel`.
+- `processTitle` (120), `processSubtitle` (300) y `processEmptyMessage` (300): copy de la sección
+  Proceso de la sala; si faltan se usan `siteSettings.processTitle`, `siteSettings.processSubtitle` y
+  el mensaje por defecto `La selección de fotografías todavía está siendo aprobada.`.
+
 Tres entradas iniciales: La distopía, La utopía y La tienda de los deseos. Cada sala se publica en
 `/salas/<slug>` además de aparecer en el inicio. Las dimensiones de la imagen se resuelven desde el
-asset.
+asset. La sección Proceso de `/salas/<slug>` muestra las `processPhoto` de la sala en un grid con
+revelado al hover/focus y lightbox en diálogo; sin fotos muestra el encabezado y el mensaje vacío.
 
 ### `teamMember` — Escuadrona
 
@@ -110,8 +133,8 @@ viejo con `landscape` se dibuja como cuadrado (ver `src/components/team/card-rat
 
 `room` reemplaza al viejo `roomSlug`: la proyección del proveedor resuelve `room->slug.current` como
 `roomSlug` del contrato. Una foto sin sala pertenece a la galería general de `/escuadrona`; con sala,
-también aparece en `/salas/<slug>`. La colección puede estar vacía: la galería muestra su estado
-aprobado de «sin fotografías».
+también aparece en el grid de proceso de `/salas/<slug>`. La colección puede estar vacía: la galería
+de `/escuadrona` y el grid de cada sala muestran su estado aprobado de «sin fotografías».
 
 En `/escuadrona` la galería se muestra como carrusel Flex infinito: el componente
 `FlexCarousel` de React Bits vendorizado en `src/components/gallery/flex-carousel.tsx` (dependencia

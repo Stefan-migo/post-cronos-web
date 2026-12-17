@@ -5,7 +5,7 @@ import { room } from "@/sanity/schemas/room";
 import { escuadronaPage } from "@/sanity/schemas/escuadrona-page";
 import { newsletterPage } from "@/sanity/schemas/newsletter-page";
 import { siteSettings } from "@/sanity/schemas/site-settings";
-import { structure } from "@/sanity/structure";
+import { buildStructure, type StubNode } from "./structure-stub";
 import { createSanityContentProvider } from "@/content/providers/sanity";
 import { newsletterPageSeed } from "@/content/seeds/newsletter-page";
 import { projectSeed } from "@/content/seeds/project";
@@ -71,24 +71,15 @@ describe("S1/S2 — schema groups and field assignment", () => {
     }
   });
 
+  it("assigns roomNumberLabel to the general group", () => {
+    const field = (siteSettings as Schema).fields?.find((f) => f.name === "roomNumberLabel");
+    expect(field?.group).toBe("general");
+  });
+
   it("gives every listItem a unique stable id", () => {
-    type Node = { kind: string; id?: string; title?: string; items?: Node[]; child?: Node };
-    const make = (kind: string, node: Node): Node => {
-      const m: Record<string, (v: never) => unknown> = {
-        title: (v: string) => { node.title = v; return proxy; },
-        id: (v: string) => { node.id = v; return proxy; },
-        items: (v: Node[]) => { node.items = v; return proxy; },
-        child: (v: Node) => { node.child = v; return proxy; },
-        schemaType: () => proxy, documentId: () => proxy, defaultOrdering: () => proxy,
-      };
-      const proxy: Node = new Proxy(node, { get(t, p: string) { if (p in t) return Reflect.get(t, p); if (p in m) return m[p]; return undefined; } });
-      node.kind = kind;
-      return proxy;
-    };
-    const stub = { list: () => make("list", {} as Node), listItem: () => make("listItem", {} as Node), document: () => make("document", {} as Node), documentTypeList: () => make("documentTypeList", {} as Node) };
-    const root = structure(stub as never, {} as never) as unknown as Node;
-    const all: Node[] = [];
-    const walk = (n: Node) => {
+    const root = buildStructure();
+    const all: StubNode[] = [];
+    const walk = (n: StubNode) => {
       all.push(n);
       for (const i of Array.isArray(n.items) ? n.items : []) walk(i);
       if (n.child) walk(n.child);

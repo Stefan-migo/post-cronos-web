@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { ProcessPhotoDocument } from "@/content/types";
 
 /**
@@ -19,6 +19,7 @@ interface ProcessGridProps {
 export function ProcessGrid({ photos, title, subtitle, emptyMessage }: ProcessGridProps) {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const dialogRef = useRef<HTMLDialogElement | null>(null);
+  const headingId = useId();
   const count = photos.length;
   const selectedPhoto =
     selectedIndex === null ? undefined : photos[selectedIndex];
@@ -33,13 +34,20 @@ export function ProcessGrid({ photos, title, subtitle, emptyMessage }: ProcessGr
     }
 
     if (!dialog.open) {
-      if (typeof dialog.showModal === "function") dialog.showModal();
-      else dialog.setAttribute("open", "");
+      if (typeof dialog.showModal === "function") {
+        dialog.showModal();
+      } else {
+        dialog.setAttribute("open", "");
+        dialog.scrollIntoView?.({ block: "center" });
+      }
     }
   }, [selectedIndex]);
 
   useEffect(() => {
     if (selectedIndex === null) return;
+    const dialog = dialogRef.current;
+    // Only the modal dialog locks body scroll; the non-modal fallback is inline.
+    if (!dialog || typeof dialog.showModal !== "function") return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
@@ -49,7 +57,7 @@ export function ProcessGrid({ photos, title, subtitle, emptyMessage }: ProcessGr
 
   const heading = (
     <div>
-      <h2 id="process-title" className="display-md">
+      <h2 id={headingId} className="display-md">
         {title}
       </h2>
       {subtitle ? <p className="mt-3 max-w-xl text-starlight">{subtitle}</p> : null}
@@ -58,7 +66,7 @@ export function ProcessGrid({ photos, title, subtitle, emptyMessage }: ProcessGr
 
   if (count === 0) {
     return (
-      <section className="container-pc py-16" aria-labelledby="process-title">
+      <section className="container-pc py-16" aria-labelledby={headingId}>
         {heading}
         <p className="mt-4 max-w-xl text-starlight">{emptyMessage}</p>
       </section>
@@ -67,13 +75,13 @@ export function ProcessGrid({ photos, title, subtitle, emptyMessage }: ProcessGr
 
   const step = (delta: number) => {
     setSelectedIndex((current) => {
-      if (current === null || count === 0) return current;
+      if (current === null) return current;
       return (current + delta + count) % count;
     });
   };
 
   return (
-    <section className="container-pc py-16" aria-labelledby="process-title">
+    <section className="container-pc py-16" aria-labelledby={headingId}>
       {heading}
 
       <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 md:gap-6">
@@ -127,7 +135,7 @@ export function ProcessGrid({ photos, title, subtitle, emptyMessage }: ProcessGr
         onClick={(event) => {
           if (event.target === event.currentTarget) setSelectedIndex(null);
         }}
-        className="m-auto w-[min(94vw,76rem)] max-w-none overflow-visible bg-transparent p-0 text-starlight backdrop:bg-void/85"
+        className="m-auto max-h-[calc(100svh-2rem)] w-[min(94vw,76rem)] max-w-none overflow-y-auto overscroll-contain bg-transparent p-0 text-starlight backdrop:bg-void/85"
       >
         {selectedPhoto && selectedIndex !== null ? (
           <div className="relative rounded-2xl border border-line bg-night p-4 shadow-2xl md:p-6">

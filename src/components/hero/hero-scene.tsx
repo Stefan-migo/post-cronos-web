@@ -57,6 +57,7 @@ export function HeroScene({
 }) {
   const shellRef = useRef<HTMLElement | null>(null);
   const helmetRef = useRef<HTMLDivElement | null>(null);
+  const resolvedBackgroundSrc = backgroundSrc?.trim() || undefined;
 
   useEffect(() => {
     const shell = shellRef.current;
@@ -153,9 +154,9 @@ export function HeroScene({
           browser is given the sizes it needs instead of one file stretched to
           every device pixel ratio). */}
       <div className="pointer-events-none absolute inset-0 -z-20 overflow-hidden">
-        {backgroundSrc ? (
+        {resolvedBackgroundSrc ? (
           <img
-            src={backgroundSrc}
+            src={resolvedBackgroundSrc}
             alt=""
             aria-hidden="true"
             draggable={false}
@@ -175,7 +176,7 @@ export function HeroScene({
           />
         )}
         <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(4,5,10,0.55),rgba(4,5,10,0.1)_38%,rgba(4,5,10,0.88))]" />
-        <StarSky src={backgroundSrc} />
+        <StarSky src={resolvedBackgroundSrc} />
       </div>
 
       {/* 2. the flat isotype, no stroke, scaled past the frame on purpose: only

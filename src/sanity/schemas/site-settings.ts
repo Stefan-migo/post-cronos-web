@@ -70,7 +70,7 @@ export const siteSettings = defineType({
       title: "Etiqueta de número de sala",
       description: "Prefijo del número de sala: «Sala» produce «Sala 01», «Sala 02»…",
       type: "string",
-      group: "proceso",
+      group: "general",
       validation: (Rule) => Rule.required().max(40),
     }),
     defineField({

@@ -39,4 +39,10 @@ describe("archive count template", () => {
   it("falls back to the default template when the value is blank", () => {
     expect(formatArchiveCount("   ", 3)).toBe("3 ediciones públicas");
   });
+
+  it("handles repeated tokens, templates without tokens and whitespace-only templates", () => {
+    expect(formatArchiveCount("{count}/{count}", 2)).toBe("2/2");
+    expect(formatArchiveCount("sin token", 2)).toBe("sin token");
+    expect(formatArchiveCount("  ", 7)).toBe("7 ediciones públicas");
+  });
 });
