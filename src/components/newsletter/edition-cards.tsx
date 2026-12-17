@@ -1,5 +1,10 @@
 import Link from "next/link";
 import type { NewsletterDocument } from "@/content/types";
+import {
+  DEFAULT_ARCHIVE_EMPTY_BODY,
+  DEFAULT_ARCHIVE_EMPTY_TITLE,
+  DEFAULT_EDITION_READ_LABEL,
+} from "@/lib/newsletter-copy";
 
 const DATE_FORMAT = new Intl.DateTimeFormat("es-AR", {
   day: "numeric",
@@ -33,10 +38,16 @@ export function EditionCards({
   editions,
   titleAs = "h3",
   limit = MAX_FEATURED_EDITIONS,
+  readLabel = DEFAULT_EDITION_READ_LABEL,
+  emptyTitle = DEFAULT_ARCHIVE_EMPTY_TITLE,
+  emptyBody = DEFAULT_ARCHIVE_EMPTY_BODY,
 }: {
   editions: readonly NewsletterDocument[];
   titleAs?: "h2" | "h3";
   limit?: number;
+  readLabel?: string;
+  emptyTitle?: string;
+  emptyBody?: string;
 }) {
   const Title = titleAs;
   const featured = editions.slice(0, limit);
@@ -44,10 +55,9 @@ export function EditionCards({
   if (featured.length === 0) {
     return (
       <div className="rounded-2xl border border-dashed border-void/20 bg-void/[0.03] p-6">
-        <p className="eyebrow text-void/60">Archivo vacío</p>
+        <p className="eyebrow text-void/60">{emptyTitle}</p>
         <p className="mt-3 max-w-prose text-sm leading-relaxed text-void/70">
-          Todavía no hay ediciones públicas. Cada edición aparece acá después de su envío por correo y
-          de su liberación pública; mientras tanto no existe una URL que la exponga.
+          {emptyBody}
         </p>
       </div>
     );
@@ -101,7 +111,7 @@ export function EditionCards({
                 {edition.content.excerpt}
               </p>
               <span className="mt-1 text-sm text-ember opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
-                Leer edición
+                {readLabel}
               </span>
             </article>
           </li>

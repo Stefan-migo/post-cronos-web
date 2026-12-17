@@ -10,6 +10,7 @@ import { SubscribeForm } from "@/components/newsletter/subscribe-form";
 import { Reveal } from "@/components/ui/reveal";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { absoluteUrl, contactTopics, isHttps } from "@/lib/navigation";
+import { roomDisplayNumber } from "@/lib/rooms";
 
 /** Editorial content is re-read so newsletter releases show up without a build. */
 export const revalidate = 300;
@@ -65,7 +66,11 @@ export default async function HomePage() {
 
   return (
     <>
-      <HeroScene tagline={home.content.tagline} helmetSrc={helmetOverride} />
+      <HeroScene
+        tagline={home.content.tagline}
+        helmetSrc={helmetOverride}
+        backgroundSrc={home.content.backgroundUrl}
+      />
 
       {/* 2. What Post-Cronos is, and the three rooms */}
       <section id="muestra" className="scroll-mt-24 border-t border-line/60 bg-void">
@@ -103,6 +108,9 @@ export default async function HomePage() {
 
           <div className="container-pc relative py-20 md:py-28">
             <Reveal className="max-w-[38rem] md:ml-auto">
+              {project.content.subtitle ? (
+                <p className="eyebrow mb-4 text-ember">{project.content.subtitle}</p>
+              ) : null}
               <SectionHeading title={project.content.title} lede={projectParagraphs[0]} />
 
               <div className="prose-pc mt-10">
@@ -219,7 +227,7 @@ export default async function HomePage() {
                 numberLabel={settings.content.roomNumberLabel}
                 items={linkedRooms.map((room, index) => ({
                   slug: room.slug,
-                  number: index + 1,
+                  number: roomDisplayNumber(room.content, index),
                   href: `/salas/${room.slug}`,
                   title: room.content.title,
                   summary: room.content.summary,

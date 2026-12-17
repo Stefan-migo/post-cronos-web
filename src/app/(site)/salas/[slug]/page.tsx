@@ -3,8 +3,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getContentProvider } from "@/content";
-import { ProcessGallery } from "@/components/gallery/process-gallery";
+import { ProcessGrid } from "@/components/gallery/process-grid";
 import { absoluteUrl } from "@/lib/navigation";
+import { resolveRoomProcessCopy, roomDisplayNumber } from "@/lib/rooms";
 
 /**
  * One page per room (S19, S20). The slug is the room's own identifier, so the
@@ -18,10 +19,6 @@ import { absoluteUrl } from "@/lib/navigation";
  */
 export const revalidate = 300;
 export const dynamicParams = true;
-
-function roomNumber(index: number): string {
-  return String(index + 1).padStart(2, "0");
-}
 
 export async function generateStaticParams() {
   const rooms = await getContentProvider().listRooms();
@@ -82,6 +79,7 @@ export default async function RoomPage({ params }: { params: Promise<{ slug: str
   if (!room) notFound();
 
   const roomPhotos = photos.filter((photo) => photo.content.roomSlug === room.slug);
+  const processCopy = resolveRoomProcessCopy(room.content, settings.content);
   const nextRoom = rooms.length > 1 ? rooms[(index + 1) % rooms.length] : undefined;
   const nextSlug = nextRoom?.slug;
 
@@ -110,7 +108,7 @@ export default async function RoomPage({ params }: { params: Promise<{ slug: str
             ← El recorrido
           </Link>
           <p className="eyebrow mt-6 text-ember">
-            {settings.content.roomNumberLabel} {roomNumber(index)}
+            {settings.content.roomNumberLabel} {roomDisplayNumber(room.content, index)}
           </p>
           <h1 className="display-lg mt-4 text-starlight">{room.content.title}</h1>
         </div>
@@ -120,10 +118,11 @@ export default async function RoomPage({ params }: { params: Promise<{ slug: str
         <p className="prose-pc max-w-2xl text-lg text-starlight">{room.content.summary}</p>
       </div>
 
-      <ProcessGallery
+      <ProcessGrid
         photos={roomPhotos}
-        title={settings.content.processTitle}
-        subtitle={settings.content.processSubtitle}
+        title={processCopy.title}
+        subtitle={processCopy.subtitle}
+        emptyMessage={processCopy.emptyMessage}
       />
 
       {nextSlug ? (

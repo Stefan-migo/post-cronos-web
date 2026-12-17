@@ -35,7 +35,8 @@ import { useId, useState } from "react";
 export interface AccordionGalleryItem {
   /** Stable key: the room slug. */
   slug: string;
-  number: number;
+  /** Already formatted display number (room override or zero-padded order). */
+  number: string;
   href: string;
   title: string;
   summary: string;
@@ -49,8 +50,6 @@ export interface AccordionGalleryItem {
   imageWidth?: number;
   imageHeight?: number;
 }
-
-const label = (value: number) => String(value).padStart(2, "0");
 
 /** Static class pairs so Tailwind sees both branches at build time. */
 
@@ -95,7 +94,7 @@ export function AccordionGallery({
         const expanded = index === active;
         const open = openMobile === index;
         const bodyId = `${baseId}-${item.slug}`;
-        const panelName = `${numberLabel} ${label(item.number)}: ${item.title}`;
+        const panelName = `${numberLabel} ${item.number}: ${item.title}`;
         const ratio =
           item.imageWidth && item.imageHeight
             ? `${item.imageWidth} / ${item.imageHeight}`
@@ -138,7 +137,7 @@ export function AccordionGallery({
               aria-hidden="true"
               className={`absolute left-4 top-0 flex items-center font-display text-2xl leading-none text-starlight/85 ${MOBILE_BAR} md:top-4 md:h-auto md:text-3xl`}
             >
-              {label(item.number)}
+              {item.number}
             </span>
 
             {/* Mobile header control. It is the collapsed bar itself, so the
