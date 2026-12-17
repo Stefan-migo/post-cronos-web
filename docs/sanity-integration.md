@@ -12,16 +12,45 @@ Los esquemas viven en `src/sanity/schemas/`.
 
 | Documento Sanity | Dónde se ve | Qué edita |
 | --- | --- | --- |
-| `siteSettings` (singleton `site-settings`) | Global / pie / SEO | Nombre del sitio, contacto, redes, crédito del pie, títulos y descripciones SEO, título/subtítulo de Proceso |
+| `siteSettings` (singleton `site-settings`) | Global / pie / SEO | Nombre del sitio, contacto, redes, crédito del pie, títulos y descripciones SEO, título/subtítulo de Proceso y etiqueta de número de sala |
 | `homePage` (singleton `home-page`) | `/` | Todo el copy del inicio: hero, proyecto, recorrido, salas, Escuadrona, newsletter y contacto; imágenes de fondo y casco |
-| `project` (singleton `project-post-cronos`) | `/` y páginas de sala | Descripción, sede, fecha, cita, remate, imágenes del recorrido y de la sección con sus textos alternativos |
+| `project` (singleton `project-post-cronos`) | `/` y páginas de sala | Subtítulo opcional, descripción, sede, fecha, cita, remate, imágenes del recorrido y de la sección con sus textos alternativos |
 | `escuadronaPage` (singleton `escuadrona-page`) | `/escuadrona` | Antetítulo, título, intro, grilla, créditos ordenados, imagen de fondo y su alt |
-| `newsletterPage` (singleton `newsletter-page`) | `/newsletter` y edición | Títulos, intro, nota de confirmación, labels del archivo y de la edición |
+| `newsletterPage` (singleton `newsletter-page`) | `/newsletter` y edición | Títulos, intro, nota de confirmación, imagen principal y su alt, plantilla del contador, copy del archivo vacío, labels de la edición y enlace «Leer edición» |
 | `artist` (singleton `artist-hora-french`) | `/escuadrona` | Nombre, biografía, imagen, alt y sitio web de Hora French |
-| `room` (colección) | `/` y `/salas/[slug]` | Título, slug, resumen, imagen con alt, posición |
+| `room` (colección) | `/` y `/salas/[slug]` | Título, slug, resumen, imagen con alt, posición, número de sala y copy de la sección Proceso |
 | `teamMember` (colección) | `/escuadrona` | Nombre, rol, declaración, retrato, alt, proporción, enlaces, destacado y orden |
 | `processPhoto` (colección) | `/escuadrona` y `/salas/[slug]` | Título, imagen, alt, epígrafe, crédito, sala opcional y orden |
 | `newsletterEdition` (colección) | `/newsletter/[edicion]` y envío | Título, slug, resumen, portada con alt, cuerpo Portable Text, `releasedAt`, SEO y sellos de envío |
+
+### Organización del sidebar «Contenido»
+
+El sidebar del Studio agrupa las entradas por ruta de página para que sea evidente qué sección se está
+editando:
+
+- `Landing page · /`: lista anidada con `Secciones de la landing` (`homePage`) y
+  `¿Qué es Postcronos?` (`project`).
+- `Salas · /salas`: lista de salas ordenada por `position`; cada entrada muestra el título de la sala
+y la ruta `/salas/<slug>` como subtítulo.
+- `La Escuadrona · /escuadrona`: lista anidada con `Página de La Escuadrona · /escuadrona`
+  (`escuadronaPage`), `Artista: Hora French` (`artist`), `Equipo` (`teamMember`) y
+  `Fotos del proceso` (`processPhoto`).
+- `Newsletter · /newsletter`: lista anidada con `Página del newsletter · /newsletter`
+  (`newsletterPage`) y `Ediciones del newsletter` (`newsletterEdition`).
+- `Configuración del sitio` (`siteSettings`).
+
+Los formularios de singleton están divididos en pestañas por sección (etiquetas en español, mismas
+claves de campo): `homePage` → `Hero`, `Recorrido`, `Escuadrona`, `Newsletter`, `Contacto`, `SEO`;
+`project` → `Textos`, `Cita`, `Fecha y sede`, `Recorrido`; `room` → `Portada`, `Proceso`, `Orden`;
+`escuadronaPage` → `Portada`, `Artista`, `Equipo`, `Créditos`; `newsletterPage` → `Portada`,
+`Archivo`, `Edición`; `siteSettings` → `General`, `Contacto y redes`, `Sección Proceso`, `SEO`,
+`Pie de página`.
+
+Cada sala edita su propio número visible y el copy de su sección Proceso; las páginas `/salas/<slug>`
+muestran las fotos de la sala en un grid con revelado al hover/focus y lightbox en diálogo (La
+Escuadrona conserva su carrusel). La página `/newsletter` edita portada, imagen principal con su alt y
+el copy del archivo vacío/contador desde `newsletterPage`; los campos vacíos usan los fallbacks
+actuales.
 
 Alcance del copy (decisión L3): se edita **sólo copy editorial** — headings, párrafos, citas, labels
 de sección, CTA y textos alternativos. Los labels de inputs, el consentimiento, los estados y los
@@ -106,6 +135,11 @@ npm run seed:sanity
   `assets.upload("image", …)` conservando el nombre de archivo y se referencian como
   `{ _type: "image", asset: { _type: "reference", _ref } }`. Las URLs `https://` remotas se omiten y
   se informan; ninguna imagen se inventa y lxs integrantes sin retrato quedan sin imagen.
+- El seed mapea también los campos nuevos: `project.subtitle`, `room.number`,
+  `room.processTitle`/`processSubtitle`/`processEmptyMessage`, y en `newsletterPage` la imagen
+  principal, la plantilla del contador, el copy del archivo vacío y `editionReadLabel`. Los campos
+  opcionales sin valor en los seeds se omiten (por ejemplo `heroImageAlt` vacío) para que aplique el
+  fallback.
 - Las ediciones de newsletter se cargan con su slug, `releasedAt`/`sentAt` y cuerpo Portable Text
   (párrafo → `normal`, heading → `h2`, cita → `blockquote`, lista → viñetas). Los bloques de imagen
   del seed se omiten con un aviso (los seeds actuales no traen imágenes de cuerpo).
@@ -121,8 +155,8 @@ proveedor resuelve cada URL con `asset->url` y las dimensiones con `asset->metad
 `next.config.ts` declara ese origen en `images.remotePatterns` (lista blanca) y los componentes usan
 `next/image` con ancho y alto explícitos para evitar saltos de layout. El alt de cada imagen sigue el
 esquema de su documento: en `homePage` y `newsletterEdition` (bloque `newsletterImage`) va dentro del
-campo de imagen; en `project`, `room`, `teamMember`, `processPhoto`, `artist` y `escuadronaPage` es un
-campo de contenido junto a la imagen.
+campo de imagen; en `project`, `room`, `teamMember`, `processPhoto`, `artist`, `escuadronaPage` y
+`newsletterPage` (`heroImageAlt`) es un campo de contenido junto a la imagen.
 
 ## Envío de ediciones del newsletter
 

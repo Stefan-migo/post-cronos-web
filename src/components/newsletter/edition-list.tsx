@@ -12,9 +12,24 @@ export { formatEditionDate };
 export function EditionList({
   editions,
   titleAs = "h3",
+  readLabel,
+  emptyTitle,
+  emptyBody,
 }: {
   editions: readonly NewsletterDocument[];
   titleAs?: "h2" | "h3";
+  readLabel?: string;
+  emptyTitle?: string;
+  emptyBody?: string;
 }) {
-  return <EditionCards editions={editions} titleAs={titleAs} limit={editions.length} />;
+  return (
+    <EditionCards
+      editions={editions}
+      titleAs={titleAs}
+      limit={editions.length}
+      readLabel={readLabel}
+      emptyTitle={emptyTitle}
+      emptyBody={emptyBody}
+    />
+  );
 }

@@ -5,6 +5,10 @@ import { EditionList } from "@/components/newsletter/edition-list";
 import { SubscribeForm } from "@/components/newsletter/subscribe-form";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { absoluteUrl } from "@/lib/navigation";
+import {
+  DEFAULT_NEWSLETTER_HERO_IMAGE,
+  formatArchiveCount,
+} from "@/lib/newsletter-copy";
 
 export const revalidate = 300;
 
@@ -41,8 +45,8 @@ export default async function NewsletterPage() {
           type legible while the turquoise still reads as the section's face. */}
       <section className="relative isolate overflow-hidden border-b border-line/60 bg-void pb-16 pt-28 md:pb-24 md:pt-36">
         <Image
-          src="/newsletter/cartas-desde-2060.webp"
-          alt=""
+          src={page.content.heroImageUrl ?? DEFAULT_NEWSLETTER_HERO_IMAGE}
+          alt={page.content.heroImageAlt ?? ""}
           fill
           sizes="100vw"
           loading="eager"
@@ -67,10 +71,18 @@ export default async function NewsletterPage() {
         <div className="container-pc">
           <div className="flex flex-col gap-3 md:flex-row md:items-baseline md:justify-between">
             <h2 className="display-md text-void">{page.content.archiveTitle}</h2>
-            <p className="eyebrow text-void/60">{editions.length} ediciones públicas</p>
+            <p className="eyebrow text-void/60">
+              {formatArchiveCount(page.content.archiveCountTemplate, editions.length)}
+            </p>
           </div>
           <div className="mt-10">
-            <EditionList editions={editions} titleAs="h3" />
+            <EditionList
+              editions={editions}
+              titleAs="h3"
+              readLabel={page.content.editionReadLabel}
+              emptyTitle={page.content.archiveEmptyTitle}
+              emptyBody={page.content.archiveEmptyBody}
+            />
           </div>
         </div>
       </section>

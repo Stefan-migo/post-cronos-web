@@ -99,7 +99,7 @@ function createPulse(stars: Star[], now: number, initial = false): Pulse {
   };
 }
 
-export function StarSky({ className = "" }: { className?: string }) {
+export function StarSky({ className = "", src = BACKGROUND_SRC }: { className?: string; src?: string }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
@@ -110,7 +110,7 @@ export function StarSky({ className = "" }: { className?: string }) {
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const image = new Image();
-    image.src = BACKGROUND_SRC;
+    image.src = src;
 
     let stars: Star[] = [];
     let pulses: Pulse[] = [];
@@ -265,7 +265,14 @@ export function StarSky({ className = "" }: { className?: string }) {
         return; // The CSS background already shows the photograph.
       }
       if (disposed) return;
-      stars = detectStars(image);
+      try {
+        stars = detectStars(image);
+      } catch {
+        // A cross-origin editorial image taints the canvas; the CSS background
+        // still shows the photograph, so no pulses are drawn instead of
+        // surfacing an unhandled error.
+        return;
+      }
       if (stars.length === 0) return;
       pulses = Array.from({ length: PULSE_COUNT }, () => createPulse(stars, 0, true));
       resize();
@@ -280,7 +287,7 @@ export function StarSky({ className = "" }: { className?: string }) {
       document.removeEventListener("visibilitychange", onVisibilityChange);
       reducedMotion.removeEventListener("change", onMotionPreferenceChange);
     };
-  }, []);
+  }, [src]);
 
   return (
     <canvas

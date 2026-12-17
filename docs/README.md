@@ -16,7 +16,7 @@ no acredita por sí sola una integración operativa con credenciales reales.
 |---|---|
 | Inicio | Hero, proyecto y tres salas, introducción a Escuadrona, newsletter y contacto |
 | Escuadrona | Página propia, Masonry inspirado en React Bits y giro por clic/toque/teclado |
-| Proceso | Flex Carousel con fotografías administrables (`processPhoto`) |
+| Proceso | Grid con hover y lightbox en `/salas/<slug>`; carrusel Flex en `/escuadrona`; fotografías administrables (`processPhoto`) |
 | Newsletter | Archivo y URL por edición; envío por email y liberación pública posterior |
 | Administración | Sanity Studio embebido en `/studio`; sin segundo panel ni MCP dentro de Post-Cronos |
 | Datos iniciales | Contenido local validado, con IDs estables y carga idempotente a Sanity con `seed:sanity` |

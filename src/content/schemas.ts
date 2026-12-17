@@ -184,6 +184,7 @@ export const homeContentSchema = z.strictObject({
 
 export const projectContentSchema = z.strictObject({
   title: requiredText(120),
+  subtitle: optionalText(160),
   description: requiredTextarea(2000),
   venue: optionalText(160),
   venueCaption: requiredText(60),
@@ -207,6 +208,7 @@ export const projectContentSchema = z.strictObject({
 
 export const roomContentSchema = z.strictObject({
   title: requiredText(100),
+  number: optionalText(12),
   summary: requiredTextarea(600),
   /**
    * DEVIATION: the schema keeps these optional until the media library exists
@@ -217,6 +219,9 @@ export const roomContentSchema = z.strictObject({
   imageAlt: optionalText(240),
   imageWidth: positiveInteger.optional(),
   imageHeight: positiveInteger.optional(),
+  processTitle: optionalText(120),
+  processSubtitle: optionalText(300),
+  processEmptyMessage: optionalText(300),
   position,
 });
 
@@ -327,7 +332,13 @@ export const newsletterPageContentSchema = z.strictObject({
   heading: requiredText(140),
   intro: requiredTextarea(400),
   note: requiredTextarea(400),
+  heroImageUrl: optionalMediaUrl,
+  heroImageAlt: optionalText(240),
   archiveTitle: requiredText(80),
+  archiveCountTemplate: optionalText(80),
+  archiveEmptyTitle: optionalText(80),
+  archiveEmptyBody: optionalText(400),
+  editionReadLabel: optionalText(80),
   editionBackLabel: requiredText(80),
   editionContinueLabel: requiredText(80),
   editionClosingNote: requiredTextarea(300),

@@ -67,6 +67,27 @@ sitio. Luego:
 Un documento que no cumple el contrato lanza `ContentContractError`; no se degrada a contenido
 parcial ni a texto de relleno.
 
+## Campos opcionales y compatibilidad
+
+Los campos agregados para la organización por página son **overrides opcionales** en Zod y en Sanity:
+los documentos existentes que no los traen siguen validando y renderizan igual que antes. El sitio
+aplica estos fallbacks cuando el campo falta o está en blanco:
+
+- `project.subtitle`: no se renderiza subtítulo.
+- `room.number`: orden editorial de la sala con dos dígitos (`01`, `02`, `03`…).
+- `room.processTitle` / `room.processSubtitle` / `room.processEmptyMessage`: `siteSettings.processTitle`,
+  `siteSettings.processSubtitle` y `La selección de fotografías todavía está siendo aprobada.`.
+- `newsletterPage.heroImageUrl` / `heroImageAlt`: `/newsletter/cartas-desde-2060.webp` con alt vacío.
+- `newsletterPage.archiveCountTemplate`: `{count} ediciones públicas` (se sustituyen todos los tokens
+  `{count}`).
+- `newsletterPage.archiveEmptyTitle` / `archiveEmptyBody`: `Archivo vacío` y
+  `Todavía no hay ediciones públicas. Cada edición aparece acá después de su envío por correo y de su
+  liberación pública; mientras tanto no existe una URL que la exponga.`.
+- `newsletterPage.editionReadLabel`: `Leer edición`.
+
+Los valores en blanco se rechazan cuando el campo está presente (`optionalText`), así que ausencia
+significa usar el fallback y nunca se publica una cadena vacía como override.
+
 ## Publicación, caché y fallos
 
 Las lecturas usan el caché de `fetch` de Next con una ventana positiva

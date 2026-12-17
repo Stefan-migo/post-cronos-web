@@ -49,12 +49,15 @@ function clamp(value: number, limit: number): number {
 export function HeroScene({
   tagline,
   helmetSrc,
+  backgroundSrc,
 }: {
   tagline: string;
   helmetSrc?: string;
+  backgroundSrc?: string;
 }) {
   const shellRef = useRef<HTMLElement | null>(null);
   const helmetRef = useRef<HTMLDivElement | null>(null);
+  const resolvedBackgroundSrc = backgroundSrc?.trim() || undefined;
 
   useEffect(() => {
     const shell = shellRef.current;
@@ -145,22 +148,35 @@ export function HeroScene({
       className="relative isolate flex min-h-[calc(100svh-var(--site-header-height))] flex-col overflow-hidden bg-void"
       aria-labelledby="hero-title"
     >
-      {/* 1. star sky. Two hand-made variants behind a `srcset`: the site runs
-          with Next image optimisation off, so the browser is given the sizes it
-          needs instead of one file stretched to every device pixel ratio. */}
+      {/* 1. star sky. The editorial background image replaces the local sky
+          variants when set; without it the two hand-made variants share a
+          `srcset` (the site runs with Next image optimisation off, so the
+          browser is given the sizes it needs instead of one file stretched to
+          every device pixel ratio). */}
       <div className="pointer-events-none absolute inset-0 -z-20 overflow-hidden">
-        <img
-          src="/hero/cielo-1600.jpg"
-          srcSet="/hero/cielo-1600.jpg 1600w, /hero/cielo-3200.jpg 3200w"
-          sizes="100vw"
-          alt=""
-          aria-hidden="true"
-          draggable={false}
-          fetchPriority="high"
-          className="pc-hero-sky absolute inset-0 h-full w-full object-cover object-center"
-        />
+        {resolvedBackgroundSrc ? (
+          <img
+            src={resolvedBackgroundSrc}
+            alt=""
+            aria-hidden="true"
+            draggable={false}
+            fetchPriority="high"
+            className="pc-hero-sky absolute inset-0 h-full w-full object-cover object-center"
+          />
+        ) : (
+          <img
+            src="/hero/cielo-1600.jpg"
+            srcSet="/hero/cielo-1600.jpg 1600w, /hero/cielo-3200.jpg 3200w"
+            sizes="100vw"
+            alt=""
+            aria-hidden="true"
+            draggable={false}
+            fetchPriority="high"
+            className="pc-hero-sky absolute inset-0 h-full w-full object-cover object-center"
+          />
+        )}
         <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(4,5,10,0.55),rgba(4,5,10,0.1)_38%,rgba(4,5,10,0.88))]" />
-        <StarSky />
+        <StarSky src={resolvedBackgroundSrc} />
       </div>
 
       {/* 2. the flat isotype, no stroke, scaled past the frame on purpose: only

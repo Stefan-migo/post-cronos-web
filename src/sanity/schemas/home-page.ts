@@ -4,11 +4,20 @@ export const homePage = defineType({
   name: "homePage",
   title: "Página de inicio",
   type: "document",
+  groups: [
+    { name: "hero", title: "Hero" },
+    { name: "recorrido", title: "Recorrido" },
+    { name: "escuadrona", title: "Escuadrona" },
+    { name: "newsletter", title: "Newsletter" },
+    { name: "contacto", title: "Contacto" },
+    { name: "seo", title: "SEO" },
+  ],
   fields: [
     defineField({
       name: "title",
       title: "Título",
       type: "string",
+      group: "hero",
       validation: (Rule) => Rule.required().max(100),
     }),
     defineField({
@@ -16,6 +25,7 @@ export const homePage = defineType({
       title: "Bajada",
       type: "text",
       rows: 3,
+      group: "hero",
       validation: (Rule) => Rule.required().max(240),
     }),
     defineField({
@@ -23,12 +33,15 @@ export const homePage = defineType({
       title: "Introducción del proyecto",
       type: "text",
       rows: 5,
+      description: "Campo legado: no se muestra en la página actual; se conserva por compatibilidad.",
+      group: "hero",
       validation: (Rule) => Rule.required().max(1200),
     }),
     defineField({
       name: "journeyTitle",
       title: "Título del recorrido",
       type: "string",
+      group: "recorrido",
       validation: (Rule) => Rule.required().max(120),
     }),
     defineField({
@@ -36,18 +49,21 @@ export const homePage = defineType({
       title: "Introducción del recorrido",
       type: "text",
       rows: 4,
+      group: "recorrido",
       validation: (Rule) => Rule.required().max(500),
     }),
     defineField({
       name: "roomsCtaLabel",
       title: "Texto del botón de salas",
       type: "string",
+      group: "recorrido",
       validation: (Rule) => Rule.required().max(80),
     }),
     defineField({
       name: "teamTitle",
       title: "Título del equipo",
       type: "string",
+      group: "escuadrona",
       validation: (Rule) => Rule.required().max(120),
     }),
     defineField({
@@ -55,30 +71,35 @@ export const homePage = defineType({
       title: "Introducción del equipo",
       type: "text",
       rows: 4,
+      group: "escuadrona",
       validation: (Rule) => Rule.required().max(500),
     }),
     defineField({
       name: "teamCtaLabel",
       title: "Texto del botón del equipo",
       type: "string",
+      group: "escuadrona",
       validation: (Rule) => Rule.required().max(120),
     }),
     defineField({
       name: "teamImage",
       title: "Imagen de la sección del equipo",
       type: "image",
+      group: "escuadrona",
       options: { hotspot: true },
     }),
     defineField({
       name: "teamImageAlt",
       title: "Texto alternativo de la imagen del equipo",
       type: "string",
+      group: "escuadrona",
       validation: (Rule) => Rule.max(240),
     }),
     defineField({
       name: "newsletterTitle",
       title: "Título del newsletter",
       type: "string",
+      group: "newsletter",
       validation: (Rule) => Rule.required().max(120),
     }),
     defineField({
@@ -86,24 +107,28 @@ export const homePage = defineType({
       title: "Introducción del newsletter",
       type: "text",
       rows: 3,
+      group: "newsletter",
       validation: (Rule) => Rule.required().max(400),
     }),
     defineField({
       name: "newsletterListTitle",
       title: "Título de la lista de ediciones",
       type: "string",
+      group: "newsletter",
       validation: (Rule) => Rule.required().max(120),
     }),
     defineField({
       name: "newsletterCtaLabel",
       title: "Texto del botón del newsletter",
       type: "string",
+      group: "newsletter",
       validation: (Rule) => Rule.required().max(80),
     }),
     defineField({
       name: "contactTitle",
       title: "Título de contacto",
       type: "string",
+      group: "contacto",
       validation: (Rule) => Rule.required().max(160),
     }),
     defineField({
@@ -111,18 +136,21 @@ export const homePage = defineType({
       title: "Bajada de contacto",
       type: "text",
       rows: 4,
+      group: "contacto",
       validation: (Rule) => Rule.required().max(600),
     }),
     defineField({
       name: "contactMailtoLabel",
       title: "Texto del enlace de email",
       type: "string",
+      group: "contacto",
       validation: (Rule) => Rule.required().max(160),
     }),
     defineField({
       name: "backgroundImage",
       title: "Imagen de fondo",
       type: "image",
+      group: "hero",
       options: { hotspot: true },
       fields: [
         defineField({
@@ -138,6 +166,7 @@ export const homePage = defineType({
       name: "helmetImage",
       title: "Imagen del casco",
       type: "image",
+      group: "hero",
       options: { hotspot: true },
       fields: [
         defineField({
@@ -153,18 +182,21 @@ export const homePage = defineType({
       name: "heroImageAlt",
       title: "Texto alternativo de la imagen principal",
       type: "string",
+      group: "hero",
       validation: (Rule) => Rule.required().max(200),
     }),
     defineField({
       name: "seoTitle",
       title: "Título SEO",
       type: "string",
+      group: "seo",
       validation: (Rule) => Rule.required().max(70),
     }),
     defineField({
       name: "seoDescription",
       title: "Descripción SEO",
       type: "string",
+      group: "seo",
       validation: (Rule) => Rule.required().max(180),
     }),
   ],

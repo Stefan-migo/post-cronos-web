@@ -75,7 +75,7 @@ const HOME_QUERY = `*[_type == "homePage"][0]{
 const PROJECT_QUERY = `*[_type == "project"][0]{
   _id, _updatedAt,
   "content": {
-    title, description, venue, venueCaption, dateLabel, dateCaption, visitInfo,
+    title, subtitle, description, venue, venueCaption, dateLabel, dateCaption, visitInfo,
     quote, quoteSource, closingLine,
     journeyImageAlt, sectionImageAlt,
     "journeyImageUrl": journeyImage.asset->url,
@@ -105,8 +105,10 @@ const ESCUADRONA_PAGE_QUERY = `*[_type == "escuadronaPage"][0]{
 const NEWSLETTER_PAGE_QUERY = `*[_type == "newsletterPage"][0]{
   _id, _updatedAt,
   "content": {
-    heading, intro, note, archiveTitle, editionBackLabel, editionContinueLabel,
-    editionClosingNote, editionManagePrompt, editionManageLabel
+    heading, intro, note, archiveTitle, heroImageAlt, archiveCountTemplate,
+    archiveEmptyTitle, archiveEmptyBody, editionReadLabel, editionBackLabel,
+    editionContinueLabel, editionClosingNote, editionManagePrompt, editionManageLabel,
+    "heroImageUrl": heroImage.asset->url
   }
 }`;
 
@@ -122,7 +124,8 @@ const ROOMS_QUERY = `*[_type == "room"] | order(position asc, _id asc){
   _id, _updatedAt,
   "slug": slug.current,
   "content": {
-    title, summary, position, imageAlt,
+    title, summary, number, processTitle, processSubtitle, processEmptyMessage,
+    position, imageAlt,
     "imageUrl": image.asset->url,
     "imageWidth": image.asset->metadata.dimensions.width,
     "imageHeight": image.asset->metadata.dimensions.height
