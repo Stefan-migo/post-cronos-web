@@ -15,7 +15,7 @@ export const newsletterPage = defineType({
       title: "Título",
       type: "string",
       group: "portada",
-      validation: (Rule) => Rule.required().max(140),
+      validation: (Rule) => Rule.max(140),
     }),
     defineField({
       name: "intro",
@@ -23,7 +23,7 @@ export const newsletterPage = defineType({
       type: "text",
       rows: 4,
       group: "portada",
-      validation: (Rule) => Rule.required().max(400),
+      validation: (Rule) => Rule.max(400),
     }),
     defineField({
       name: "note",
@@ -31,7 +31,7 @@ export const newsletterPage = defineType({
       type: "text",
       rows: 4,
       group: "portada",
-      validation: (Rule) => Rule.required().max(400),
+      validation: (Rule) => Rule.max(400),
     }),
     defineField({
       name: "heroImage",
@@ -103,14 +103,14 @@ export const newsletterPage = defineType({
       type: "text",
       rows: 3,
       group: "edicion",
-      validation: (Rule) => Rule.required().max(300),
+      validation: (Rule) => Rule.max(300),
     }),
     defineField({
       name: "editionManagePrompt",
       title: "Indicación para gestionar la suscripción",
       type: "string",
       group: "edicion",
-      validation: (Rule) => Rule.required().max(120),
+      validation: (Rule) => Rule.max(120),
     }),
     defineField({
       name: "editionManageLabel",

@@ -88,7 +88,9 @@ const SITE_SETTINGS_QUERY = `*[_type == "siteSettings"][0]{
   "content": {
     title, contactEmail, instagramUrl, websiteUrl, footerCredit,
     processTitle, processSubtitle, roomNumberLabel,
-    teamSeoTitle, newsletterSeoTitle, teamSeoDescription, newsletterSeoDescription
+    teamSeoTitle, newsletterSeoTitle, teamSeoDescription, newsletterSeoDescription,
+    subscribeSuccessMessage,
+    "sponsors": sponsors[]{ name, "logoUrl": logo.asset->url, logoAlt, url, position, visible }
   }
 }`;
 

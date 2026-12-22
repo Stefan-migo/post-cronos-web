@@ -30,6 +30,7 @@ function photo(
       imageAlt,
       imageWidth,
       imageHeight,
+      caption: "",
       credit,
       position: index - 1,
     },

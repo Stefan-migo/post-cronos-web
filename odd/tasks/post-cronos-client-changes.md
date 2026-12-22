@@ -39,13 +39,13 @@ adjunta del Museo Evita — Palacio Ferreyra.
 
 | ID | Spec | Route | Commit |
 |---|---|---|---|
-| T1 | S1 | PC-01 logotipo animado: geometría completa contra SVG oficial | — |
+| T1 | S1 | PC-01 logotipo animado: geometría completa contra SVG oficial | f6efcf5 |
 | T2 | S2 | PC-01 pack Museo Evita (SVG/PNG variantes) | — |
 | T3 | S4 | PC-03 presentación y recorrido: layout, fondo acotado, alturas | — |
 | T4 | S3 | PC-02 hero: centro, casco, colaboradores, flecha scroll | — |
 | T5 | S5 | PC-04 salas: carrusel de proceso por sala | — |
 | T6 | S6 | PC-05 escuadrona: antetítulo, orden por filas, tarjetas, limpieza | — |
-| T7 | S7 | PC-06 Sanity: opcionales end-to-end + validación + escala tipográfica | — |
+| T7 | S7 | PC-06 Sanity: opcionales end-to-end + validación + escala tipográfica | en curso |
 | T8 | S8 | PC-07 newsletter: títulos, descripción, mensaje compartido | — |
 | T9 | S9 | PC-07B alta directa con una bienvenida | — |
 | T10 | S10 | PC-08 correos: cabecera, pie, textos, ediciones | — |
@@ -68,3 +68,15 @@ adjunta del Museo Evita — Palacio Ferreyra.
 > Ejecuta las verificaciones aplicables y registra QA-01 a QA-30. Entrega diagnóstico final, estado por requerimiento, archivos modificados, cambios de Sanity, recursos gráficos, comportamiento de altas y bajas, resultados de pruebas, capturas comparativas, riesgos, guía editorial, configuraciones externas pendientes y evaluación de preparación para producción. Distingue lo implementado, lo verificado y lo pendiente.
 
 - **L2** — Estado base verificado (2026-12-22): `git status` solo con los dos docs del pedido sin trackear (`docs/informe-modificaciones-post-cronos.md`, `docs/guia-editor-newsletter.md`); rama `main` en `8dfb2dd`; baseline `vitest run` 175/175 en 23 archivos; `tsc --noEmit` sin errores; RDD activo (global). Se trabaja en rama de feature y se preservan los docs sin trackear.
+- **L3** — Diagnóstico de exploración (5 exploradores de solo lectura):
+  - PC-01: el componente omitía **3** formas del SVG maestro (polyline L35 y dos rect L36-L37), no 4. Corregido en T1.
+  - PC-02: `PARTNERS` solo tiene Cabustra y Hora French; no hay Palacio Ferreyra, no hay enlaces ni indicador de scroll. Logotipo alineado a la derecha en `md+` (`md:justify-end md:-mr-…`).
+  - PC-03: el único `sticky h-screen` es el fondo de `#muestra`; el "recorrido" vive dentro de `#muestra` sin sección/fondo propio.
+  - PC-04: las salas usan `ProcessGrid` (grilla + lightbox), no `FlexCarousel`; `resolveRoomProcessCopy` cae al subtítulo global cuando la sala lo tiene vacío; `processEmptyMessage` cae al mensaje por defecto "La selección de fotografías todavía está siendo aprobada."; la relación editorial es `room` reference → `roomSlug`.
+  - PC-05: `TeamMasonry` usa CSS `columns-*` (orden por columnas); `featured` existe pero no se consume (Hora French aparece en tarjetas); el antetítulo es `escuadronaPage.eyebrow` (seed "Hora French · Post-Cronos"), no «Ficha técnica»; `PendingNote` y `pendingMessage` generan "Contenido pendiente"; `team.statement` es obligatorio en Studio y Zod; la tarjeta muestra "Descubrir", degradado dentro del padding `p-5`, y `ProcessGallery` muestra "La selección de fotografías todavía está siendo aprobada." con 0 fotos.
+  - PC-06: el contrato Zod (`src/content/schemas.ts`) exige ~30 campos editoriales con `requiredText`; el provider Sanity no aplica defaults (solo `stripNulls`); los seeds definen el copy publicado; las pruebas de `tests/unit/content` y `tests/unit/sanity` fijan las validaciones actuales.
+  - PC-07/07B: `newsletterTitle`/`newsletterIntro` (home) y `heading`/`intro`/`note` (newsletterPage) vienen de seeds distintos; el formulario no tiene estado de éxito activo (`check_email` inline) ni mensaje compartido editable; `requestSubscription` escribe `pending` y envía confirmación; `confirmSubscription` envía la bienvenida; `unsubscribeWithToken` y `requestUnsubscribeLink` operan por tokens HMAC; estados `pending|confirmed|unsubscribed|bounced|complained` (sin `suppressed`); límite 5/10 min en memoria; `upsert` por email en Supabase.
+  - PC-08: `emailHeaderRow` usa por defecto "Cartas desde 2060" (y hay overrides explícitos en `render.ts` y `contact/email.ts`); el pie trae "Córdoba · Argentina" y "© {year} Post-Cronos — Un futuro posible para Córdoba."; la bienvenida dice "Ya estás en Post-Cronos"; la edición tiene eyebrow "Edición · Newsletter" y botón "Leer en línea"; List-Unsubscribe solo en `editionEmail`.
+  - PC-08B: sin webhook de rebotes/quejas; SPF de `@` no incluye Resend; el envío depende de CNAME/SPF de subdominio y DKIM; DMARC aplicado (según `docs/SETUP-EXTERNAL-SERVICES.md`); auditar valores reales requiere acceso al dominio.
+  - PC-09: el footer no muestra Instagram con icono ni enlaza Handcode (solo imagen); `instagramUrl` solo se consume en el footer; no existe asset ni URL de Handcode en código; no existe colección de sponsors; falta asset del Museo Evita.
+- **L4** — Plan de ejecución en unidades con superficies disjuntas: T7 (contrato PC-06 + copy PC-07 en seeds) primero; luego T2/T4/T3/T5/T6/T8/T9/T10/T11/T12 según dependencias (T2 bloqueado por el original del Museo Evita).

@@ -41,6 +41,15 @@ export function optionalText(max: number) {
   return z.string().trim().min(1, "must not be blank when present").max(max).optional();
 }
 
+/**
+ * Editorial copy that may be deliberately cleared. An absent or blank value
+ * normalizes to an empty string so the consumer can hide the element, while a
+ * value over the limit is still rejected.
+ */
+export function clearableText(max: number) {
+  return z.string().trim().max(max).default("");
+}
+
 export function requiredTextarea(max: number) {
   return requiredText(max);
 }
@@ -146,23 +155,23 @@ export function documentSchema<TContent extends z.ZodType>(content: TContent) {
 export const homeContentSchema = z.strictObject({
   title: requiredText(100),
   tagline: requiredTextarea(240),
-  projectIntro: requiredTextarea(1200),
-  journeyTitle: requiredText(120),
-  journeyIntro: requiredTextarea(500),
-  roomsCtaLabel: requiredText(80),
-  teamTitle: requiredText(120),
-  teamIntro: requiredTextarea(500),
-  teamCtaLabel: requiredText(120),
+  projectIntro: clearableText(1200),
+  journeyTitle: clearableText(120),
+  journeyIntro: clearableText(500),
+  roomsCtaLabel: clearableText(80),
+  teamTitle: clearableText(120),
+  teamIntro: clearableText(500),
+  teamCtaLabel: clearableText(120),
   /** Landing Escuadrona section photo (optional until HC-05 media exists). */
   teamImageUrl: optionalMediaUrl,
   teamImageAlt: optionalText(240),
-  newsletterTitle: requiredText(120),
-  newsletterIntro: requiredTextarea(400),
-  newsletterListTitle: requiredText(120),
-  newsletterCtaLabel: requiredText(80),
-  contactTitle: requiredText(160),
-  contactLede: requiredTextarea(600),
-  contactMailtoLabel: requiredText(160),
+  newsletterTitle: clearableText(120),
+  newsletterIntro: clearableText(400),
+  newsletterListTitle: clearableText(120),
+  newsletterCtaLabel: clearableText(80),
+  contactTitle: clearableText(160),
+  contactLede: clearableText(600),
+  contactMailtoLabel: clearableText(160),
   /**
    * DEVIATION: the inventory marks the four hero asset URLs required. They are
    * optional editorial overrides: absent means use the definitive local helmet
@@ -183,23 +192,23 @@ export const homeContentSchema = z.strictObject({
 // ---------------------------------------------------------------------------
 
 export const projectContentSchema = z.strictObject({
-  title: requiredText(120),
-  subtitle: optionalText(160),
-  description: requiredTextarea(2000),
-  venue: optionalText(160),
-  venueCaption: requiredText(60),
-  dateLabel: optionalText(120),
-  dateCaption: requiredText(60),
-  visitInfo: optionalText(600),
+  title: clearableText(120),
+  subtitle: clearableText(160),
+  description: clearableText(2000),
+  venue: clearableText(160),
+  venueCaption: clearableText(60),
+  dateLabel: clearableText(120),
+  dateCaption: clearableText(60),
+  visitInfo: clearableText(600),
   journeyImageUrl: optionalMediaUrl,
   journeyImageAlt: optionalText(240),
   /** Section device: full-bleed background image for the "what it is" block. */
   sectionImageUrl: optionalMediaUrl,
   sectionImageAlt: optionalText(240),
   /** Pull quote and closing line of the "what it is" block. */
-  quote: optionalText(240),
-  quoteSource: optionalText(120),
-  closingLine: optionalText(160),
+  quote: clearableText(240),
+  quoteSource: clearableText(120),
+  closingLine: clearableText(160),
 });
 
 // ---------------------------------------------------------------------------
@@ -209,7 +218,7 @@ export const projectContentSchema = z.strictObject({
 export const roomContentSchema = z.strictObject({
   title: requiredText(100),
   number: optionalText(12),
-  summary: requiredTextarea(600),
+  summary: clearableText(600),
   /**
    * DEVIATION: the schema keeps these optional until the media library exists
    * (HC-05), but every seeded room ships all four so its page can render the
@@ -219,9 +228,9 @@ export const roomContentSchema = z.strictObject({
   imageAlt: optionalText(240),
   imageWidth: positiveInteger.optional(),
   imageHeight: positiveInteger.optional(),
-  processTitle: optionalText(120),
-  processSubtitle: optionalText(300),
-  processEmptyMessage: optionalText(300),
+  processTitle: clearableText(120),
+  processSubtitle: clearableText(300),
+  processEmptyMessage: clearableText(300),
   position,
 });
 
@@ -231,8 +240,8 @@ export const roomContentSchema = z.strictObject({
 
 export const teamContentSchema = z.strictObject({
   name: requiredText(100),
-  role: requiredText(160),
-  statement: requiredTextarea(700),
+  role: clearableText(160),
+  statement: clearableText(700),
   /** DEVIATION: optional until portraits are approved (HC-05). */
   imageUrl: optionalMediaUrl,
   imageAlt: optionalText(200),
@@ -251,7 +260,7 @@ export const teamContentSchema = z.strictObject({
 
 export const artistContentSchema = z.strictObject({
   name: requiredText(100),
-  bio: requiredTextarea(1800),
+  bio: clearableText(1800),
   imageUrl: optionalMediaUrl,
   imageAlt: optionalText(200),
   websiteUrl: optionalWebUrl,
@@ -262,13 +271,13 @@ export const artistContentSchema = z.strictObject({
 // ---------------------------------------------------------------------------
 
 export const processPhotoContentSchema = z.strictObject({
-  title: requiredText(120),
+  title: clearableText(120),
   imageUrl: mediaUrl,
   imageAlt: requiredText(240),
   imageWidth: positiveInteger,
   imageHeight: positiveInteger,
-  caption: optionalText(300),
-  credit: requiredText(160),
+  caption: clearableText(300),
+  credit: clearableText(160),
   /**
    * Room page the photograph belongs to (S20). Optional on purpose: a photo
    * without it belongs to no room page and still appears in the general
@@ -282,20 +291,32 @@ export const processPhotoContentSchema = z.strictObject({
 // siteSettings — global
 // ---------------------------------------------------------------------------
 
+export const sponsorSchema = z.strictObject({
+  name: requiredText(100),
+  logoUrl: mediaUrl,
+  logoAlt: clearableText(240),
+  url: optionalWebUrl,
+  position,
+  visible: z.boolean().default(true),
+});
+
 export const siteSettingsContentSchema = z.strictObject({
   title: requiredText(100),
   contactEmail: requiredText(254),
   instagramUrl: optionalWebUrl,
   websiteUrl: webUrl,
-  footerCredit: optionalText(300),
+  footerCredit: clearableText(300),
   processTitle: requiredText(120),
-  processSubtitle: optionalText(300),
+  processSubtitle: clearableText(300),
   /** Prefix of the room number label ("Sala 01", "Sala 02"). */
   roomNumberLabel: requiredText(40),
   teamSeoTitle: requiredText(70),
   newsletterSeoTitle: requiredText(70),
   teamSeoDescription: requiredText(180),
   newsletterSeoDescription: requiredText(180),
+  /** Shared success message for the newsletter forms; can be cleared. */
+  subscribeSuccessMessage: clearableText(300),
+  sponsors: z.array(sponsorSchema).max(12).default([]),
 });
 
 // ---------------------------------------------------------------------------
@@ -313,12 +334,12 @@ export const creditGroupSchema = z.strictObject({
 });
 
 export const escuadronaPageContentSchema = z.strictObject({
-  eyebrow: requiredText(120),
+  eyebrow: clearableText(120),
   heading: requiredText(120),
-  intro: requiredTextarea(500),
+  intro: clearableText(500),
   artistRoleLabel: requiredText(120),
-  teamGridTitle: requiredText(160),
-  creditsTitle: requiredText(120),
+  teamGridTitle: clearableText(160),
+  creditsTitle: clearableText(120),
   backgroundUrl: optionalMediaUrl,
   backgroundAlt: optionalText(240),
   credits: z.array(creditGroupSchema).min(1).max(60),
@@ -329,9 +350,9 @@ export const escuadronaPageContentSchema = z.strictObject({
 // ---------------------------------------------------------------------------
 
 export const newsletterPageContentSchema = z.strictObject({
-  heading: requiredText(140),
-  intro: requiredTextarea(400),
-  note: requiredTextarea(400),
+  heading: clearableText(140),
+  intro: clearableText(400),
+  note: clearableText(400),
   heroImageUrl: optionalMediaUrl,
   heroImageAlt: optionalText(240),
   archiveTitle: requiredText(80),
@@ -341,8 +362,8 @@ export const newsletterPageContentSchema = z.strictObject({
   editionReadLabel: optionalText(80),
   editionBackLabel: requiredText(80),
   editionContinueLabel: requiredText(80),
-  editionClosingNote: requiredTextarea(300),
-  editionManagePrompt: requiredText(120),
+  editionClosingNote: clearableText(300),
+  editionManagePrompt: clearableText(120),
   editionManageLabel: requiredText(120),
 });
 

@@ -215,6 +215,20 @@ async function buildDocuments(uploader: ImageUploader): Promise<{
   const documents: SeededDocument[] = [];
 
   const settings = siteSettingsSeed.content;
+  const sponsorDocs = await Promise.all(
+    settings.sponsors.map(async (sponsor, index) =>
+      compact({
+        _key: `sponsor-${index + 1}`,
+        _type: "sponsor",
+        name: sponsor.name,
+        logo: await uploader.image(sponsor.logoUrl),
+        logoAlt: sponsor.logoAlt,
+        url: sponsor.url,
+        position: sponsor.position,
+        visible: sponsor.visible,
+      }),
+    ),
+  );
   documents.push({
     _id: SINGLETON_IDS.siteSettings,
     _type: "siteSettings",
@@ -231,6 +245,8 @@ async function buildDocuments(uploader: ImageUploader): Promise<{
       newsletterSeoTitle: settings.newsletterSeoTitle,
       teamSeoDescription: settings.teamSeoDescription,
       newsletterSeoDescription: settings.newsletterSeoDescription,
+      subscribeSuccessMessage: settings.subscribeSuccessMessage,
+      sponsors: sponsorDocs,
     }),
   });
 

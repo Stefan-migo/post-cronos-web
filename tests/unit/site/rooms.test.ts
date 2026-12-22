@@ -52,7 +52,12 @@ describe("room process copy", () => {
   });
 
   it("falls back to site settings for title and subtitle and to the default empty message", () => {
-    expect(resolveRoomProcessCopy({}, settings)).toEqual({
+    expect(
+      resolveRoomProcessCopy(
+        { processTitle: "", processSubtitle: "", processEmptyMessage: "" },
+        settings,
+      ),
+    ).toEqual({
       title: "El proceso",
       subtitle: "Selección de fotografías del montaje.",
       emptyMessage: DEFAULT_ROOM_PROCESS_EMPTY_MESSAGE,
@@ -60,7 +65,10 @@ describe("room process copy", () => {
   });
 
   it("leaves the subtitle undefined when neither the room nor settings define one", () => {
-    const copy = resolveRoomProcessCopy({}, { processTitle: "El proceso" });
+    const copy = resolveRoomProcessCopy(
+      { processTitle: "", processSubtitle: "", processEmptyMessage: "" },
+      { processTitle: "El proceso", processSubtitle: "" },
+    );
     expect(copy.title).toBe("El proceso");
     expect(copy.subtitle).toBeUndefined();
     expect(copy.emptyMessage).toBe("La selección de fotografías todavía está siendo aprobada.");
@@ -69,7 +77,7 @@ describe("room process copy", () => {
   it("falls back when both room and global process overrides are blank", () => {
     expect(
       resolveRoomProcessCopy(
-        { processTitle: "   ", processSubtitle: " " },
+        { processTitle: "   ", processSubtitle: " ", processEmptyMessage: "  " },
         { processTitle: "Global", processSubtitle: "  " },
       ),
     ).toEqual({

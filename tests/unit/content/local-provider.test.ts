@@ -59,8 +59,13 @@ describe("local provider", () => {
       provider.getSiteSettings(),
     ]);
     expect(home.content.title).toBe("Post-Cronos");
+    expect(home.content.newsletterTitle).toBe("Suscribite a nuestro newsletter");
     expect(project.content.title).toBe("Post-Cronos");
     expect(artist.content.name).toBe("Hora French");
     expect(settings.content.contactEmail).toContain("@");
+    expect(settings.content.subscribeSuccessMessage).toBe(
+      "Tu suscripción ha sido confirmada, recibirás novedades de Post-Cronos en tu correo.",
+    );
+    expect(settings.content.sponsors).toEqual([]);
   });
 });

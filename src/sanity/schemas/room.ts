@@ -67,7 +67,7 @@ export const room = defineType({
       type: "text",
       rows: 5,
       group: "portada",
-      validation: (Rule) => Rule.required().max(600),
+      validation: (Rule) => Rule.max(600),
     }),
     defineField({
       name: "image",
@@ -98,7 +98,7 @@ export const room = defineType({
       type: "text",
       rows: 2,
       description:
-        "Si queda vacío, se usa el subtítulo global de Configuración del sitio > processSubtitle.",
+        "Puede quedar vacío: el subtítulo no se muestra y no se reemplaza por el subtítulo global.",
       group: "proceso",
       validation: (Rule) => Rule.max(300),
     }),
@@ -108,7 +108,7 @@ export const room = defineType({
       type: "text",
       rows: 2,
       description:
-        "Si queda vacío, se muestra «La selección de fotografías todavía está siendo aprobada».",
+        "Puede quedar vacío: el elemento no se muestra.",
       group: "proceso",
       validation: (Rule) => Rule.max(300),
     }),

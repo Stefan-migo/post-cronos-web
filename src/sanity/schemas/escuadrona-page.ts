@@ -15,8 +15,10 @@ export const escuadronaPage = defineType({
       name: "eyebrow",
       title: "Antetítulo",
       type: "string",
+      description:
+        "Puede quedar vacío: el antetítulo no se muestra.",
       group: "portada",
-      validation: (Rule) => Rule.required().max(120),
+      validation: (Rule) => Rule.max(120),
     }),
     defineField({
       name: "heading",
@@ -30,8 +32,10 @@ export const escuadronaPage = defineType({
       title: "Introducción",
       type: "text",
       rows: 4,
+      description:
+        "Puede quedar vacía: el bloque no se muestra.",
       group: "portada",
-      validation: (Rule) => Rule.required().max(500),
+      validation: (Rule) => Rule.max(500),
     }),
     defineField({
       name: "artistRoleLabel",
@@ -45,14 +49,14 @@ export const escuadronaPage = defineType({
       title: "Título de la grilla del equipo",
       type: "string",
       group: "equipo",
-      validation: (Rule) => Rule.required().max(160),
+      validation: (Rule) => Rule.max(160),
     }),
     defineField({
       name: "creditsTitle",
       title: "Título de los créditos",
       type: "string",
       group: "creditos",
-      validation: (Rule) => Rule.required().max(120),
+      validation: (Rule) => Rule.max(120),
     }),
     defineField({
       name: "backgroundImage",

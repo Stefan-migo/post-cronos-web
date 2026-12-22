@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   cardRatio,
+  clearableText,
   homeContentSchema,
   mediaUrl,
   newsletterContentSchema,
@@ -10,6 +11,7 @@ import {
   requiredText,
   roomContentSchema,
   roomDocumentSchema,
+  siteSettingsContentSchema,
   teamContentSchema,
   webUrl,
 } from "@/content/schemas";
@@ -20,6 +22,7 @@ import { projectSeed } from "@/content/seeds/project";
 import { roomSeeds } from "@/content/seeds/rooms";
 import { teamSeeds } from "@/content/seeds/team";
 import { homeSeed } from "@/content/seeds/home";
+import { siteSettingsSeed } from "@/content/seeds/site-settings";
 
 describe("text contracts", () => {
   it("rejects blank required text, which `required` alone would allow", () => {
@@ -39,6 +42,20 @@ describe("text contracts", () => {
     expect(
       roomDocumentSchema.safeParse({ ...room, unexpected: true }).success,
     ).toBe(false);
+  });
+
+  it("accepts absent or blank clearable text as an empty string", () => {
+    const schema = clearableText(5);
+    expect(schema.parse(undefined)).toBe("");
+    expect(schema.parse("")).toBe("");
+    expect(schema.parse("   ")).toBe("");
+    expect(schema.parse(" ok ")).toBe("ok");
+    expect(schema.safeParse("   ok   ").data).toBe("ok");
+  });
+
+  it("still rejects clearable text over its limit", () => {
+    const schema = clearableText(5);
+    expect(schema.safeParse("123456").success).toBe(false);
   });
 });
 
@@ -122,18 +139,30 @@ describe("optional content fields", () => {
       expect(parsed.data.processEmptyMessage).toBe("Todavía no hay fotografías aprobadas.");
     }
 
-    const legacyRoom = { ...room.content };
+    const legacyRoom: Record<string, unknown> = { ...room.content };
     delete legacyRoom.number;
     delete legacyRoom.processTitle;
     delete legacyRoom.processSubtitle;
     delete legacyRoom.processEmptyMessage;
-    expect(roomContentSchema.safeParse(legacyRoom).success).toBe(true);
+    const legacyParsed = roomContentSchema.safeParse(legacyRoom);
+    expect(legacyParsed.success, JSON.stringify(legacyParsed.error?.issues)).toBe(true);
+    if (legacyParsed.success) {
+      expect("number" in legacyParsed.data).toBe(false);
+      expect(legacyParsed.data.processTitle).toBe("");
+      expect(legacyParsed.data.processSubtitle).toBe("");
+      expect(legacyParsed.data.processEmptyMessage).toBe("");
+    }
     expect(roomContentSchema.safeParse({ ...room.content, unexpected: "x" }).success).toBe(false);
   });
 
   it("accepts the optional project subtitle and parses the seeded project without it", () => {
-    expect("subtitle" in projectSeed.content).toBe(false);
-    expect(projectContentSchema.safeParse(projectSeed.content).success).toBe(true);
+    expect(projectSeed.content.subtitle).toBe("");
+    const seededParsed = projectContentSchema.safeParse(projectSeed.content);
+    expect(seededParsed.success, JSON.stringify(seededParsed.error?.issues)).toBe(true);
+    if (seededParsed.success) {
+      expect(seededParsed.data.subtitle).toBe("");
+      expect(seededParsed.data.visitInfo).toBe("");
+    }
     const parsed = projectContentSchema.safeParse({
       ...projectSeed.content,
       subtitle: "Un laboratorio social sobre el tiempo",
@@ -145,6 +174,53 @@ describe("optional content fields", () => {
     expect(projectContentSchema.safeParse({ ...projectSeed.content, unexpected: "x" }).success).toBe(
       false,
     );
+  });
+
+  it("parses cleared editorial fields as empty strings across the contract", () => {
+    const project = projectContentSchema.parse({
+      title: "Post-Cronos",
+      description: "Un laboratorio social.",
+      venueCaption: "Sede",
+      dateCaption: "Fecha",
+    });
+    for (const [key, value] of Object.entries({
+      subtitle: project.subtitle,
+      venue: project.venue,
+      dateLabel: project.dateLabel,
+      visitInfo: project.visitInfo,
+      quote: project.quote,
+      quoteSource: project.quoteSource,
+      closingLine: project.closingLine,
+    })) {
+      expect(value, key).toBe("");
+    }
+
+    const room = roomContentSchema.parse({ title: "La distopía", position: 1 });
+    expect(room.summary).toBe("");
+    expect(room.processTitle).toBe("");
+    expect(room.processSubtitle).toBe("");
+    expect(room.processEmptyMessage).toBe("");
+
+    const team = teamContentSchema.parse({
+      name: "Hora French",
+      cardRatio: "portrait",
+      featured: true,
+      position: 1,
+    });
+    expect(team.role).toBe("");
+    expect(team.statement).toBe("");
+
+    const page = newsletterPageContentSchema.parse({
+      archiveTitle: "Archivo",
+      editionBackLabel: "← Archivo",
+      editionContinueLabel: "Seguir leyendo",
+      editionManageLabel: "gestioná tu suscripción",
+    });
+    expect(page.heading).toBe("");
+    expect(page.intro).toBe("");
+    expect(page.note).toBe("");
+    expect(page.editionClosingNote).toBe("");
+    expect(page.editionManagePrompt).toBe("");
   });
 
   it("accepts the new optional newsletterPage fields and a page without them", () => {
@@ -178,6 +254,89 @@ describe("optional content fields", () => {
     delete legacyPage.editionReadLabel;
     expect(newsletterPageContentSchema.safeParse(legacyPage).success).toBe(true);
     expect(newsletterPageContentSchema.safeParse({ ...seeded, unexpected: "x" }).success).toBe(false);
+  });
+});
+
+describe("site settings sponsors and newsletter copy", () => {
+  const base = siteSettingsSeed.content;
+  const sponsor = {
+    name: "Sponsor ejemplo",
+    logoUrl: "https://cdn.example.com/sponsor.png",
+    logoAlt: "Logo de Sponsor ejemplo",
+    url: "https://sponsor.example.com",
+    position: 1,
+    visible: true,
+  };
+
+  it("accepts an empty or absent sponsors array", () => {
+    expect(siteSettingsContentSchema.parse({ ...base, sponsors: [] }).sponsors).toEqual([]);
+    const withoutSponsors: Record<string, unknown> = { ...base };
+    delete withoutSponsors.sponsors;
+    expect(siteSettingsContentSchema.parse(withoutSponsors).sponsors).toEqual([]);
+  });
+
+  it("accepts valid sponsor items and applies the visible/logoAlt defaults", () => {
+    const parsed = siteSettingsContentSchema.parse({
+      ...base,
+      sponsors: [{ name: sponsor.name, logoUrl: sponsor.logoUrl, position: 0 }],
+    });
+    expect(parsed.sponsors).toEqual([
+      {
+        name: sponsor.name,
+        logoUrl: sponsor.logoUrl,
+        logoAlt: "",
+        position: 0,
+        visible: true,
+      },
+    ]);
+
+    const withUrl = siteSettingsContentSchema.parse({ ...base, sponsors: [sponsor] });
+    expect(withUrl.sponsors[0]).toMatchObject({
+      url: "https://sponsor.example.com",
+      visible: true,
+    });
+  });
+
+  it("rejects invalid sponsor urls, positions, missing logos and too many items", () => {
+    const invalid: Record<string, unknown>[] = [
+      { ...sponsor, url: "http://sponsor.example.com" },
+      { ...sponsor, url: "not-a-url" },
+      { ...sponsor, position: -1 },
+      { ...sponsor, position: 1.5 },
+      { name: sponsor.name, position: 0 },
+      { ...sponsor, name: "   " },
+      { ...sponsor, logoAlt: "x".repeat(241) },
+    ];
+    for (const item of invalid) {
+      expect(
+        siteSettingsContentSchema.safeParse({ ...base, sponsors: [item] }).success,
+        JSON.stringify(item),
+      ).toBe(false);
+    }
+    expect(
+      siteSettingsContentSchema.safeParse({
+        ...base,
+        sponsors: Array.from({ length: 13 }, (_, index) => ({ ...sponsor, position: index })),
+      }).success,
+    ).toBe(false);
+  });
+
+  it("carries the PC-07 newsletter copy and the shared success message in the seeds", () => {
+    expect(homeSeed.content.newsletterTitle).toBe("Suscribite a nuestro newsletter");
+    expect(homeSeed.content.newsletterIntro).toBe(
+      "Viví de cerca el proceso de la Escuadrona y enterate de novedades y avances de la muestra.",
+    );
+    expect(newsletterPageSeed.content.heading).toBe("Suscribite a nuestro newsletter");
+    expect(newsletterPageSeed.content.intro).toBe(
+      "Viví de cerca el proceso de la Escuadrona y enterate de novedades y avances de la muestra.",
+    );
+    expect(newsletterPageSeed.content.note).toBe(
+      "No hace falta confirmar ningún enlace: tu suscripción queda activa al instante. Podés darte de baja cuando quieras desde cualquier correo o desde Gestión de suscripción.",
+    );
+    expect(siteSettingsSeed.content.subscribeSuccessMessage).toBe(
+      "Tu suscripción ha sido confirmada, recibirás novedades de Post-Cronos en tu correo.",
+    );
+    expect(siteSettingsSeed.content.sponsors).toEqual([]);
   });
 });
 

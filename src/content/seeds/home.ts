@@ -24,9 +24,9 @@ export const homeSeed: HomeDocument = {
     teamImageUrl: "/escuadrona/escuadrona-landing.webp",
     teamImageAlt:
       "Dos integrantes de la Escuadrona pintan con esponjas sobre un pliego extendido en la mesa de trabajo.",
-    newsletterTitle: "Cartas desde 2060",
+    newsletterTitle: "Suscribite a nuestro newsletter",
     newsletterIntro:
-      "Una carta desde 2060. Suscribite para recibir las ediciones del newsletter: avances de la muestra, el proceso de la Escuadrona y las preguntas que abre cada sala.",
+      "Viví de cerca el proceso de la Escuadrona y enterate de novedades y avances de la muestra.",
     newsletterListTitle: "Últimas ediciones",
     newsletterCtaLabel: "Ver archivo",
     contactTitle: "Prensa, sponsors y colaboraciones",

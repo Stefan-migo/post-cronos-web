@@ -15,14 +15,16 @@ export const teamMember = defineType({
       name: "role",
       title: "Rol",
       type: "string",
-      validation: (Rule) => Rule.required().max(160),
+      validation: (Rule) => Rule.max(160),
     }),
     defineField({
       name: "statement",
       title: "Declaración",
       type: "text",
       rows: 5,
-      validation: (Rule) => Rule.required().max(700),
+      description:
+        "Puede quedar vacía: la tarjeta deja de girar y el elemento no se muestra.",
+      validation: (Rule) => Rule.max(700),
     }),
     defineField({
       name: "image",
