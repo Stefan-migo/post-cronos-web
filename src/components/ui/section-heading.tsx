@@ -12,6 +12,8 @@ interface SectionHeadingProps {
   id?: string;
   className?: string;
   level?: 2 | 3;
+  /** Opt-in smaller title size used by the newsletter blocks. */
+  size?: "default" | "compact";
 }
 
 export function SectionHeading({
@@ -20,15 +22,22 @@ export function SectionHeading({
   id,
   className = "",
   level = 2,
+  size = "default",
 }: SectionHeadingProps) {
+  if (!title.trim()) return null;
+
   const Heading = level === 2 ? "h2" : "h3";
+  const titleClass =
+    size === "compact"
+      ? "display-sm max-w-[22ch] text-starlight"
+      : "display-md max-w-[22ch] text-starlight";
 
   return (
     <div className={`flex flex-col gap-5 ${className}`}>
-      <Heading id={id} className="display-md max-w-[22ch] text-starlight">
+      <Heading id={id} className={titleClass}>
         {title}
       </Heading>
-      {lede ? <p className="prose-pc">{lede}</p> : null}
+      {lede && lede.trim() ? <p className="prose-pc">{lede}</p> : null}
     </div>
   );
 }

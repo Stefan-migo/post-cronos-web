@@ -3,6 +3,8 @@
 import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { PostCronosLogotype } from "@/components/brand/post-cronos-logotype";
+import { HERO_PARTNERS } from "@/components/hero/hero-partners";
+import { ScrollCue } from "@/components/hero/scroll-cue";
 import { StarSky } from "@/components/hero/star-sky";
 
 /**
@@ -14,16 +16,6 @@ const MAX_REPULSION_X = 40;
 const MAX_REPULSION_Y = 26;
 const REPULSION_EASING = 0.035;
 
-/**
- * Partner marks, sized by optical weight rather than by a shared height: the
- * Cabustra lockup is a dense stacked mark, the Hora French signature is airy
- * script, so matching their heights would make Cabustra read twice as heavy.
- */
-const PARTNERS = [
-  { src: "/brand/cabustra.svg", label: "Cabustra Entertainment", height: "h-16" },
-  { src: "/brand/hora-french.svg", label: "Hora French", height: "h-10" },
-] as const;
-
 function clamp(value: number, limit: number): number {
   return Math.max(-limit, Math.min(limit, value));
 }
@@ -31,20 +23,19 @@ function clamp(value: number, limit: number): number {
 /**
  * The hero: the star sky, the flat isotype blown up until only its upper half
  * fits in the frame, the helmet anchored bottom-left and the official logotype
- * top-right.
+ * centred against the screen width.
  *
- * Geometry is measured from the desktop reference: the logotype is 50rem wide,
- * sits 7rem down and bleeds 12rem past the container's right gutter; the helmet
- * is 25rem wide. Both values scale down with the viewport through `clamp`, so a
- * narrower desktop never pushes the wordmark off screen.
+ * The helmet shifts slightly left without clipping its roots; its height and
+ * the logotype scale with the viewport through `clamp`, so a narrower desktop
+ * never pushes the wordmark off screen.
  *
  * The entrance is choreographed in `globals.css` (curtain, sky, isotype,
  * glyphs, helmet, partners), each element with its own timing.
  *
  * There is no headline, subtitle or call to action, so the `<h1>` stays as
  * screen-reader-only text: the page keeps its accessible name and its SEO
- * heading without putting copy on the artwork. Nothing in here is a link, so a
- * click on the artwork does nothing.
+ * heading without putting copy on the artwork. The partner marks link out to
+ * their official sites and the scroll cue jumps to the presentation.
  */
 export function HeroScene({
   tagline,
@@ -198,17 +189,18 @@ export function HeroScene({
       </h1>
 
       <div className="container-pc relative z-10 flex flex-1 flex-col pb-8 pt-10 md:pb-12 md:pt-14">
-        {/* 3. official logotype, top-right, bleeding past the right gutter.
-            On desktop its height is bounded by the viewport (15vh, up to 8.75rem
-            = 50rem of width at 5.7:1), and the 7rem offset eases off on short
-            screens, so the hero keeps fitting the fold on a 768px-tall laptop. */}
-        <div className="mt-6 flex justify-center md:-mr-[clamp(0rem,10vw,12rem)] md:mt-[clamp(1.5rem,12vh,7rem)] md:justify-end">
+        {/* 3. official logotype, centred against the screen width. On desktop
+            its height is bounded by the viewport (15vh, up to 8.75rem = 50rem
+            of width at 5.7:1), and the 7rem offset eases off on short screens,
+            so the hero keeps fitting the fold on a 768px-tall laptop. */}
+        <div className="mt-6 flex justify-center md:mt-[clamp(1.5rem,12vh,7rem)]">
           <PostCronosLogotype className="pc-logotype h-auto w-[min(72vw,17rem)] text-starlight md:h-[clamp(4.5rem,15vh,8.75rem)] md:w-auto" />
         </div>
 
-        {/* 4. helmet bottom-left, against the partners bottom-right */}
-        <div className="mt-auto flex flex-col items-center gap-10 pt-10 md:flex-row md:items-end md:justify-between md:gap-8 md:pt-0">
-          <div className="pc-hero-helmet">
+        {/* 4. helmet bottom-left, against the partners bottom-right. The row
+            wraps on narrower desktop widths so the two groups never overlap. */}
+        <div className="mt-auto flex flex-col items-center gap-10 pt-10 md:flex-row md:flex-wrap md:items-end md:justify-between md:gap-8 md:pt-0">
+          <div className="pc-hero-helmet md:-ml-[clamp(0rem,2vw,2rem)]">
             <div ref={helmetRef} className="w-[min(50vw,12rem)] md:w-auto">
               <div className="animate-bob">
                 <Image
@@ -228,22 +220,36 @@ export function HeroScene({
             </div>
           </div>
 
-          <ul className="pc-hero-partners flex items-center gap-8 md:gap-12">
-            {PARTNERS.map((partner) => (
+          <ul className="pc-hero-partners flex flex-wrap items-center justify-center gap-4 sm:gap-6 md:ml-auto md:gap-10">
+            {HERO_PARTNERS.map((partner) => (
               <li key={partner.src}>
-                <img
-                  src={partner.src}
-                  alt={partner.label}
-                  draggable={false}
-                  className={`w-auto opacity-75 transition-opacity hover:opacity-100 ${partner.height}`}
-                />
+                <a
+                  href={partner.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={partner.label}
+                  className="inline-flex items-center rounded-sm opacity-75 transition-opacity hover:opacity-100 focus-visible:opacity-100"
+                >
+                  <img
+                    src={partner.src}
+                    alt={partner.label}
+                    draggable={false}
+                    className={`w-auto ${partner.height}`}
+                  />
+                </a>
               </li>
             ))}
           </ul>
         </div>
       </div>
 
-      {/* 5. the curtain the whole scene is revealed from */}
+      {/* 5. scroll cue, in flow at the bottom so it never covers the helmet or
+          the partner marks on mobile or short viewports. */}
+      <div className="relative z-10 flex justify-center pb-5 md:pb-6">
+        <ScrollCue />
+      </div>
+
+      {/* 6. the curtain the whole scene is revealed from */}
       <div aria-hidden="true" className="pc-hero-curtain pointer-events-none absolute inset-0 z-20 bg-void opacity-0" />
     </section>
   );

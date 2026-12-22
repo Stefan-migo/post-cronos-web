@@ -128,6 +128,10 @@
     font-size: clamp(1.9rem, 4vw, 3rem);
   }
 
+  .display-sm {
+    font-size: clamp(1.65rem, 2.8vw, 2.25rem);
+  }
+
   .prose-pc {
     max-width: 42rem;
     font-size: 1.0625rem;
@@ -207,6 +211,18 @@
   }
 }
 
+@keyframes pc-scroll-cue {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translateY(6px);
+    opacity: 1;
+  }
+}
+
 @keyframes pc-beam-breathe {
   0%,
   100% {
@@ -241,6 +257,10 @@
     animation: pc-bob 13s ease-in-out infinite;
   }
 
+  .animate-scroll-cue {
+    animation: pc-scroll-cue 3s ease-in-out infinite;
+  }
+
   .animate-beam {
     animation: pc-beam-breathe 9s ease-in-out infinite;
   }
@@ -252,7 +272,8 @@
   .animate-drift-slow,
   .animate-drift-slower,
   .animate-bob,
-  .animate-beam {
+  .animate-beam,
+  .animate-scroll-cue {
     animation: none !important;
   }
 }
