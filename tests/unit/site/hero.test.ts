@@ -18,7 +18,7 @@ const EXPECTED_PARTNERS = [
   {
     src: "/brand/museo-evita-blanco.svg",
     label: "Museo Evita Palacio Ferreyra",
-    href: "https://cultura.cba.gov.ar/museo-superior-de-bellas-artes-evita-palacio-ferreyra/",
+    href: undefined,
   },
 ] as const;
 
@@ -30,11 +30,16 @@ describe("hero partners", () => {
     ).toEqual(EXPECTED_PARTNERS);
   });
 
-  it("only links to official https destinations", () => {
+  it("only links partners that have an official https destination and leaves the museum unlinked", () => {
     for (const partner of HERO_PARTNERS) {
-      expect(partner.href.startsWith("https://")).toBe(true);
+      if (partner.href !== undefined) {
+        expect(partner.href.startsWith("https://")).toBe(true);
+      }
       expect(partner.label.trim().length).toBeGreaterThan(0);
     }
+    const museum = HERO_PARTNERS.find((partner) => partner.label.startsWith("Museo Evita"));
+    expect(museum?.href).toBeUndefined();
+    expect(HERO_PARTNERS.filter((partner) => partner.href !== undefined)).toHaveLength(2);
   });
 });
 

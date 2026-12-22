@@ -221,24 +221,35 @@ export function HeroScene({
           </div>
 
           <ul className="pc-hero-partners flex flex-wrap items-center justify-center gap-4 sm:gap-6 md:ml-auto md:gap-10">
-            {HERO_PARTNERS.map((partner) => (
-              <li key={partner.src}>
-                <a
-                  href={partner.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={partner.label}
-                  className="inline-flex items-center rounded-sm opacity-75 transition-opacity hover:opacity-100 focus-visible:opacity-100"
-                >
-                  <img
-                    src={partner.src}
-                    alt={partner.label}
-                    draggable={false}
-                    className={`w-auto ${partner.height}`}
-                  />
-                </a>
-              </li>
-            ))}
+            {HERO_PARTNERS.map((partner) => {
+              const mark = (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={partner.src}
+                  alt={partner.label}
+                  draggable={false}
+                  className={`w-auto ${partner.height}`}
+                />
+              );
+
+              return (
+                <li key={partner.src}>
+                  {partner.href ? (
+                    <a
+                      href={partner.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={partner.label}
+                      className="inline-flex items-center rounded-sm opacity-75 transition-opacity hover:opacity-100 focus-visible:opacity-100"
+                    >
+                      {mark}
+                    </a>
+                  ) : (
+                    <span className="inline-flex items-center opacity-75">{mark}</span>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         </div>
       </div>

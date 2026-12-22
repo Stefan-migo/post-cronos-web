@@ -68,8 +68,17 @@ describe("footer constants", () => {
     expect(HANDCODE_URL).toBe("https://handcode.handcode-site.workers.dev/");
   });
 
-  it("lists the three institutional partners by name", () => {
-    expect([...INSTITUTIONAL_PARTNERS]).toEqual(["Cabustra", "Hora French", "Museo Evita"]);
+  it("lists the three institutional partners as marks with their names and logo sources", () => {
+    expect(INSTITUTIONAL_PARTNERS.map((partner) => partner.name)).toEqual([
+      "Cabustra",
+      "Hora French",
+      "Museo Evita",
+    ]);
+    expect(INSTITUTIONAL_PARTNERS.map((partner) => partner.src)).toEqual([
+      "/brand/cabustra.svg",
+      "/brand/hora-french.svg",
+      "/brand/museo-evita-blanco.svg",
+    ]);
   });
 });
 

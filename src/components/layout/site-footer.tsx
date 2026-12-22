@@ -148,10 +148,19 @@ export async function SiteFooter() {
             </p>
             <ul
               aria-label="Colaboradores institucionales"
-              className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1"
+              className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2"
             >
-              {INSTITUTIONAL_PARTNERS.map((name) => (
-                <li key={name}>{name}</li>
+              {INSTITUTIONAL_PARTNERS.map((partner) => (
+                <li key={partner.name} className="inline-flex items-center">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={partner.src}
+                    alt={partner.name}
+                    loading="lazy"
+                    decoding="async"
+                    className={`w-auto ${partner.height}`}
+                  />
+                </li>
               ))}
             </ul>
           </div>

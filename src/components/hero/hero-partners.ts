@@ -4,13 +4,13 @@
  * signature is airy script and the Museo Evita crest is nearly square, so
  * matching their heights would make one of them read heavier than the others.
  *
- * Every destination is an official, verified site; the labels are the
- * accessible names of the links.
+ * Partners with an official verified site are links; a partner without one is
+ * shown as a plain mark (no invented destination). The label names the mark.
  */
 export interface HeroPartner {
   src: string;
   label: string;
-  href: string;
+  href?: string;
   height: string;
 }
 
@@ -30,7 +30,6 @@ export const HERO_PARTNERS: readonly HeroPartner[] = [
   {
     src: "/brand/museo-evita-blanco.svg",
     label: "Museo Evita Palacio Ferreyra",
-    href: "https://cultura.cba.gov.ar/museo-superior-de-bellas-artes-evita-palacio-ferreyra/",
     height: "h-14 md:h-24",
   },
 ];
