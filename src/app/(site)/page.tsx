@@ -7,8 +7,10 @@ import { AccordionGallery } from "@/components/gallery/accordion-gallery";
 import { HeroScene } from "@/components/hero/hero-scene";
 import { EditionCards } from "@/components/newsletter/edition-cards";
 import { SubscribeForm } from "@/components/newsletter/subscribe-form";
+import { InstagramLink } from "@/components/ui/instagram-link";
 import { Reveal } from "@/components/ui/reveal";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { instagramHref } from "@/lib/footer";
 import { absoluteUrl, contactTopics, isHttps } from "@/lib/navigation";
 import { roomDisplayNumber } from "@/lib/rooms";
 
@@ -51,6 +53,7 @@ export default async function HomePage() {
     provider.getSiteSettings(),
   ]);
 
+  const instagramUrl = instagramHref(settings.content);
   const projectParagraphs = paragraphs(project.content.description);
   const journeyParagraphs = paragraphs(home.content.journeyIntro);
   const journeyImageUrl = project.content.journeyImageUrl;
@@ -387,6 +390,14 @@ export default async function HomePage() {
               </a>
               .
             </p>
+            {instagramUrl ? (
+              <p className="mt-4 text-sm text-muted">
+                <InstagramLink
+                  url={instagramUrl}
+                  className="link-underline text-starlight"
+                />
+              </p>
+            ) : null}
           </div>
           <ContactForm topics={contactTopics} fallbackEmail={settings.content.contactEmail} />
         </div>
