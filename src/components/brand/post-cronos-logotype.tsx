@@ -12,7 +12,13 @@
 const VIEW_BOX = "0 0 465.656 81.716";
 const GROUP_TRANSFORM = "translate(7.908 7.908) scale(1)";
 
-const glyphs = [
+type Glyph =
+  | { t: "path"; d: string }
+  | { t: "polygon"; d: string }
+  | { t: "polyline"; d: string }
+  | { t: "rect"; x: string; y: string; w: string; h: string };
+
+const glyphs: readonly Glyph[] = [
       { t: "path", d: "M42.85,1.86c1.8,0,1.82.56,1.82.56C35.3,28.56,10,28.84,10,28.84v32.15H.36S.08,2.14.36,1.72c0,0,40.68.14,42.49.14ZM10.37,10.4l.07,7.43s8.88.97,16.8-7.22l-16.86-.21Z" },
       { t: "path", d: "M61.03,1.93l.21,10.48s-4.86.56-7.91,6.52c-3.05,5.97-2.43,10.13-2.43,10.13l-8.26.28s-1.32-5.97,1.32-11.66c2.64-5.69,8.12-14.51,17.07-15.75Z" },
       { t: "path", d: "M61.03,1.93l.21,10.48s-4.86.56-7.91,6.52c-3.05,5.97-2.43,10.13-2.43,10.13l-8.26.28s-1.32-5.97,1.32-11.66c2.64-5.69,8.12-14.51,17.07-15.75Z" },
@@ -47,12 +53,42 @@ const glyphs = [
       { t: "path", d: "M342.85,59.96l-8.38.36.36-58.69s13.39-.68,26,13.02l-.13-5.43,8.21.13-.32,51.05s-9.31,0-9.18-.19,3.02-31.7-16.68-44.8l.14,44.56Z" },
       { t: "path", d: "M362.2,8.08c.18-.09,5.45.18,5.51.09s-.24-1.5-.51-2.4c0,0,1.98.21,2.31-1.17s-1.98-3.32-3.14-3.77-2.72-.57-4.67,1.2c-1.95,1.77-2.13,2.78-.81,3.38s1.83.48,1.83.48c0,0,.12.69-.12,1.11s-.39,1.08-.39,1.08Z" },
       { t: "polygon", d: "307.25 21.62 304.34 29.32 310.08 29.32 307.25 21.62" },
+      { t: "polyline", d: "304.38 30.01 307.21 37.71 310.12 30.01" },
+      { t: "rect", x: "393.15", y: "23.89", w: "4.31", h: "5.8" },
+      { t: "rect", x: "393.19", y: "30.46", w: "4.31", h: "5.67" },
       { t: "path", d: "M440.48,27.86c-.21,0-3.43-.64-3.72-4.57s2.65-2,2.95-1.52,1.18,2.2,1.2,4.02.04,1.89.04,1.89l-.47.19ZM437.43,21.84s-.61,1.56.62,3.6,2.36,1.74,2.35,1.7.21-1.53-.21-2.98-.75-2.22-1.56-2.61-1.07-.11-1.21.28Z" },
       { t: "path", d: "M437.04,21.47c.02,1.81.04,1.89.04,1.89" },
       { t: "path", d: "M441.02,27.54c.17-.13,3.16-1.49,5.69,1.53,2.53,3.02-.98,3.17-1.5,2.96s-2.24-1.1-3.32-2.55c-1.08-1.45-1.13-1.51-1.13-1.51l.27-.43ZM447.01,30.64s-.41-1.62-2.61-2.55c-2.2-.93-2.93-.03-2.9,0s.73,1.36,1.91,2.29c1.18.93,1.9,1.36,2.79,1.2.88-.16.93-.53.82-.94Z" },
       { t: "path", d: "M441.57,26.48s-.09-1.93,1.56-3.49,4.2-.85,5.09-1.51,1.18-.94,1.18-.94c0,0,.47.24,0,.52s-.42.9-2.59,1.32c-2.17.42-2.4,0-3.68,1.37s-1.1,2.81-1.46,3.02-.09-.28-.09-.28Z" },
       { t: "path", d: "M439.45,28.38s-3.68-.36-6.2,1.71c-2.52,2.07-2.54,3.7-3.37,4.89s-2.33,1.52-2.35,1.59-.26.31.33.12c.59-.19,1.85-.45,2.49-1.57.64-1.12,1-2.92,3.01-4.51,2.02-1.59,3.49-1.73,4.51-1.85,1.02-.12,1.66-.02,1.9-.24s-.33-.14-.33-.14Z" },
-] as const;
+];
+
+function renderGlyph(glyph: Glyph, index: number) {
+  const shared = {
+    className: "pc-glyph",
+    style: { "--i": index } as React.CSSProperties,
+  };
+
+  switch (glyph.t) {
+    case "path":
+      return <path key={index} d={glyph.d} {...shared} />;
+    case "polygon":
+      return <polygon key={index} points={glyph.d} {...shared} />;
+    case "polyline":
+      return <polyline key={index} points={glyph.d} {...shared} />;
+    case "rect":
+      return (
+        <rect
+          key={index}
+          x={glyph.x}
+          y={glyph.y}
+          width={glyph.w}
+          height={glyph.h}
+          {...shared}
+        />
+      );
+  }
+}
 
 export function PostCronosLogotype({
   className,
@@ -74,25 +110,7 @@ export function PostCronosLogotype({
       focusable="false"
     >
       <title>{title}</title>
-      <g transform={GROUP_TRANSFORM}>
-        {glyphs.map((glyph, index) =>
-          glyph.t === "path" ? (
-            <path
-              key={index}
-              d={glyph.d}
-              className="pc-glyph"
-              style={{ "--i": index } as React.CSSProperties}
-            />
-          ) : (
-            <polygon
-              key={index}
-              points={glyph.d}
-              className="pc-glyph"
-              style={{ "--i": index } as React.CSSProperties}
-            />
-          ),
-        )}
-      </g>
+      <g transform={GROUP_TRANSFORM}>{glyphs.map(renderGlyph)}</g>
     </svg>
   );
 }
