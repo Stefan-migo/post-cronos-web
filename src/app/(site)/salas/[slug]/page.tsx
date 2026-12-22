@@ -15,7 +15,8 @@ import { resolveRoomProcessCopy, roomDisplayNumber } from "@/lib/rooms";
  *
  * The process photographs are not copied into the page: they are the existing
  * `process-photos` collection, selected by the optional `roomSlug` on the
- * document and rendered by the existing gallery, which owns the empty state.
+ * document and rendered by the room process block (S5), which owns the
+ * 0/1/many presentation and never restores a retired empty message.
  */
 export const revalidate = 300;
 export const dynamicParams = true;
