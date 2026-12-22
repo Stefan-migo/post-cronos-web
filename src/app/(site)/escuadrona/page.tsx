@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { getContentProvider } from "@/content";
-import { PLACEHOLDERS } from "@/content/seeds/provenance";
 import { ArtistFeature } from "@/components/gallery/artist-feature";
 import { ProcessGallery } from "@/components/gallery/process-gallery";
 import { TeamMasonry } from "@/components/team/team-masonry";
-import { PendingNote } from "@/components/ui/pending-note";
+import { cardMembers } from "@/components/team/visible-team";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { absoluteUrl } from "@/lib/navigation";
 
@@ -40,11 +39,11 @@ export default async function EscuadronaPage() {
     provider.getSiteSettings(),
   ]);
 
-  const pendingMembers = team.filter((member) => member.id in PLACEHOLDERS).length;
-  const pendingMessage =
-    pendingMembers > 0
-      ? `${pendingMembers} de ${team.length} tarjetas muestran el rol confirmado por la ficha técnica, pero todavía no tienen statement ni retrato aprobados. Los nombres y roles provienen del dossier; no se agregaron personas.`
-      : undefined;
+  const cards = cardMembers(team);
+  const eyebrow = page.content.eyebrow.trim();
+  const intro = page.content.intro.trim();
+  const hasEyebrow = eyebrow.length > 0;
+  const teamGridTitle = page.content.teamGridTitle.trim();
 
   return (
     <>
@@ -64,9 +63,15 @@ export default async function EscuadronaPage() {
           </>
         ) : null}
         <div className="container-pc">
-          <p className="eyebrow">{page.content.eyebrow}</p>
-          <h1 className="display-xl mt-6 max-w-[14ch] text-starlight">{page.content.heading}</h1>
-          <p className="prose-pc mt-8 text-lg">{page.content.intro}</p>
+          <div className={hasEyebrow ? "" : "mx-auto flex max-w-3xl flex-col items-center text-center"}>
+            {hasEyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
+            <h1 className={`display-xl max-w-[14ch] text-starlight${hasEyebrow ? " mt-6" : ""}`}>
+              {page.content.heading}
+            </h1>
+            {intro ? (
+              <p className={`prose-pc mt-8 text-lg${hasEyebrow ? "" : " text-center"}`}>{intro}</p>
+            ) : null}
+          </div>
         </div>
       </section>
 
@@ -78,31 +83,26 @@ export default async function EscuadronaPage() {
 
       <section className="bg-void py-20 md:py-28">
         <div className="container-pc">
-          <SectionHeading title={page.content.teamGridTitle} />
-
-          {team.length > 0 ? (
-            <div className="mt-12">
-              <TeamMasonry members={team} />
-            </div>
-          ) : (
-            <p className="prose-pc mt-10">
-              La nómina todavía no está publicada. Cuando esté aprobada, cada integrante aparece acá.
-            </p>
-          )}
-
-          <PendingNote className="mt-10 max-w-2xl" message={pendingMessage} label="Contenido pendiente" />
+          {cards.length > 0 ? (
+            <>
+              {teamGridTitle ? <SectionHeading title={teamGridTitle} /> : null}
+              <div className={teamGridTitle ? "mt-12" : ""}>
+                <TeamMasonry members={cards} />
+              </div>
+            </>
+          ) : null}
         </div>
       </section>
 
-      {/* The gallery owns its own section heading so the 0 / 1 / many states
-          stay consistent; wrapping it again would duplicate the title. */}
-      <section className="border-t border-line/60 bg-night">
-        <ProcessGallery
-          photos={photos}
-          title={settings.content.processTitle}
-          subtitle={settings.content.processSubtitle}
-        />
-      </section>
+      {photos.length > 0 ? (
+        <section className="border-t border-line/60 bg-night">
+          <ProcessGallery
+            photos={photos}
+            title={settings.content.processTitle}
+            subtitle={settings.content.processSubtitle}
+          />
+        </section>
+      ) : null}
 
       <section className="border-t border-line/60 bg-void py-20 md:py-28">
         <div className="container-pc">

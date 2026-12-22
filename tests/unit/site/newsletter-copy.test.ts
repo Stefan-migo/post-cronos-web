@@ -5,7 +5,9 @@ import {
   DEFAULT_ARCHIVE_EMPTY_TITLE,
   DEFAULT_EDITION_READ_LABEL,
   DEFAULT_NEWSLETTER_HERO_IMAGE,
+  DEFAULT_SUBSCRIBE_SUCCESS_MESSAGE,
   formatArchiveCount,
+  resolveSubscribeSuccessMessage,
 } from "@/lib/newsletter-copy";
 
 describe("newsletter copy defaults", () => {
@@ -17,6 +19,25 @@ describe("newsletter copy defaults", () => {
       "Todavía no hay ediciones públicas. Cada edición aparece acá después de su envío por correo y de su liberación pública; mientras tanto no existe una URL que la exponga.",
     );
     expect(DEFAULT_EDITION_READ_LABEL).toBe("Leer edición");
+    expect(DEFAULT_SUBSCRIBE_SUCCESS_MESSAGE).toBe(
+      "Tu suscripción ha sido confirmada, recibirás novedades de Post-Cronos en tu correo.",
+    );
+  });
+});
+
+describe("subscribe success message", () => {
+  it("falls back to the shared default when Sanity has no value yet", () => {
+    expect(resolveSubscribeSuccessMessage(undefined)).toBe(
+      "Tu suscripción ha sido confirmada, recibirás novedades de Post-Cronos en tu correo.",
+    );
+    expect(resolveSubscribeSuccessMessage("")).toBe(DEFAULT_SUBSCRIBE_SUCCESS_MESSAGE);
+    expect(resolveSubscribeSuccessMessage("   \n\t ")).toBe(DEFAULT_SUBSCRIBE_SUCCESS_MESSAGE);
+  });
+
+  it("uses the Sanity value when it is non-blank, trimmed", () => {
+    expect(resolveSubscribeSuccessMessage("  Gracias por sumarte.  ")).toBe(
+      "Gracias por sumarte.",
+    );
   });
 });
 

@@ -15,8 +15,12 @@ export const siteSettingsSeed: SiteSettings = {
     contactEmail: "info@postcronos.com",
     websiteUrl: "https://www.postcronos.com",
     processTitle: "Proceso",
+    processSubtitle: "",
     roomNumberLabel: "Sala",
     footerCredit: "Una muestra de Hora French. Una producción de Cabustra Entertainment.",
+    subscribeSuccessMessage:
+      "Tu suscripción ha sido confirmada, recibirás novedades de Post-Cronos en tu correo.",
+    sponsors: [],
     teamSeoTitle: "Escuadrona — Post-Cronos",
     newsletterSeoTitle: "Newsletter — Post-Cronos",
     teamSeoDescription:

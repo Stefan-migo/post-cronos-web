@@ -1,8 +1,9 @@
 "use client";
 
 import { useId, useRef, useState, type FormEvent } from "react";
+import { resolveSubscribeSuccessMessage } from "@/lib/newsletter-copy";
 
-type Status = "idle" | "submitting" | "check_email" | "rate_limited" | "not_configured" | "error";
+type Status = "idle" | "submitting" | "subscribed" | "rate_limited" | "not_configured" | "error";
 
 type Tone = "dark" | "light";
 
@@ -53,19 +54,21 @@ interface Response {
 /**
  * Subscription form.
  *
- * It never claims success. The server answers `check_email` only after a
- * confirmation message was handed to the provider; when the provider is not
- * configured it answers `not_configured` and this form says so, with the contact
- * address as the way out.
+ * A valid submission becomes an active subscription immediately: the server
+ * answers `subscribed` once the record is stored (and reports welcome delivery
+ * separately), `not_configured` when the provider is missing, and the form
+ * shows the shared success message for the active state.
  */
 export function SubscribeForm({
   source,
   fallbackEmail,
+  successMessage,
   compact = false,
   tone = "dark",
 }: {
   source: string;
   fallbackEmail?: string;
+  successMessage?: string;
   compact?: boolean;
   tone?: Tone;
 }) {
@@ -97,8 +100,8 @@ export function SubscribeForm({
       });
       const result = (await response.json()) as Response;
 
-      if (result.status === "check_email") {
-        setStatus("check_email");
+      if (result.status === "subscribed") {
+        setStatus("subscribed");
         setEmail("");
         setConsent(false);
         return;
@@ -127,21 +130,20 @@ export function SubscribeForm({
   }
 
   const message =
-    status === "check_email"
-      ? "Revisá tu correo: te enviamos un enlace para confirmar la suscripción. Hasta que lo confirmes, no vas a recibir las ediciones."
-      : status === "rate_limited"
-        ? `Hubo demasiados intentos. Probá de nuevo en ${retryAfter ?? 1} segundos.`
-        : status === "not_configured"
-          ? "La suscripción todavía no está habilitada: falta configurar el servicio de envío. No se registró ningún dato."
-          : status === "error"
-            ? "No pudimos procesar la solicitud. Revisá tu conexión e intentá otra vez."
-            : "";
+    status === "rate_limited"
+      ? `Hubo demasiados intentos. Probá de nuevo en ${retryAfter ?? 1} segundos.`
+      : status === "not_configured"
+        ? "La suscripción todavía no está habilitada: falta configurar el servicio de envío. No se registró ningún dato."
+        : status === "error"
+          ? "No pudimos procesar la solicitud. Revisá tu conexión e intentá otra vez."
+          : "";
 
-  if (status === "check_email") {
+  if (status === "subscribed") {
+    const successText = resolveSubscribeSuccessMessage(successMessage);
     return (
-      <div className={styles.card}>
-        <p className={styles.cardEyebrow}>Suscripción iniciada</p>
-        <p className={styles.cardText}>{message}</p>
+      <div className={styles.card} role="status">
+        <p className={styles.cardEyebrow}>Suscripción confirmada</p>
+        <p className={styles.cardText}>{successText}</p>
       </div>
     );
   }

@@ -44,6 +44,21 @@
   background: var(--team-field);
 }
 
+/* Full-bleed scrim: reaches the lateral and bottom edges of the photo and fades
+   upward, concentrated in the lower portion so faces stay visible. */
+.scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--color-void) 96%, transparent) 0%,
+    color-mix(in srgb, var(--color-void) 88%, transparent) 30%,
+    color-mix(in srgb, var(--color-void) 55%, transparent) 52%,
+    transparent 78%
+  );
+}
+
 @media (prefers-reduced-motion: reduce) {
   .reveal {
     opacity: 1;

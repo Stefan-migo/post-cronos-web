@@ -1,4 +1,4 @@
-import { defineField, defineType } from "sanity";
+import { defineArrayMember, defineField, defineType } from "sanity";
 
 export const siteSettings = defineType({
   name: "siteSettings",
@@ -8,8 +8,10 @@ export const siteSettings = defineType({
     { name: "general", title: "General" },
     { name: "contacto", title: "Contacto y redes" },
     { name: "proceso", title: "Sección Proceso" },
+    { name: "newsletter", title: "Newsletter" },
     { name: "seo", title: "SEO" },
     { name: "pie", title: "Pie de página" },
+    { name: "sponsors", title: "Sponsors" },
   ],
   fields: [
     defineField({
@@ -102,6 +104,73 @@ export const siteSettings = defineType({
       rows: 3,
       group: "seo",
       validation: (Rule) => Rule.required().max(180),
+    }),
+    defineField({
+      name: "subscribeSuccessMessage",
+      title: "Mensaje de suscripción confirmada",
+      type: "text",
+      rows: 3,
+      description:
+        "Mensaje compartido por los formularios del newsletter al confirmar una suscripción. Puede quedar vacío.",
+      group: "newsletter",
+      validation: (Rule) => Rule.max(300),
+    }),
+    defineField({
+      name: "sponsors",
+      title: "Sponsors",
+      type: "array",
+      description:
+        "Logos de sponsors para la franja del pie de página. El orden se define con la posición (menor primero); si queda vacío, la franja no se muestra.",
+      group: "sponsors",
+      of: [
+        defineArrayMember({
+          type: "object",
+          name: "sponsor",
+          title: "Sponsor",
+          fields: [
+            defineField({
+              name: "name",
+              title: "Nombre",
+              type: "string",
+              validation: (Rule) => Rule.required().max(100),
+            }),
+            defineField({
+              name: "logo",
+              title: "Logo",
+              type: "image",
+              options: { hotspot: true },
+              validation: (Rule) => Rule.required().assetRequired(),
+            }),
+            defineField({
+              name: "logoAlt",
+              title: "Texto alternativo del logo",
+              type: "string",
+              validation: (Rule) => Rule.max(240),
+            }),
+            defineField({
+              name: "url",
+              title: "Sitio web",
+              type: "url",
+              description: "URL completa del sitio del sponsor (https). Opcional.",
+              validation: (Rule) => Rule.uri({ scheme: ["https"] }),
+            }),
+            defineField({
+              name: "position",
+              title: "Posición",
+              type: "number",
+              description: "Orden en que aparece el sponsor (menor primero).",
+              validation: (Rule) => Rule.required().integer().min(0),
+            }),
+            defineField({
+              name: "visible",
+              title: "Visible",
+              type: "boolean",
+              initialValue: true,
+            }),
+          ],
+        }),
+      ],
+      validation: (Rule) => Rule.max(12),
     }),
   ],
 });

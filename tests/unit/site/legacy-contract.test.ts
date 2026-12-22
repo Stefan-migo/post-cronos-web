@@ -32,7 +32,7 @@ describe("legacy documents without the new optional fields", () => {
     expect("archiveCountTemplate" in parsed).toBe(false);
   });
 
-  it("still parses a project without subtitle", () => {
+  it("still parses a project without subtitle and normalizes it to an empty string", () => {
     const parsed = projectContentSchema.parse({
       title: "Post-Cronos",
       description: "Un laboratorio social sobre el tiempo.",
@@ -40,6 +40,6 @@ describe("legacy documents without the new optional fields", () => {
       dateCaption: "Fecha",
     });
     expect(parsed.title).toBe("Post-Cronos");
-    expect("subtitle" in parsed).toBe(false);
+    expect(parsed.subtitle).toBe("");
   });
 });

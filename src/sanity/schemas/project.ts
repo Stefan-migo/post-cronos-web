@@ -16,7 +16,7 @@ export const project = defineType({
       title: "Título",
       type: "string",
       group: "contenido",
-      validation: (Rule) => Rule.required().max(120),
+      validation: (Rule) => Rule.max(120),
     }),
     defineField({
       name: "subtitle",
@@ -32,7 +32,7 @@ export const project = defineType({
       type: "text",
       rows: 6,
       group: "contenido",
-      validation: (Rule) => Rule.required().max(2000),
+      validation: (Rule) => Rule.max(2000),
     }),
     defineField({
       name: "venue",
@@ -46,7 +46,7 @@ export const project = defineType({
       title: "Etiqueta de la sede",
       type: "string",
       group: "fechaSede",
-      validation: (Rule) => Rule.required().max(60),
+      validation: (Rule) => Rule.max(60),
     }),
     defineField({
       name: "dateLabel",
@@ -60,7 +60,7 @@ export const project = defineType({
       title: "Etiqueta de la fecha",
       type: "string",
       group: "fechaSede",
-      validation: (Rule) => Rule.required().max(60),
+      validation: (Rule) => Rule.max(60),
     }),
     defineField({
       name: "visitInfo",

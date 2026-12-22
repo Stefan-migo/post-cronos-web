@@ -16,7 +16,7 @@ export const artist = defineType({
       title: "Biografía",
       type: "text",
       rows: 8,
-      validation: (Rule) => Rule.required().max(1800),
+      validation: (Rule) => Rule.max(1800),
     }),
     defineField({
       name: "image",

@@ -5,6 +5,7 @@ import { room } from "@/sanity/schemas/room";
 import { escuadronaPage } from "@/sanity/schemas/escuadrona-page";
 import { newsletterPage } from "@/sanity/schemas/newsletter-page";
 import { siteSettings } from "@/sanity/schemas/site-settings";
+import { teamMember } from "@/sanity/schemas/team-member";
 import { buildStructure, type StubNode } from "./structure-stub";
 import { createSanityContentProvider } from "@/content/providers/sanity";
 import { newsletterPageSeed } from "@/content/seeds/newsletter-page";
@@ -36,8 +37,8 @@ const EXPECTED: Record<string, { groups: [string, string][]; fields: string[] }>
     fields: ["heading", "intro", "note", "heroImage", "heroImageAlt", "archiveTitle", "archiveCountTemplate", "archiveEmptyTitle", "archiveEmptyBody", "editionBackLabel", "editionContinueLabel", "editionClosingNote", "editionManagePrompt", "editionManageLabel", "editionReadLabel"],
   },
   siteSettings: {
-    groups: [["general", "General"], ["contacto", "Contacto y redes"], ["proceso", "Sección Proceso"], ["seo", "SEO"], ["pie", "Pie de página"]],
-    fields: ["title", "contactEmail", "instagramUrl", "websiteUrl", "footerCredit", "processTitle", "processSubtitle", "roomNumberLabel", "teamSeoTitle", "newsletterSeoTitle", "teamSeoDescription", "newsletterSeoDescription"],
+    groups: [["general", "General"], ["contacto", "Contacto y redes"], ["proceso", "Sección Proceso"], ["newsletter", "Newsletter"], ["seo", "SEO"], ["pie", "Pie de página"], ["sponsors", "Sponsors"]],
+    fields: ["title", "contactEmail", "instagramUrl", "websiteUrl", "footerCredit", "processTitle", "processSubtitle", "roomNumberLabel", "teamSeoTitle", "newsletterSeoTitle", "teamSeoDescription", "newsletterSeoDescription", "subscribeSuccessMessage", "sponsors"],
   },
 };
 
@@ -64,11 +65,22 @@ describe("S1/S2 — schema groups and field assignment", () => {
       [room, "processEmptyMessage"], [newsletterPage, "heroImage"], [newsletterPage, "heroImageAlt"],
       [newsletterPage, "archiveCountTemplate"], [newsletterPage, "archiveEmptyTitle"],
       [newsletterPage, "archiveEmptyBody"], [newsletterPage, "editionReadLabel"],
+      [teamMember, "statement"], [escuadronaPage, "eyebrow"], [escuadronaPage, "intro"],
+      [siteSettings, "subscribeSuccessMessage"], [siteSettings, "sponsors"],
     ] as [Schema, string][]) {
       const field = find(schema, name);
       expect(typeof field.title === "string" && field.title.length > 0, name).toBe(true);
       expect(typeof field.description === "string" && field.description.length > 0, name).toBe(true);
     }
+  });
+
+  it("explains in Spanish that clearable editorial fields hide or stop their element", () => {
+    const find = (schema: Schema, name: string) => (schema.fields ?? []).find((f) => f.name === name)!;
+    expect(find(teamMember as Schema, "statement").description).toMatch(/deja de girar/i);
+    expect(find(escuadronaPage as Schema, "eyebrow").description).toMatch(/no se muestra/i);
+    expect(find(escuadronaPage as Schema, "intro").description).toMatch(/no se muestra/i);
+    expect(find(room as Schema, "processSubtitle").description).toMatch(/no se reemplaza/i);
+    expect(find(room as Schema, "processEmptyMessage").description).toMatch(/no se muestra/i);
   });
 
   it("assigns roomNumberLabel to the general group", () => {
@@ -96,9 +108,9 @@ describe("S4/S6/S7 — seed invariants and GROQ null tolerance", () => {
   it("keeps room numbers 01/02/03 without per-room process overrides", () => {
     expect(roomSeeds.map((r) => r.content.number)).toEqual(["01", "02", "03"]);
     for (const roomSeed of roomSeeds) {
-      expect(roomSeed.content.processTitle).toBeUndefined();
-      expect(roomSeed.content.processSubtitle).toBeUndefined();
-      expect(roomSeed.content.processEmptyMessage).toBeUndefined();
+      expect(roomSeed.content.processTitle).toBe("");
+      expect(roomSeed.content.processSubtitle).toBe("");
+      expect(roomSeed.content.processEmptyMessage).toBe("");
     }
   });
 
@@ -129,14 +141,15 @@ describe("S4/S6/S7 — seed invariants and GROQ null tolerance", () => {
     const provider = createSanityContentProvider({ projectId: "p", dataset: "d", apiVersion: "2026-12-01", fetchImpl });
 
     const projectDoc = await provider.getProject();
-    expect("subtitle" in projectDoc.content).toBe(false);
+    expect(projectDoc.content.subtitle).toBe("");
     const page = await provider.getNewsletterPage();
     for (const key of ["heroImageUrl", "heroImageAlt", "archiveCountTemplate", "archiveEmptyTitle", "archiveEmptyBody", "editionReadLabel"]) {
       expect(key in page.content, key).toBe(false);
     }
     const rooms = await provider.listRooms();
-    for (const key of ["number", "processTitle", "processSubtitle", "processEmptyMessage"]) {
-      expect(key in rooms[0]!.content, key).toBe(false);
+    expect("number" in rooms[0]!.content).toBe(false);
+    for (const key of ["processTitle", "processSubtitle", "processEmptyMessage"]) {
+      expect(rooms[0]!.content[key as "processTitle" | "processSubtitle" | "processEmptyMessage"]).toBe("");
     }
     expect(queries[0]).toContain("subtitle");
     expect(queries[1]).toContain('"heroImageUrl": heroImage.asset->url');

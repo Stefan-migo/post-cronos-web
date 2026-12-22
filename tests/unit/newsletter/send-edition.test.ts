@@ -258,7 +258,11 @@ describe("newsletter edition send", () => {
       expect(entry.body.subject).toBe(BASE_EDITION.title);
       expect(String(entry.body.html)).toContain("Párrafo de prueba");
       expect(String(entry.body.text)).toContain("Elemento de lista");
-      expect(String(entry.body.html)).toContain("https://post-cronos.test/newsletter/edicion-prueba");
+      expect(String(entry.body.html)).toContain("Ir a la web");
+      expect(String(entry.body.html)).toContain('href="https://post-cronos.test/"');
+      expect(String(entry.body.html)).not.toContain("/newsletter/edicion-prueba");
+      expect(String(entry.body.text)).toContain("Ir a la web: https://post-cronos.test/");
+      expect(String(entry.body.text)).not.toContain("/newsletter/edicion-prueba");
       expect(String(entry.body.text)).toContain(
         "https://post-cronos.test/api/newsletter/unsubscribe?token=",
       );

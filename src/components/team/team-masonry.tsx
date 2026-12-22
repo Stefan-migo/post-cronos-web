@@ -17,7 +17,7 @@ export function TeamMasonry({ members }: { members: TeamDocument[] }) {
   }, [openId]);
 
   return (
-    <div className="columns-1 gap-5 sm:columns-2 lg:columns-3">
+    <div className="grid grid-cols-1 items-start gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {members.map((member, index) => (
         <TeamCard
           key={member.id}

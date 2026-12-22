@@ -8,6 +8,7 @@ import {
 import { homeSeed } from "@/content/seeds/home";
 import { newsletterPageSeed } from "@/content/seeds/newsletter-page";
 import { roomSeeds } from "@/content/seeds/rooms";
+import { siteSettingsSeed } from "@/content/seeds/site-settings";
 import { ContentContractError, ContentUnavailableError } from "@/content/types";
 
 function jsonResponse(body: unknown, status = 200): Response {
@@ -136,6 +137,65 @@ describe("sanity provider — newsletterPage singleton", () => {
     expect(query).toContain("archiveEmptyTitle");
     expect(query).toContain("archiveEmptyBody");
     expect(query).toContain("editionReadLabel");
+  });
+});
+
+describe("sanity provider — siteSettings singleton", () => {
+  it("projects the shared success message and sponsors while keeping explicit empty strings", async () => {
+    const { provider, calls } = providerWith(() => ({
+      _id: "site-settings",
+      _updatedAt: "2026-12-01T10:00:00.000Z",
+      content: {
+        ...siteSettingsSeed.content,
+        processSubtitle: "",
+        subscribeSuccessMessage:
+          "Tu suscripción ha sido confirmada, recibirás novedades de Post-Cronos en tu correo.",
+        sponsors: [
+          {
+            name: "Sponsor ejemplo",
+            logoUrl: "https://cdn.sanity.io/images/project/production/sponsor.png",
+            logoAlt: "",
+            url: "https://sponsor.example.com",
+            position: 1,
+            visible: true,
+          },
+        ],
+      },
+    }));
+
+    const settings = await provider.getSiteSettings();
+
+    expect(settings.content.processSubtitle).toBe("");
+    expect(settings.content.subscribeSuccessMessage).toBe(
+      "Tu suscripción ha sido confirmada, recibirás novedades de Post-Cronos en tu correo.",
+    );
+    expect(settings.content.sponsors).toEqual([
+      {
+        name: "Sponsor ejemplo",
+        logoUrl: "https://cdn.sanity.io/images/project/production/sponsor.png",
+        logoAlt: "",
+        url: "https://sponsor.example.com",
+        position: 1,
+        visible: true,
+      },
+    ]);
+
+    const query = calls[0]!.url.searchParams.get("query") ?? "";
+    expect(query).toContain("subscribeSuccessMessage");
+    expect(query).toContain(
+      '"sponsors": sponsors[]{ name, "logoUrl": logo.asset->url, logoAlt, url, position, visible }',
+    );
+  });
+
+  it("defaults absent sponsors to an empty list and preserves the saved message", async () => {
+    const { provider } = providerWith(() => ({
+      _id: "site-settings",
+      _updatedAt: "2026-12-01T10:00:00.000Z",
+      content: { ...siteSettingsSeed.content, sponsors: null, subscribeSuccessMessage: "" },
+    }));
+    const settings = await provider.getSiteSettings();
+    expect(settings.content.sponsors).toEqual([]);
+    expect(settings.content.subscribeSuccessMessage).toBe("");
   });
 });
 
@@ -437,5 +497,12 @@ describe("toDocumentId and stripNulls", () => {
       array: ["a", { keep: true }],
     });
     expect(Array.isArray(stripNulls([null, { drop: null }]))).toBe(true);
+  });
+
+  it("keeps explicit empty strings while dropping null and undefined", () => {
+    expect(stripNulls({ keep: "", blank: "   ", drop: null, omitted: undefined })).toEqual({
+      keep: "",
+      blank: "   ",
+    });
   });
 });

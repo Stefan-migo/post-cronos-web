@@ -10,10 +10,10 @@ export const newsletterPageSeed: NewsletterPageDocument = {
   schemaVersion: 1,
   publishedAt: null,
   content: {
-    heading: "Cartas desde 2060",
+    heading: "Suscribite a nuestro newsletter",
     intro:
-      "Una carta desde 2060. Suscribite para recibir las ediciones del newsletter: avances de la muestra, el proceso de la Escuadrona y las preguntas que abre cada sala.",
-    note: "La suscripción se confirma por correo. Hasta que confirmes el enlace, no recibís ninguna edición. El acceso con Google no es necesario y no otorga ningún permiso editorial.",
+      "Viví de cerca el proceso de la Escuadrona y enterate de novedades y avances de la muestra.",
+    note: "No hace falta confirmar ningún enlace: tu suscripción queda activa al instante. Podés darte de baja cuando quieras desde cualquier correo o desde Gestión de suscripción.",
     heroImageUrl: "/newsletter/cartas-desde-2060.webp",
     archiveTitle: "Archivo",
     archiveCountTemplate: "{count} ediciones públicas",

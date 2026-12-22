@@ -9,7 +9,7 @@ export const processPhoto = defineType({
       name: "title",
       title: "Título",
       type: "string",
-      validation: (Rule) => Rule.required().max(120),
+      validation: (Rule) => Rule.max(120),
     }),
     defineField({
       name: "image",
@@ -34,7 +34,7 @@ export const processPhoto = defineType({
       name: "credit",
       title: "Crédito",
       type: "string",
-      validation: (Rule) => Rule.required().max(160),
+      validation: (Rule) => Rule.max(160),
     }),
     defineField({
       name: "room",
