@@ -15,6 +15,7 @@ interface SupabaseRow {
   confirmed_at: string | null;
   unsubscribed_at: string | null;
   bounced_at: string | null;
+  welcome_sent_at: string | null;
   source: string;
 }
 
@@ -29,10 +30,15 @@ export function readSupabaseConfiguration(env: NodeJS.ProcessEnv = process.env):
   return url && secretKey ? { url: url.replace(/\/+$/, ""), serviceRoleKey: secretKey } : null;
 }
 
+export interface SupabaseSubscriberStore extends SubscriberStore {
+  claim(record: SubscriberRecord): Promise<SubscriberRecord | null>;
+  markWelcomeSent(email: string, requestedAt: string, sentAt: string): Promise<void>;
+}
+
 export function createSupabaseSubscriberStore(
   configuration: SupabaseConfiguration,
   fetchImpl: typeof fetch = fetch,
-): SubscriberStore {
+): SupabaseSubscriberStore {
   const baseUrl = configuration.url.replace(/\/+$/, "");
   const headers = {
     apikey: configuration.serviceRoleKey,
@@ -40,7 +46,7 @@ export function createSupabaseSubscriberStore(
     "content-type": "application/json",
   };
 
-  async function request(operation: "get" | "put" | "list", url: string, init: RequestInit): Promise<Response> {
+  async function request(operation: "get" | "put" | "claim" | "mark_welcome" | "list", url: string, init: RequestInit): Promise<Response> {
     let response: Response;
     try {
       response = await fetchImpl(url, { ...init, signal: AbortSignal.timeout(8000) });
@@ -49,6 +55,36 @@ export function createSupabaseSubscriberStore(
     }
     if (!response.ok) throw new Error(`Supabase subscriber ${operation} failed (${response.status}).`);
     return response;
+  }
+
+  async function readRows(response: Response, operation: "claim"): Promise<unknown[]> {
+    if (response.status === 204) return [];
+    const text = await response.text();
+    if (!text.trim()) return [];
+    try {
+      const parsed = JSON.parse(text) as unknown;
+      if (!Array.isArray(parsed)) {
+        throw new Error(`Supabase subscriber ${operation} failed (invalid JSON response).`);
+      }
+      return parsed;
+    } catch {
+      throw new Error(`Supabase subscriber ${operation} failed (invalid JSON response).`);
+    }
+  }
+
+  function rowBody(record: SubscriberRecord) {
+    return {
+      email: record.email,
+      status: record.status,
+      consent_text: record.consentText,
+      consent_version: record.consentVersion,
+      requested_at: record.requestedAt,
+      confirmed_at: record.confirmedAt ?? null,
+      unsubscribed_at: record.unsubscribedAt ?? null,
+      bounced_at: record.bouncedAt ?? null,
+      welcome_sent_at: record.welcomeSentAt ?? null,
+      source: record.source,
+    };
   }
 
   return {
@@ -73,6 +109,7 @@ export function createSupabaseSubscriberStore(
         ...(row.confirmed_at ? { confirmedAt: new Date(row.confirmed_at).toISOString() } : {}),
         ...(row.unsubscribed_at ? { unsubscribedAt: new Date(row.unsubscribed_at).toISOString() } : {}),
         ...(row.bounced_at ? { bouncedAt: new Date(row.bounced_at).toISOString() } : {}),
+        ...(row.welcome_sent_at ? { welcomeSentAt: new Date(row.welcome_sent_at).toISOString() } : {}),
       };
       return result;
     },
@@ -82,17 +119,38 @@ export function createSupabaseSubscriberStore(
       await request("put", `${baseUrl}/rest/v1/newsletter_subscribers?${query}`, {
         method: "POST",
         headers: { ...headers, Prefer: "resolution=merge-duplicates,return=minimal" },
-        body: JSON.stringify({
-          email: record.email,
-          status: record.status,
-          consent_text: record.consentText,
-          consent_version: record.consentVersion,
-          requested_at: record.requestedAt,
-          confirmed_at: record.confirmedAt ?? null,
-          unsubscribed_at: record.unsubscribedAt ?? null,
-          bounced_at: record.bouncedAt ?? null,
-          source: record.source,
-        }),
+        body: JSON.stringify(rowBody(record)),
+      });
+    },
+    async claim(record) {
+      const insertQuery = new URLSearchParams({ on_conflict: "email" });
+      const inserted = await request("claim", `${baseUrl}/rest/v1/newsletter_subscribers?${insertQuery}`, {
+        method: "POST",
+        headers: { ...headers, Prefer: "resolution=ignore-duplicates,return=representation" },
+        body: JSON.stringify(rowBody(record)),
+      });
+      if ((await readRows(inserted, "claim")).length > 0) return record;
+
+      const reactivateQuery = new URLSearchParams({
+        email: `eq.${record.email}`,
+        status: "in.(pending,unsubscribed)",
+      });
+      const updated = await request("claim", `${baseUrl}/rest/v1/newsletter_subscribers?${reactivateQuery}`, {
+        method: "PATCH",
+        headers: { ...headers, Prefer: "return=representation" },
+        body: JSON.stringify(rowBody(record)),
+      });
+      return (await readRows(updated, "claim")).length > 0 ? record : null;
+    },
+    async markWelcomeSent(email, requestedAt, sentAt) {
+      const query = new URLSearchParams({
+        email: `eq.${email}`,
+        requested_at: `eq.${requestedAt}`,
+      });
+      await request("mark_welcome", `${baseUrl}/rest/v1/newsletter_subscribers?${query}`, {
+        method: "PATCH",
+        headers: { ...headers, Prefer: "return=minimal" },
+        body: JSON.stringify({ welcome_sent_at: sentAt }),
       });
     },
     async listConfirmed() {

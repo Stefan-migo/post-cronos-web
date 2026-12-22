@@ -15,12 +15,22 @@ export interface SubscriberRecord {
   confirmedAt?: string;
   unsubscribedAt?: string;
   bouncedAt?: string;
+  /** When the single welcome email was accepted; null/absent means it may still need delivery. */
+  welcomeSentAt?: string;
   source: string;
 }
 
 export interface SubscriberStore {
   get(email: string): Promise<SubscriberRecord | null>;
   put(record: SubscriberRecord): Promise<void>;
+  /**
+   * Atomically claims a direct subscription: inserts a new active address or
+   * reactivates a pending/unsubscribed one. Returns the stored record only for
+   * the request that won, and null for an already active or suppressed address.
+   */
+  claim?(record: SubscriberRecord): Promise<SubscriberRecord | null>;
+  /** Records a successful welcome delivery without touching status changes made concurrently. */
+  markWelcomeSent?(email: string, requestedAt: string, sentAt: string): Promise<void>;
   /** Every subscriber with status `confirmed`, normalized addresses only. */
   listConfirmed(): Promise<{ email: string }[]>;
 }
@@ -95,6 +105,33 @@ class FileSubscriberStore implements SubscriberStore {
     this.queue = this.queue.then(async () => {
       const data = await this.read();
       data.subscribers[record.email] = record;
+      await this.write(data);
+    });
+    await this.queue;
+  }
+
+  async claim(record: SubscriberRecord): Promise<SubscriberRecord | null> {
+    let won: SubscriberRecord | null = null;
+    this.queue = this.queue.then(async () => {
+      const data = await this.read();
+      const existing = data.subscribers[record.email];
+      if (existing && existing.status !== "pending" && existing.status !== "unsubscribed") {
+        return;
+      }
+      data.subscribers[record.email] = record;
+      await this.write(data);
+      won = record;
+    });
+    await this.queue;
+    return won;
+  }
+
+  async markWelcomeSent(email: string, requestedAt: string, sentAt: string): Promise<void> {
+    this.queue = this.queue.then(async () => {
+      const data = await this.read();
+      const existing = data.subscribers[email];
+      if (!existing || existing.requestedAt !== requestedAt) return;
+      data.subscribers[email] = { ...existing, welcomeSentAt: sentAt };
       await this.write(data);
     });
     await this.queue;

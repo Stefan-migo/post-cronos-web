@@ -5,7 +5,7 @@ import { ManageSubscriptionForm } from "@/components/newsletter/manage-subscript
 
 export const metadata: Metadata = {
   title: "Gestionar suscripción",
-  description: "Confirmar la suscripción, pedir la baja o entender el estado de tu correo en Post-Cronos.",
+  description: "Gestionar la suscripción, pedir la baja o entender el estado de tu correo en Post-Cronos.",
   robots: { index: false, follow: true },
 };
 
@@ -45,7 +45,7 @@ const ESTADOS: Record<string, { tone: "ok" | "warn" | "error"; title: string; bo
   "no-encontrado": {
     tone: "warn",
     title: "No encontramos esa suscripción",
-    body: "Ese correo no figura en el registro. Si nunca confirmaste el enlace, la suscripción no llegó a activarse.",
+    body: "Ese correo no figura en el registro. Si tenías una suscripción pendiente de confirmar, el enlace no llegó a usarse.",
   },
   "no-configurado": {
     tone: "warn",

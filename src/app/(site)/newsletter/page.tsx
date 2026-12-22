@@ -56,12 +56,18 @@ export default async function NewsletterPage() {
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-void/65" />
         <div className="container-pc grid gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-20">
           <div>
-            <SectionHeading title={page.content.heading} />
+            <SectionHeading title={page.content.heading} size="compact" />
             <p className="prose-pc mt-6">{page.content.intro}</p>
           </div>
           <div className="lg:pt-6">
-            <SubscribeForm source="newsletter-page" fallbackEmail={settings.content.contactEmail} />
-            <p className="mt-6 text-xs leading-relaxed text-starlight/70">{page.content.note}</p>
+            <SubscribeForm
+              source="newsletter-page"
+              fallbackEmail={settings.content.contactEmail}
+              successMessage={settings.content.subscribeSuccessMessage}
+            />
+            {page.content.note.trim() ? (
+              <p className="mt-6 text-xs leading-relaxed text-starlight/70">{page.content.note}</p>
+            ) : null}
           </div>
         </div>
       </section>

@@ -335,6 +335,7 @@ export default async function HomePage() {
               <SubscribeForm
                 source="landing"
                 fallbackEmail={settings.content.contactEmail}
+                successMessage={settings.content.subscribeSuccessMessage}
                 tone="light"
               />
             </div>
