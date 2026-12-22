@@ -15,7 +15,7 @@ const ESTADOS: Record<string, { tone: "ok" | "warn" | "error"; title: string; bo
   confirmado: {
     tone: "ok",
     title: "Suscripción confirmada",
-    body: "Listo: tu correo quedó confirmado y vas a recibir las próximas ediciones del newsletter.",
+    body: "Tu suscripción ha sido confirmada, recibirás novedades de Post-Cronos en tu correo.",
   },
   "ya-confirmado": {
     tone: "ok",
@@ -73,6 +73,10 @@ export default async function ManageSubscriptionPage({
   const { estado } = await searchParams;
   const settings = (await getContentProvider().getSiteSettings()).content;
   const known = estado ? ESTADOS[estado] : undefined;
+  const statusBody =
+    estado === "confirmado" && known
+      ? settings.subscribeSuccessMessage?.trim() || known.body
+      : known?.body;
 
   return (
     <article className="bg-void pb-24 pt-28 md:pt-36">
@@ -92,7 +96,7 @@ export default async function ManageSubscriptionPage({
         {known ? (
           <div className={`mt-8 rounded-2xl border p-5 ${TONES[known.tone]}`} role="status">
             <p className="eyebrow text-starlight">{known.title}</p>
-            <p className="mt-2 text-sm leading-relaxed text-muted">{known.body}</p>
+            <p className="mt-2 text-sm leading-relaxed text-muted">{statusBody}</p>
           </div>
         ) : null}
 

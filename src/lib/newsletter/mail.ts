@@ -14,7 +14,7 @@ import {
   emailShell,
   escapeHtml,
   footerLinks,
-  normalizeOrigin,
+  resolveEmailOrigin,
 } from "@/lib/email/layout";
 
 function strong(value: string): string {
@@ -28,11 +28,9 @@ export function confirmationEmail(input: {
   origin: string;
 }): OutboundEmail {
   const { to, url, key } = input;
-  const origin = normalizeOrigin(input.origin);
+  const origin = resolveEmailOrigin(input.origin);
   const body = [
-    emailParagraph(
-      `Recibimos tu pedido para sumarte al newsletter de Post-Cronos. Confirmá tu correo para empezar a recibir ${strong("Cartas desde 2060")}, la publicación con avances del proyecto, fechas y relatos desde la Córdoba de 2060.`,
-    ),
+    emailParagraph("Confirmá la suscripción para recibir avances de la muestra y novedades."),
     `<p style="margin:0 0 28px;font-family:inherit;font-size:14px;line-height:1.7;color:${EMAIL_COLORS.muted};">El enlace vence en ${strong("7 días")}. Si no pediste este correo, podés ignorarlo: no vas a recibir nada más.</p>`,
   ].join("");
   const rows = [
@@ -48,10 +46,10 @@ export function confirmationEmail(input: {
   return {
     to,
     subject: "Confirmá tu suscripción a Post-Cronos",
-    text: `Para confirmar tu suscripción, abrí este enlace: ${url}\n\nPost-Cronos — Córdoba\nSi no pediste este correo, podés ignorarlo.`,
+    text: `Confirmá la suscripción para recibir avances de la muestra y novedades.\n\nPara confirmar tu suscripción, abrí este enlace: ${url}\nSi no pediste este correo, podés ignorarlo.`,
     html: emailShell({
       title: "Confirmá tu suscripción a Post-Cronos",
-      preheader: "Confirmá tu correo para empezar a recibir Cartas desde 2060.",
+      preheader: "Confirmá tu suscripción para recibir avances de la muestra y novedades.",
       rows,
     }),
     idempotencyKey: key,
@@ -65,20 +63,22 @@ export function welcomeEmail(input: {
   origin: string;
 }): OutboundEmail {
   const { to, unsubscribeUrl, key } = input;
-  const origin = normalizeOrigin(input.origin);
+  const origin = resolveEmailOrigin(input.origin);
   const archiveUrl = `${origin}/newsletter`;
   const manageUrl = `${origin}/suscripcion`;
+  const firstParagraph =
+    "Gracias por sumarte. Desde ahora vas a recibir las ediciones del newsletter: avances del proyecto, fechas de apertura y relatos de la Escuadrona.";
+  const secondParagraph = "Ya podés recorrer el archivo público en la web.";
   const content = [
-    emailParagraph("Gracias por sumarte. Desde ahora vas a recibir las ediciones del newsletter: avances del proyecto, fechas de apertura y relatos desde la Córdoba de 2060."),
-    emailParagraph("Mientras esperás la próxima edición, podés recorrer el archivo público en la web."),
+    emailParagraph(firstParagraph),
+    emailParagraph(secondParagraph),
   ].join("");
   const rows = [
     emailHeaderRow({ origin }),
-    emailSectionRow({ padding: "38px 32px 0", content: `${emailEyebrow("Suscripción confirmada")}${emailHeading("Ya estás en Post-Cronos")}${content}` }),
+    emailSectionRow({ padding: "38px 32px 0", content: `${emailEyebrow("Suscripción confirmada")}${emailHeading("Ya sos parte de Post-Cronos")}${content}` }),
     emailButtonRow({
       label: "Ver las ediciones",
       href: archiveUrl,
-      fallback: `También podés entrar en ${emailFallbackLink(archiveUrl)}`,
     }),
     emailSectionRow({
       padding: "0 32px 32px",
@@ -88,11 +88,11 @@ export function welcomeEmail(input: {
   ].join("\n");
   return {
     to,
-    subject: "Ya estás en Post-Cronos",
-    text: `Gracias por sumarte. El archivo público está en ${archiveUrl}. Para gestionar tu suscripción: ${manageUrl}. Para darte de baja: ${unsubscribeUrl}\n\nPost-Cronos — Córdoba`,
+    subject: "Ya sos parte de Post-Cronos",
+    text: `Ya sos parte de Post-Cronos\n\n${firstParagraph}\n\n${secondParagraph}\n\nArchivo público: ${archiveUrl}\n\nPara gestionar tu suscripción: ${manageUrl}. Para darte de baja: ${unsubscribeUrl}`,
     html: emailShell({
-      title: "Ya estás en Post-Cronos",
-      preheader: "Gracias por sumarte. Ya sos parte de Cartas desde 2060.",
+      title: "Ya sos parte de Post-Cronos",
+      preheader: "Ya sos parte de Post-Cronos. Ya podés recorrer el archivo público en la web.",
       rows,
     }),
     idempotencyKey: key,
@@ -106,13 +106,13 @@ export function alreadySubscribedEmail(input: {
   origin: string;
 }): OutboundEmail {
   const { to, unsubscribeUrl, key } = input;
-  const origin = normalizeOrigin(input.origin);
+  const origin = resolveEmailOrigin(input.origin);
   const manageUrl = `${origin}/suscripcion`;
   const rows = [
     emailHeaderRow({ origin }),
     emailSectionRow({
       padding: "38px 32px 0",
-      content: `${emailEyebrow("Suscripción al newsletter")}${emailHeading("Ya recibís Post-Cronos")}${emailParagraph("Tu dirección ya está suscripta a Cartas desde 2060. No hace falta que hagas nada más.")}`,
+      content: `${emailEyebrow("Suscripción al newsletter")}${emailHeading("Ya recibís Post-Cronos")}${emailParagraph("Tu dirección ya está suscripta al newsletter de Post-Cronos. No hace falta que hagas nada más.")}`,
     }),
     emailButtonRow({
       label: "Gestionar mi suscripción",
@@ -124,10 +124,10 @@ export function alreadySubscribedEmail(input: {
   return {
     to,
     subject: "Ya recibís Post-Cronos",
-    text: `Tu dirección ya está suscripta. Para gestionar tu suscripción: ${manageUrl}. Para darte de baja: ${unsubscribeUrl}\n\nPost-Cronos — Córdoba`,
+    text: `Tu dirección ya está suscripta al newsletter de Post-Cronos. No hace falta que hagas nada más.\n\nPara gestionar tu suscripción: ${manageUrl}. Para darte de baja: ${unsubscribeUrl}`,
     html: emailShell({
       title: "Ya recibís Post-Cronos",
-      preheader: "Tu dirección ya está suscripta a Cartas desde 2060.",
+      preheader: "Tu dirección ya está suscripta al newsletter de Post-Cronos.",
       rows,
     }),
     idempotencyKey: key,
@@ -141,7 +141,7 @@ export function unsubscribeLinkEmail(input: {
   origin: string;
 }): OutboundEmail {
   const { to, url, key } = input;
-  const origin = normalizeOrigin(input.origin);
+  const origin = resolveEmailOrigin(input.origin);
   const rows = [
     emailHeaderRow({ origin }),
     emailSectionRow({
@@ -158,7 +158,7 @@ export function unsubscribeLinkEmail(input: {
   return {
     to,
     subject: "Enlace para gestionar Post-Cronos",
-    text: `Para confirmar la baja, abrí este enlace: ${url}\n\nPost-Cronos — Córdoba`,
+    text: `Para confirmar la baja, abrí este enlace: ${url}`,
     html: emailShell({
       title: "Enlace para gestionar Post-Cronos",
       preheader: "Confirmá la baja de tu suscripción a Post-Cronos.",

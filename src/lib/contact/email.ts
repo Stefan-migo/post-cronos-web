@@ -9,7 +9,7 @@ import {
   emailSectionRow,
   emailShell,
   escapeHtml,
-  normalizeOrigin,
+  resolveEmailOrigin,
 } from "@/lib/email/layout";
 
 export interface ContactEmailInput {
@@ -34,7 +34,7 @@ function siteHost(origin: string): string {
 }
 
 export function renderContactEmailHtml(input: ContactEmailInput): string {
-  const origin = normalizeOrigin(input.origin);
+  const origin = resolveEmailOrigin(input.origin);
   const host = siteHost(origin);
   const emailHref = `mailto:${escapeHtml(input.email)}`;
   const fields = [
@@ -46,7 +46,7 @@ export function renderContactEmailHtml(input: ContactEmailInput): string {
   ].join("");
 
   const rows = [
-    emailHeaderRow({ origin, rightLabel: "Cartas desde 2060" }),
+    emailHeaderRow({ origin }),
     emailSectionRow({
       padding: "38px 32px 0",
       content: [

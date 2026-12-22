@@ -154,7 +154,7 @@ describe("newsletter backend", () => {
       source: "landing",
     });
     expect(mail.messages).toHaveLength(1);
-    expect(mail.messages[0]!.subject).toBe("Ya estás en Post-Cronos");
+    expect(mail.messages[0]!.subject).toBe("Ya sos parte de Post-Cronos");
     expect(mail.messages[0]!.idempotencyKey).toBe(welcomeKey("a@b.com", now.toISOString()));
     expect(store.records.get("a@b.com")!.status).not.toBe("pending");
   });
@@ -211,7 +211,7 @@ describe("newsletter backend", () => {
     expect([...store.records.values()]).toHaveLength(1);
     expect(store.records.get("a@b.com")!.status).toBe("confirmed");
     expect(mail.messages).toHaveLength(1);
-    expect(mail.messages[0]!.subject).toBe("Ya estás en Post-Cronos");
+    expect(mail.messages[0]!.subject).toBe("Ya sos parte de Post-Cronos");
   });
 
   it("reactivates an unsubscribed address with a fresh explicit request and one welcome", async () => {
@@ -272,7 +272,7 @@ describe("newsletter backend", () => {
     });
     expect(store.records.get("other@b.com")).toEqual({ ...pending, email: "other@b.com" });
     expect(mail.messages).toHaveLength(1);
-    expect(mail.messages[0]!.subject).toBe("Ya estás en Post-Cronos");
+    expect(mail.messages[0]!.subject).toBe("Ya sos parte de Post-Cronos");
   });
 
   it("never reactivates or emails bounced or complained suppressions", async () => {
@@ -322,7 +322,7 @@ describe("newsletter backend", () => {
     });
     expect(store.records.get("other@b.com")).toEqual({ ...pending, email: "other@b.com" });
     expect(mail.messages).toHaveLength(1);
-    expect(mail.messages[0]!.subject).toBe("Ya estás en Post-Cronos");
+    expect(mail.messages[0]!.subject).toBe("Ya sos parte de Post-Cronos");
     expect(mail.messages[0]!.idempotencyKey).toBe("post-cronos:welcome:old@b.com:confirmed");
 
     expect(await confirmSubscription({ token }, deps(store, mail))).toBe("already_confirmed");
@@ -370,8 +370,8 @@ describe("newsletter backend", () => {
     });
     expect(store.records.get("a@b.com")!.welcomeSentAt).toBe(now.toISOString());
     expect(mail.messages).toHaveLength(2);
-    expect(mail.messages[0]!.subject).toBe("Ya estás en Post-Cronos");
-    expect(mail.messages[1]!.subject).toBe("Ya estás en Post-Cronos");
+    expect(mail.messages[0]!.subject).toBe("Ya sos parte de Post-Cronos");
+    expect(mail.messages[1]!.subject).toBe("Ya sos parte de Post-Cronos");
     expect(mail.messages[0]!.idempotencyKey).toBe(mail.messages[1]!.idempotencyKey);
     expect(mail.messages[1]!.idempotencyKey).toBe(welcomeKey("a@b.com", now.toISOString()));
 
@@ -448,7 +448,7 @@ describe("POST /api/newsletter/subscribe", () => {
     expect(await response.json()).toEqual({ status: "subscribed" });
     const resendCalls = calls.filter((call) => call.url.includes("api.resend.com"));
     expect(resendCalls).toHaveLength(1);
-    expect(JSON.parse(String(resendCalls[0]!.init?.body))).toMatchObject({ subject: "Ya estás en Post-Cronos" });
+    expect(JSON.parse(String(resendCalls[0]!.init?.body))).toMatchObject({ subject: "Ya sos parte de Post-Cronos" });
     expect(new Headers(resendCalls[0]!.init?.headers).get("idempotency-key")).toMatch(
       /^post-cronos:welcome:a@b\.com:/,
     );

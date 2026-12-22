@@ -2,8 +2,6 @@ import type { NewsletterBlock, NewsletterDocument } from "@/content/types";
 import {
   EMAIL_COLORS,
   emailButtonRow,
-  emailEyebrow,
-  emailFallbackLink,
   emailFooterRow,
   emailHeaderRow,
   emailParagraph,
@@ -11,7 +9,7 @@ import {
   emailShell,
   escapeHtml,
   footerLinks,
-  normalizeOrigin,
+  resolveEmailOrigin,
 } from "@/lib/email/layout";
 
 function esc(value: string): string {
@@ -51,8 +49,9 @@ export function renderBlocksToText(blocks: NewsletterBlock[]): string {
 }
 
 export function renderNewsletterText(input: { edition: NewsletterDocument; origin: string; unsubscribeUrl: string }): string {
-  const { edition, origin, unsubscribeUrl } = input;
-  return `${edition.content.title}\n\n${edition.content.excerpt}\n\n${renderBlocksToText(edition.content.body)}\n\nLeer en navegador: ${origin}/newsletter/${edition.slug ?? edition.id}\n\nPost-Cronos — Córdoba\nPara dejar de recibir estos mensajes: ${unsubscribeUrl}`;
+  const { edition, unsubscribeUrl } = input;
+  const origin = resolveEmailOrigin(input.origin);
+  return `${edition.content.title}\n\n${edition.content.excerpt}\n\n${renderBlocksToText(edition.content.body)}\n\nIr a la web: ${origin}/\n\nGestionar mi suscripción: ${origin}/suscripcion\nPara dejar de recibir estos mensajes: ${unsubscribeUrl}`;
 }
 
 function renderBlock(block: NewsletterBlock): string {
@@ -92,13 +91,12 @@ function renderBlock(block: NewsletterBlock): string {
 
 export function renderNewsletterHtml(input: { edition: NewsletterDocument; origin: string; unsubscribeUrl: string }): string {
   const { edition, unsubscribeUrl } = input;
-  const origin = normalizeOrigin(input.origin);
-  const url = `${origin}/newsletter/${edition.slug ?? edition.id}`;
+  const origin = resolveEmailOrigin(input.origin);
   const coverUrl = edition.content.coverUrl?.trim();
   const title = edition.content.title;
 
   const rows: string[] = [
-    emailHeaderRow({ origin, rightLabel: "Cartas desde 2060" }),
+    emailHeaderRow({ origin }),
   ];
 
   if (coverUrl) {
@@ -115,7 +113,6 @@ export function renderNewsletterHtml(input: { edition: NewsletterDocument; origi
     emailSectionRow({
       padding: coverUrl ? "30px 32px 0" : "38px 32px 0",
       content: [
-        emailEyebrow("Edición · Newsletter"),
         `<h1 style="margin:0 0 18px;font-family:inherit;font-size:36px;line-height:1.02;font-weight:700;letter-spacing:-.01em;text-transform:uppercase;color:${EMAIL_COLORS.starlight};">${esc(title)}</h1>`,
         emailParagraph(`<span style="font-size:17px;line-height:1.7;">${esc(edition.content.excerpt)}</span>`),
       ].join(""),
@@ -125,9 +122,8 @@ export function renderNewsletterHtml(input: { edition: NewsletterDocument; origi
       content: edition.content.body.map(renderBlock).join("\n"),
     }),
     emailButtonRow({
-      label: "Leer en línea",
-      href: url,
-      fallback: `Leela en el navegador: ${emailFallbackLink(url)}`,
+      label: "Ir a la web",
+      href: `${origin}/`,
     }),
     emailFooterRow({ origin, linksHtml: footerLinks({ origin, unsubscribeUrl }) }),
   );

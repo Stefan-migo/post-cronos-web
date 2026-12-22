@@ -43,8 +43,9 @@ export default async function PrivacyPage() {
               </p>
               <p>
                 Usamos esos datos solo para enviarte las ediciones del newsletter de Post-Cronos. La
-                suscripción requiere doble confirmación: hasta que abras el enlace del correo de
-                confirmación, no recibís ninguna edición y la dirección queda en estado pendiente.
+                suscripción queda activa al enviar el formulario: no hace falta un paso adicional de
+                confirmación. Si tenías una suscripción pendiente de un envío anterior, se activa solo
+                cuando abrís el enlace de confirmación que recibiste.
               </p>
               <p>
                 Podés darte de baja en cualquier momento desde el enlace que aparece al pie de cada

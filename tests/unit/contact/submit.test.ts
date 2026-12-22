@@ -45,8 +45,27 @@ describe("contact submission", () => {
     expect(html).toContain("Hola equipo, escribo para coordinar una nota sobre la apertura de Post-Cronos.");
     expect(html).toContain("mailto:ada@example.com");
     expect(html).toContain("https://www.postcronos.com/brand/isotipo-blanco.png");
+    expect(html).toContain("https://www.postcronos.com/brand/logotipo-oficial-blanco.png");
     expect(html).toContain("https://www.postcronos.com/brand/hora-french.png");
     expect(html).toContain("https://www.postcronos.com/brand/cabustra.png");
+    expect(html).toContain("https://www.postcronos.com/brand/museo-evita-email.png");
+    expect(html).toMatch(
+      /<img src="https:\/\/www\.postcronos\.com\/brand\/museo-evita-email\.png" width="\d+" height="\d+" alt="Museo Evita Palacio Ferreyra"/,
+    );
+    expect(html).toContain('alt="Post-Cronos"');
+    for (const retired of [
+      "Cartas desde 2060",
+      "Córdoba · Argentina",
+      "Un futuro posible para Córdoba",
+      "Edición · Newsletter",
+      "Leer en línea",
+      "Leela en el navegador",
+      "Gestionar mi suscripción",
+      "Darte de baja",
+    ]) {
+      expect(html, `contact html contains ${retired}`).not.toContain(retired);
+    }
+    expect(html).not.toContain("/suscripcion");
     expect(html).not.toContain("<pre>");
   });
   it("limits to three submissions in the sliding window", async () => {
