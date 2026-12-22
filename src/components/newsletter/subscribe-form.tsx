@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useRef, useState, type FormEvent } from "react";
+import { resolveSubscribeSuccessMessage } from "@/lib/newsletter-copy";
 
 type Status = "idle" | "submitting" | "subscribed" | "rate_limited" | "not_configured" | "error";
 
@@ -138,11 +139,11 @@ export function SubscribeForm({
           : "";
 
   if (status === "subscribed") {
-    const successText = successMessage?.trim();
+    const successText = resolveSubscribeSuccessMessage(successMessage);
     return (
       <div className={styles.card} role="status">
         <p className={styles.cardEyebrow}>Suscripción confirmada</p>
-        {successText ? <p className={styles.cardText}>{successText}</p> : null}
+        <p className={styles.cardText}>{successText}</p>
       </div>
     );
   }

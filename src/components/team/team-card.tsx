@@ -47,6 +47,7 @@ export function TeamCard({
      carries from the retired landscape ratio falls back to the square card. */
   const heightRatio = cardAspectRatio(member.content.cardRatio);
   const name = member.content.name.trim();
+  const imageAlt = member.content.imageAlt?.trim() || name;
   const role = member.content.role.trim();
   const statement = member.content.statement.trim();
   const websiteUrl = member.content.websiteUrl?.trim();
@@ -85,7 +86,7 @@ export function TeamCard({
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={member.content.imageUrl}
-          alt={member.content.imageAlt ?? ""}
+          alt={imageAlt}
           width={member.content.imageWidth ?? 900}
           height={member.content.imageHeight ?? 1200}
           className="absolute inset-0 h-full w-full object-cover"

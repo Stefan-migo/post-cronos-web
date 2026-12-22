@@ -31,6 +31,6 @@ export const HERO_PARTNERS: readonly HeroPartner[] = [
     src: "/brand/museo-evita-blanco.svg",
     label: "Museo Evita Palacio Ferreyra",
     href: "https://cultura.cba.gov.ar/museo-superior-de-bellas-artes-evita-palacio-ferreyra/",
-    height: "h-11 md:h-16",
+    height: "h-14 md:h-24",
   },
 ];
