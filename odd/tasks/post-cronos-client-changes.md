@@ -40,18 +40,18 @@ adjunta del Museo Evita — Palacio Ferreyra.
 | ID | Spec | Route | Commit |
 |---|---|---|---|
 | T1 | S1 | PC-01 logotipo animado: geometría completa contra SVG oficial | f6efcf5 |
-| T2 | S2 | PC-01 pack Museo Evita (SVG/PNG variantes) | — |
-| T3 | S4 | PC-03 presentación y recorrido: layout, fondo acotado, alturas | — |
-| T4 | S3 | PC-02 hero: centro, casco, colaboradores, flecha scroll | — |
-| T5 | S5 | PC-04 salas: carrusel de proceso por sala | — |
-| T6 | S6 | PC-05 escuadrona: antetítulo, orden por filas, tarjetas, limpieza | — |
-| T7 | S7 | PC-06 Sanity: opcionales end-to-end + validación + escala tipográfica | en curso |
-| T8 | S8 | PC-07 newsletter: títulos, descripción, mensaje compartido | — |
-| T9 | S9 | PC-07B alta directa con una bienvenida | — |
-| T10 | S10 | PC-08 correos: cabecera, pie, textos, ediciones | — |
-| T11 | S11 | PC-08B entregabilidad: auditoría y ajustes de configuración | — |
-| T12 | S12 | PC-09 footer, contacto, Instagram, Handcode, sponsors | — |
-| T13 | S13, S14 | Verificación QA-01…QA-30 y entrega final | — |
+| T2 | S2 | PC-01 pack Museo Evita (SVG/PNG variantes) | 4061c05 |
+| T3 | S4 | PC-03 presentación y recorrido: layout, fondo acotado, alturas | a4c8e06 |
+| T4 | S3 | PC-02 hero: centro, casco, colaboradores, flecha scroll | a4c8e06 |
+| T5 | S5 | PC-04 salas: carrusel de proceso por sala | a2e0143 |
+| T6 | S6 | PC-05 escuadrona: antetítulo, orden por filas, tarjetas, limpieza | 1e5a462 |
+| T7 | S7 | PC-06 Sanity: opcionales end-to-end + validación + escala tipográfica | 32b13dd |
+| T8 | S8 | PC-07 newsletter: títulos, descripción, mensaje compartido | seeds T7; landing a4c8e06; página en T9 |
+| T9 | S9 | PC-07B alta directa con una bienvenida | c546f48 |
+| T10 | S10 | PC-08 correos: cabecera, pie, textos, ediciones | 8de0824 |
+| T11 | S11 | PC-08B entregabilidad: auditoría y ajustes de configuración | 584b356 |
+| T12 | S12 | PC-09 footer, contacto, Instagram, Handcode, sponsors | 56a636c |
+| T13 | S13, S14 | Verificación QA-01…QA-30 y entrega final | e1e08a1 + docs QA/guía editorial |
 
 ## Log
 
@@ -80,3 +80,12 @@ adjunta del Museo Evita — Palacio Ferreyra.
   - PC-08B: sin webhook de rebotes/quejas; SPF de `@` no incluye Resend; el envío depende de CNAME/SPF de subdominio y DKIM; DMARC aplicado (según `docs/SETUP-EXTERNAL-SERVICES.md`); auditar valores reales requiere acceso al dominio.
   - PC-09: el footer no muestra Instagram con icono ni enlaza Handcode (solo imagen); `instagramUrl` solo se consume en el footer; no existe asset ni URL de Handcode en código; no existe colección de sponsors; falta asset del Museo Evita.
 - **L4** — Plan de ejecución en unidades con superficies disjuntas: T7 (contrato PC-06 + copy PC-07 en seeds) primero; luego T2/T4/T3/T5/T6/T8/T9/T10/T11/T12 según dependencias (T2 bloqueado por el original del Museo Evita).
+- **L5** — Slice boundary: el commit de docs `d7c01bd` y el de contrato `32b13dd` incluyen el informe del cliente y el documento de feature; el código de cada unidad va en commits separados (T1 `f6efcf5`, T7 `32b13dd`).
+- **L6** — URLs oficiales verificadas por búsqueda web (2026-12-22): Cabustra `https://cabustra.com/`; Hora French `https://horafrench.com/`; Museo Superior de Bellas Artes Evita — Palacio Ferreyra `https://cultura.cba.gov.ar/museo-superior-de-bellas-artes-evita-palacio-ferreyra/` (Agencia Córdoba Cultura); Handcode `https://handcode.handcode-site.workers.dev/` (informe §13). Se usan solo estas; no se inventan otras.
+- **L7** — Decisiones de implementación: (a) campos editoriales "clearable" en Zod con default `""` — ausente o vacío se oculta, sin reponer seeds ni fallback global (el subtítulo global de proceso queda sin uso; `processTitle` conserva el fallback funcional); (b) `sponsors` vive como array en Site Settings (name, logo, logoAlt, url https opcional, position, visible) con default `[]`; (c) mensaje de éxito compartido editable en `siteSettings.subscribeSuccessMessage`; (d) pack Museo Evita generado desde el bitmap original extraído de la sesión (`tmp/evita-source.png`, 741×744); SVG son contenedores pixel-fieles con PNG embebido — el vector escalable oficial del cliente queda pendiente.
+- **L8** — Evidencia de commits por unidad: T1 `f6efcf5`, T2 `4061c05`, T5 `a2e0143`, T6 `1e5a462`, T7 `32b13dd`, T3/T4 `a4c8e06`. Suite tras T3/T4: 209/209 en 27 archivos, `tsc` 0. El launch gate (`tests/launch/launch-gate.test.ts`, config `check:launch`) reportó entradas `PLACEHOLDERS` preexistentes: se revisa en T13.
+- **L9** — T9 (`c546f48`): alta directa con bienvenida única; consentimiento `"2026-01"` alineado al checkbox; migración `20261222120000_newsletter_subscribers_welcome.sql` (columna `welcome_sent_at`); supresión para `bounced`/`complained`; `unsubscribed` se reactiva solo con nueva solicitud explícita; tokens históricos siguen confirmando; API devuelve `{status:"subscribed"}`. Suite: 225/225, `tsc` 0. Pendiente detectado: `/privacidad` seguía describiendo doble confirmación (va en T10).
+- **L10** — T10 (`8de0824`): identidad común de correos con URLs absolutas y alt; logotipo blanco PNG generado desde el SVG oficial (`public/brand/logotipo-oficial-blanco.png`, 1397×245); bienvenida "Ya sos parte de Post-Cronos" con párrafos exactos y acceso al archivo; confirmación histórica con texto nuevo y `/suscripcion` mostrando el resultado sin abrir el formulario; ediciones con único botón "Ir a la web" preservando List-Unsubscribe; `/privacidad` actualizada al alta directa. Suite: 228/228, `tsc` 0. Riesgo: `museo-evita-email.png` es tinta negra sobre transparente y se muestra sobre una tesela clara en el pie oscuro.
+- **L11** — T12 (`56a636c`) y T10/T11: footer recentrado con Instagram (icono + enlace accesible) en footer y contacto, patrocinadores condicionales desde `siteSettings.sponsors`, Handcode enlazado, tagline retirado; auditoría `docs/entregabilidad-newsletter.md`; T13: mensaje de éxito por defecto cuando Sanity no tiene el campo, `alt` de retrato con fallback al nombre, peso del sello Museo Evita (`h-14 md:h-24`), prueba de render del carrusel de salas.
+- **L12** — Verificación final (2026-12-22): `npx tsc --noEmit` 0; `npx vitest run` 245/245 (29 archivos); `npm run verify` (typecheck + test + build) exit 0; `npm run check:launch` 6/7 (placeholders preexistentes de `provenance.ts`). QA en vivo 1280×800 con `browser` sobre build de producción: hero centrado con 3 socios enlazados (Cabustra, Hora French, Museo Evita), flecha «Ir a la presentación → #muestra», secciones `#muestra`/`#recorrido`/`#contacto`, escuadrona con 16 tarjetas en grilla por filas y Hora French fuera de tarjetas, salas sin mensaje de construcción, newsletter con título compacto y consentimiento nuevo, footer sin sponsors (franja ausente) con Handcode enlazado y sin tagline. Evidencia completa en `docs/qa-matriz-post-cronos.md`; instrucciones editoriales en `docs/guia-editorial-post-cronos.md`.
+- **L13** — Hallazgos pendientes de terceros: (1) la `note` de `newsletterPage` en Sanity producción aún describe la doble confirmación; (2) `siteSettings.instagramUrl`, `subscribeSuccessMessage` y `sponsors` no existen todavía en producción (el sitio los muestra ausentes o con el mensaje por defecto); (3) 16 statements y el antetítulo «Ficha técnica» siguen publicados en Sanity; (4) hay una edición publicada «#2 Test Hello World»; (5) las salas no tienen fotos de proceso cargadas; (6) el vector oficial del Museo Evita queda pendiente (el SVG es contenedor pixel-fiel del mapa de bits); (7) verificación en anchos 375-1920 y correos reales en Gmail/Outlook queda pendiente por limitación del entorno y por requerir envío autorizado.
