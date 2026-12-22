@@ -61,14 +61,7 @@ export function ProcessGallery({ photos, title, subtitle }: ProcessGalleryProps)
   );
 
   if (count === 0) {
-    return (
-      <section className="container-pc py-16" aria-labelledby="process-title">
-        {heading}
-        <p className="mt-4 max-w-xl text-starlight">
-          La selección de fotografías todavía está siendo aprobada.
-        </p>
-      </section>
-    );
+    return null;
   }
 
   if (count === 1) {
@@ -86,10 +79,6 @@ export function ProcessGallery({ photos, title, subtitle }: ProcessGalleryProps)
             decoding="async"
             className="max-h-[72vh] w-full object-contain object-left"
           />
-          <figcaption className="mt-3 break-words text-sm text-starlight">
-            {photo.content.caption ? <span>{photo.content.caption} </span> : null}
-            <span>{photo.content.credit}</span>
-          </figcaption>
         </figure>
       </section>
     );
@@ -98,8 +87,6 @@ export function ProcessGallery({ photos, title, subtitle }: ProcessGalleryProps)
   const items = photos.map((photo) => ({
     src: photo.content.imageUrl,
     alt: photo.content.imageAlt,
-    title: photo.content.title,
-    subtitle: photo.content.credit,
   }));
 
   return (
@@ -117,6 +104,7 @@ export function ProcessGallery({ photos, title, subtitle }: ProcessGalleryProps)
             bend={FLEX.bend}
             cardHeight={FLEX.cardHeight}
             radius={FLEX.radius}
+            captions={false}
           />
         ) : null}
 
@@ -135,10 +123,6 @@ export function ProcessGallery({ photos, title, subtitle }: ProcessGalleryProps)
                       decoding="async"
                       className="aspect-[4/3] w-full object-cover"
                     />
-                    <figcaption className="mt-2 break-words text-sm text-starlight">
-                      <span className="eyebrow block">{photo.content.title}</span>
-                      <span className="mt-1 block text-xs text-muted">{photo.content.credit}</span>
-                    </figcaption>
                   </figure>
                 </li>
               ))}

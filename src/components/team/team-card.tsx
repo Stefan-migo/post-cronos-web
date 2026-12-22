@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import type { TeamDocument } from "@/content/types";
 import { cardAspectRatio } from "./card-ratio";
+import { hasBackContent } from "./visible-team";
 import styles from "./team-card.module.css";
 
 const fields = [
@@ -45,6 +46,13 @@ export function TeamCard({
   /* Two sizes only: portrait (3:4) and square (1:1). Anything the CMS still
      carries from the retired landscape ratio falls back to the square card. */
   const heightRatio = cardAspectRatio(member.content.cardRatio);
+  const name = member.content.name.trim();
+  const role = member.content.role.trim();
+  const statement = member.content.statement.trim();
+  const websiteUrl = member.content.websiteUrl?.trim();
+  const socialUrl = member.content.socialUrl?.trim();
+  const canFlip = hasBackContent(member);
+  const isOpen = canFlip && open;
 
   useEffect(() => {
     const element = revealRef.current;
@@ -68,64 +76,109 @@ export function TeamCard({
     "--team-field": fields[fieldIndex(member.id)],
   } as CSSProperties;
 
+  const frontClass =
+    "relative flex h-full w-full flex-col justify-between overflow-hidden rounded-sm border border-line bg-night p-5 text-left text-starlight";
+
+  const frontContent = (
+    <>
+      {member.content.imageUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={member.content.imageUrl}
+          alt={member.content.imageAlt ?? ""}
+          width={member.content.imageWidth ?? 900}
+          height={member.content.imageHeight ?? 1200}
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+      ) : (
+        <span aria-hidden="true" className={styles.field} />
+      )}
+      <span aria-hidden="true" className={styles.scrim} />
+      {!member.content.imageUrl ? (
+        <span aria-hidden="true" className="relative z-10 font-display text-[clamp(4rem,18vw,8rem)] leading-none text-starlight/90">
+          {initials(name)}
+        </span>
+      ) : null}
+      <span className="relative z-10 mt-auto flex w-full items-end justify-between gap-3">
+        <span className="min-w-0">
+          {role ? <span className="eyebrow block">{role}</span> : null}
+          {name ? (
+            <span className={`block break-words font-display text-2xl uppercase leading-tight${role ? " mt-2" : ""}`}>
+              {name}
+            </span>
+          ) : null}
+        </span>
+        {canFlip ? (
+          <span
+            aria-hidden="true"
+            className="flex h-11 w-11 shrink-0 items-center justify-center text-starlight"
+          >
+            <svg
+              aria-hidden="true"
+              focusable="false"
+              viewBox="0 0 24 24"
+              className="h-6 w-6"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+            >
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 11v5" />
+              <path d="M12 7.75v.5" />
+            </svg>
+          </span>
+        ) : null}
+      </span>
+    </>
+  );
+
   return (
     <article
       ref={revealRef}
-      className={`${styles.reveal} ${revealed ? styles.revealed : ""} mb-5 break-inside-avoid`}
+      className={`${styles.reveal} ${revealed ? styles.revealed : ""} min-w-0`}
       style={wrapperStyle}
     >
-      <div className={`${styles.card} ${open ? styles.open : ""}`} style={cardStyle}>
-        <div className={styles.faces}>
-          <button
-            type="button"
-            className={`${styles.face} ${styles.front} group relative flex h-full w-full flex-col justify-between overflow-hidden rounded-sm border border-line bg-night p-5 text-left text-starlight`}
-            aria-expanded={open}
-            aria-controls={backId}
-            onClick={onToggle}
-          >
-            {member.content.imageUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={member.content.imageUrl}
-                alt={member.content.imageAlt ?? ""}
-                width={member.content.imageWidth ?? 900}
-                height={member.content.imageHeight ?? 1200}
-                className="absolute inset-0 h-full w-full object-cover"
-              />
-            ) : (
-              <span aria-hidden="true" className={styles.field} />
-            )}
-            {!member.content.imageUrl ? (
-              <span aria-hidden="true" className="relative z-10 font-display text-[clamp(4rem,18vw,8rem)] leading-none text-starlight/90">
-                {initials(member.content.name)}
-              </span>
-            ) : null}
-            <span className="relative z-10 mt-auto block w-full bg-gradient-to-t from-void/95 via-void/65 to-transparent pt-16">
-              <span className="eyebrow block">{member.content.role}</span>
-              <span className="mt-2 block font-display text-2xl uppercase leading-tight">{member.content.name}</span>
-              <span className="mt-4 block text-xs text-muted">{open ? "Ver presentación" : "Descubrir"}</span>
-            </span>
-          </button>
+      <div className={`${styles.card} ${isOpen ? styles.open : ""}`} style={cardStyle}>
+        {canFlip ? (
+          <div className={styles.faces}>
+            <button
+              type="button"
+              className={`${styles.face} ${styles.front} ${frontClass} group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember`}
+              aria-expanded={isOpen}
+              aria-controls={backId}
+              aria-label={`Abrir presentación de ${name}`}
+              onClick={onToggle}
+            >
+              {frontContent}
+            </button>
 
-          <section
-            id={backId}
-            className={`${styles.face} ${styles.back} flex flex-col rounded-sm border border-line bg-dust p-5 text-starlight`}
-            aria-label={`Presentación de ${member.content.name}`}
-            aria-hidden={!open}
-            inert={!open}
-          >
-            <p className="eyebrow">{member.content.role}</p>
-            <h3 className="mt-3 text-2xl">{member.content.name}</h3>
-            <p className="mt-5 min-h-0 flex-1 overflow-y-auto break-words text-sm leading-relaxed text-muted [overflow-wrap:anywhere]">
-              {member.content.statement}
-            </p>
-            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-3 border-t border-line pt-4 text-sm">
-              {member.content.websiteUrl ? <a className="link-underline" href={member.content.websiteUrl} target="_blank" rel="noreferrer">Sitio web</a> : null}
-              {member.content.socialUrl ? <a className="link-underline" href={member.content.socialUrl} target="_blank" rel="noreferrer">Red social</a> : null}
-              <button type="button" className="ml-auto text-ember underline underline-offset-4" onClick={onToggle}>Cerrar</button>
-            </div>
-          </section>
-        </div>
+            <section
+              id={backId}
+              className={`${styles.face} ${styles.back} flex flex-col rounded-sm border border-line bg-dust p-5 text-starlight`}
+              aria-label={`Presentación de ${name}`}
+              aria-hidden={!isOpen}
+              inert={!isOpen}
+            >
+              {role ? <p className="eyebrow">{role}</p> : null}
+              {name ? <h3 className={`text-2xl${role ? " mt-3" : ""}`}>{name}</h3> : null}
+              {statement ? (
+                <p className="mt-5 min-h-0 flex-1 overflow-y-auto break-words text-sm leading-relaxed text-muted [overflow-wrap:anywhere]">
+                  {statement}
+                </p>
+              ) : (
+                <div aria-hidden="true" className="flex-1" />
+              )}
+              <div className="mt-4 flex flex-wrap gap-x-5 gap-y-3 border-t border-line pt-4 text-sm">
+                {websiteUrl ? <a className="link-underline" href={websiteUrl} target="_blank" rel="noreferrer">Sitio web</a> : null}
+                {socialUrl ? <a className="link-underline" href={socialUrl} target="_blank" rel="noreferrer">Red social</a> : null}
+                <button type="button" className="ml-auto text-ember underline underline-offset-4" onClick={onToggle}>Cerrar</button>
+              </div>
+            </section>
+          </div>
+        ) : (
+          <div className={frontClass}>{frontContent}</div>
+        )}
       </div>
     </article>
   );

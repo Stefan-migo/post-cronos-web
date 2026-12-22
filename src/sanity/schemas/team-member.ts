@@ -69,8 +69,10 @@ export const teamMember = defineType({
     }),
     defineField({
       name: "featured",
-      title: "Destacado",
+      title: "Presentación destacada",
       type: "boolean",
+      description:
+        "Si está activo, la persona se muestra en la presentación destacada y se excluye de las tarjetas de la grilla. El documento se conserva.",
       initialValue: false,
       validation: (Rule) => Rule.required(),
     }),
@@ -78,7 +80,8 @@ export const teamMember = defineType({
       name: "position",
       title: "Posición",
       type: "number",
-      description: "Orden en que aparece la tarjeta (menor primero).",
+      description:
+        "Orden numérico de las tarjetas: menor primero, leído por filas de izquierda a derecha (fila 1: 1, 2, 3; fila 2: 4, 5, 6).",
       validation: (Rule) => Rule.required().integer().min(0),
     }),
   ],
