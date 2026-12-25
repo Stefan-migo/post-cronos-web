@@ -1,12 +1,90 @@
 import { describe, expect, it } from "vitest";
 import { prepareRoomPreview, roomPreviewSubtitle } from "@/sanity/room-preview";
-import { COLLECTION_TYPES, SINGLETON_IDS } from "@/sanity/structure";
+import { COLLECTION_TYPES, SINGLETON_IDS, structure } from "@/sanity/structure";
 import { buildStructure, type StubNode } from "./structure-stub";
+
+interface DetailedNode extends StubNode {
+  filter?: string;
+  params?: Record<string, unknown>;
+  templates?: unknown[];
+}
 
 function item(root: StubNode, index: number): StubNode {
   const entry = root.items?.[index];
   if (!entry) throw new Error(`missing item ${index}`);
   return entry;
+}
+
+/**
+ * Local recording stub with the filter/params/template builders the shared
+ * structure stub does not model, so the per-room drill-down can be inspected.
+ */
+function buildDetailedStructure(): StubNode {
+  const make = (node: Record<string, unknown>) => {
+    const methods: Record<string, (value: never) => unknown> = {
+      title: (value: string) => {
+        node.title = value;
+        return proxy;
+      },
+      id: (value: string) => {
+        node.id = value;
+        return proxy;
+      },
+      items: (value: unknown) => {
+        node.items = value;
+        return proxy;
+      },
+      child: (value: unknown) => {
+        node.child = value;
+        return proxy;
+      },
+      schemaType: (value: string) => {
+        node.schemaType = value;
+        return proxy;
+      },
+      documentId: (value: string) => {
+        node.documentId = value;
+        return proxy;
+      },
+      defaultOrdering: (value: unknown) => {
+        node.ordering = value;
+        return proxy;
+      },
+      filter: (value: string) => {
+        node.filter = value;
+        return proxy;
+      },
+      params: (value: Record<string, unknown>) => {
+        node.params = value;
+        return proxy;
+      },
+      initialValueTemplates: (value: unknown) => {
+        node.templates = Array.isArray(value) ? value : [value];
+        return proxy;
+      },
+    };
+    const proxy: Record<string, unknown> = new Proxy(node, {
+      get(target, property: string) {
+        if (property in target) return Reflect.get(target, property);
+        if (property in methods) return methods[property];
+        return undefined;
+      },
+    });
+    return proxy;
+  };
+  const S = {
+    list: () => make({ kind: "list" }),
+    listItem: () => make({ kind: "listItem" }),
+    document: () => make({ kind: "document" }),
+    documentTypeList: (typeName: string) =>
+      make({ kind: "documentTypeList", schemaType: typeName }),
+    initialValueTemplateItem: (templateId: string, parameters?: Record<string, unknown>) => ({
+      kind: "initialValueTemplateItem",
+      templateId,
+      parameters,
+    }),
+  };
+  return structure(S as never, {} as never) as unknown as StubNode;
 }
 
 function assertStableListItemIds(node: StubNode): void {
@@ -84,16 +162,75 @@ describe("Studio structure", () => {
     });
   });
 
-  it("lists rooms ordered by position under Salas · /salas", () => {
+  it("lists rooms and a per-room process photo drill-down under Salas · /salas", () => {
     const root = buildStructure();
     const rooms = item(root, 1);
     expect(rooms.kind).toBe("listItem");
-    expect(rooms.child).toMatchObject({
+    expect(rooms.child?.kind).toBe("list");
+    expect(rooms.child?.title).toBe("Salas · /salas");
+    expect(rooms.child?.items?.map((entry) => entry.title)).toEqual([
+      "Salas",
+      "Fotos de proceso por sala",
+    ]);
+
+    const roomList = rooms.child?.items?.[0];
+    expect(roomList?.kind).toBe("listItem");
+    expect(roomList?.child).toMatchObject({
       kind: "documentTypeList",
       schemaType: "room",
       title: "Salas · /salas",
     });
-    expect(rooms.child?.ordering).toEqual([{ field: "position", direction: "asc" }]);
+    expect(roomList?.child?.ordering).toEqual([{ field: "position", direction: "asc" }]);
+
+    const photoDrillDown = rooms.child?.items?.[1];
+    expect(photoDrillDown?.kind).toBe("listItem");
+    expect(photoDrillDown?.child).toMatchObject({
+      kind: "documentTypeList",
+      schemaType: "room",
+      title: "Fotos de proceso por sala",
+    });
+    expect(photoDrillDown?.child?.ordering).toEqual([{ field: "position", direction: "asc" }]);
+    expect(typeof photoDrillDown?.child?.child).toBe("function");
+  });
+
+  it("filters the per-room photo list by room reference and prefills the room template", () => {
+    const root = buildDetailedStructure();
+    const rooms = item(root, 1);
+    const photoDrillDown = rooms.child?.items?.[1];
+    const resolveChild = photoDrillDown?.child?.child as
+      | ((itemId: string, options: unknown) => DetailedNode)
+      | undefined;
+    expect(typeof resolveChild).toBe("function");
+
+    const filtered = resolveChild!("room-la-utopia", {});
+    expect(filtered).toMatchObject({
+      kind: "documentTypeList",
+      schemaType: "processPhoto",
+      title: "Fotos de proceso de la sala",
+      filter: '_type == "processPhoto" && room._ref == $roomId',
+      params: { roomId: "room-la-utopia" },
+    });
+    expect(filtered.ordering).toEqual([{ field: "position", direction: "asc" }]);
+    expect(filtered.templates).toEqual([
+      {
+        kind: "initialValueTemplateItem",
+        templateId: "processPhoto-room",
+        parameters: { roomId: "room-la-utopia" },
+      },
+    ]);
+  });
+
+  it("keeps the Escuadrona process photo list for unassigned photos", () => {
+    const root = buildDetailedStructure();
+    const escuadrona = item(root, 2);
+    const photos = escuadrona.child?.items?.[3];
+    const list = photos?.child as DetailedNode;
+    expect(list).toMatchObject({
+      kind: "documentTypeList",
+      schemaType: "processPhoto",
+      title: "Fotos del proceso",
+    });
+    expect(list.filter).toBe('_type == "processPhoto" && !defined(room)');
   });
 
   it("nests the escuadrona singletons and collections", () => {

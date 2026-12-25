@@ -200,7 +200,7 @@ describe("sanity provider — siteSettings singleton", () => {
 });
 
 describe("sanity provider — rooms collection", () => {
-  it("projects the room number and process copy fields", async () => {
+  it("projects the room number, process copy fields and the showProcess toggle", async () => {
     const { provider, calls } = providerWith(() => [
       {
         _id: "room-la-distopia",
@@ -212,6 +212,7 @@ describe("sanity provider — rooms collection", () => {
           processTitle: "Proceso de La distopía",
           processSubtitle: "Imágenes del montaje.",
           processEmptyMessage: "La selección sigue en revisión.",
+          showProcess: false,
         },
       },
     ]);
@@ -225,10 +226,17 @@ describe("sanity provider — rooms collection", () => {
       processTitle: "Proceso de La distopía",
       processSubtitle: "Imágenes del montaje.",
       processEmptyMessage: "La selección sigue en revisión.",
+      showProcess: false,
     });
 
     const query = calls[0]!.url.searchParams.get("query") ?? "";
-    for (const field of ["number", "processTitle", "processSubtitle", "processEmptyMessage"]) {
+    for (const field of [
+      "number",
+      "processTitle",
+      "processSubtitle",
+      "processEmptyMessage",
+      "showProcess",
+    ]) {
       expect(query).toContain(field);
     }
   });

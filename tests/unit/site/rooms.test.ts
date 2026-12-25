@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
+import type { ProcessPhotoDocument } from "@/content/types";
 import {
   resolveRoomProcessCopy,
-  resolveRoomProcessView,
+  resolveRoomProcessSection,
   roomDisplayNumber,
 } from "@/lib/rooms";
 
@@ -9,6 +10,24 @@ const settings = {
   processTitle: "El proceso",
   processSubtitle: "Selección de fotografías del montaje.",
 };
+
+function photo(id: string, position: number): ProcessPhotoDocument {
+  return {
+    id,
+    schemaVersion: 1,
+    publishedAt: null,
+    content: {
+      title: `Foto ${id}`,
+      imageUrl: `/salas/${id}.webp`,
+      imageAlt: `Alt de ${id}`,
+      imageWidth: 1600,
+      imageHeight: 1200,
+      caption: "",
+      credit: "",
+      position,
+    },
+  };
+}
 
 describe("room display number", () => {
   it("uses the trimmed explicit room number when present", () => {
@@ -97,105 +116,106 @@ describe("room process copy", () => {
   });
 });
 
-describe("room process view", () => {
-  const empty = { title: "", subtitle: "", emptyMessage: "" };
+describe("room process section", () => {
+  const room = {
+    showProcess: true,
+    processTitle: "",
+    processSubtitle: "",
+    processEmptyMessage: "",
+  };
 
-  it("hides the whole block with no photos and no useful text", () => {
-    expect(resolveRoomProcessView({ ...empty, photoCount: 0 })).toEqual({
+  it("hides the section when the Studio toggle is off even with photos", () => {
+    const section = resolveRoomProcessSection({
+      room: { ...room, showProcess: false },
+      settings,
+      photos: [photo("a", 1), photo("b", 2)],
+    });
+    expect(section).toEqual({
       visible: false,
       mode: "hidden",
-      showHeading: false,
-      showSubtitle: false,
-      showMedia: false,
-      showControls: false,
+      photos: [],
+      title: "El proceso",
+      subtitle: undefined,
+    });
+  });
+
+  it("hides the whole block with no photos, even when a title exists", () => {
+    const section = resolveRoomProcessSection({
+      room: { ...room, processTitle: "Proceso de la sala", processSubtitle: "Fotos del montaje" },
+      settings,
+      photos: [],
+    });
+    expect(section).toEqual({
+      visible: false,
+      mode: "hidden",
+      photos: [],
+      title: "Proceso de la sala",
+      subtitle: "Fotos del montaje",
     });
   });
 
   it("never turns a leftover empty message into visible content", () => {
-    expect(
-      resolveRoomProcessView({
-        title: "  ",
-        subtitle: "  ",
-        emptyMessage: "La selección de fotografías todavía está siendo aprobada.",
-        photoCount: 0,
-      }),
-    ).toEqual({
-      visible: false,
-      mode: "hidden",
-      showHeading: false,
-      showSubtitle: false,
-      showMedia: false,
-      showControls: false,
+    const section = resolveRoomProcessSection({
+      room: {
+        ...room,
+        processTitle: "  ",
+        processSubtitle: "  ",
+        processEmptyMessage: "La selección de fotografías todavía está siendo aprobada.",
+      },
+      settings,
+      photos: [],
     });
+    expect(section.visible).toBe(false);
+    expect(JSON.stringify(section)).not.toMatch(/aprobada|construcción|pendiente/i);
   });
 
-  it("renders only the text when there are no photos but a title exists", () => {
-    expect(
-      resolveRoomProcessView({ ...empty, title: "El proceso", photoCount: 0 }),
-    ).toEqual({
-      visible: true,
-      mode: "text",
-      showHeading: true,
-      showSubtitle: false,
-      showMedia: false,
-      showControls: false,
+  it("treats an absent toggle as enabled and returns the single photo", () => {
+    const only = photo("solo", 1);
+    const section = resolveRoomProcessSection({
+      room: { ...room, showProcess: undefined as unknown as boolean },
+      settings,
+      photos: [only],
     });
-  });
-
-  it("renders only the subtitle when there are no photos and no title", () => {
-    expect(
-      resolveRoomProcessView({ ...empty, subtitle: "Fotos del montaje", photoCount: 0 }),
-    ).toEqual({
-      visible: true,
-      mode: "text",
-      showHeading: false,
-      showSubtitle: true,
-      showMedia: false,
-      showControls: false,
-    });
-  });
-
-  it("shows a single image without navigation controls for one photo", () => {
-    expect(
-      resolveRoomProcessView({ ...empty, title: "El proceso", photoCount: 1 }),
-    ).toEqual({
+    expect(section).toEqual({
       visible: true,
       mode: "single",
-      showHeading: true,
-      showSubtitle: false,
-      showMedia: true,
-      showControls: false,
+      photos: [only],
+      title: "El proceso",
+      subtitle: undefined,
     });
   });
 
-  it("enables carousel navigation from two photos on", () => {
-    for (const photoCount of [2, 3, 12]) {
-      expect(resolveRoomProcessView({ ...empty, title: "El proceso", photoCount })).toEqual({
-        visible: true,
-        mode: "carousel",
-        showHeading: true,
-        showSubtitle: false,
-        showMedia: true,
-        showControls: true,
-      });
-    }
-  });
-
-  it("keeps the heading and subtitle together when both are present", () => {
-    expect(
-      resolveRoomProcessView({
-        title: "El proceso",
-        subtitle: "Fotos del montaje",
-        emptyMessage: "",
-        photoCount: 4,
-      }),
-    ).toEqual({
+  it("renders the gallery for two or more photos in editorial order", () => {
+    const photos = [photo("uno", 1), photo("dos", 2), photo("tres", 3)];
+    const section = resolveRoomProcessSection({ room, settings, photos });
+    expect(section).toEqual({
       visible: true,
-      mode: "carousel",
-      showHeading: true,
-      showSubtitle: true,
-      showMedia: true,
-      showControls: true,
+      mode: "gallery",
+      photos,
+      title: "El proceso",
+      subtitle: undefined,
     });
+  });
+
+  it("keeps the room title and subtitle overrides without global subtitle fallback", () => {
+    const section = resolveRoomProcessSection({
+      room: {
+        ...room,
+        processTitle: "Proceso de La Distopía",
+        processSubtitle: "Fotos del rodaje",
+      },
+      settings,
+      photos: [photo("uno", 1), photo("dos", 2)],
+    });
+    expect(section.title).toBe("Proceso de La Distopía");
+    expect(section.subtitle).toBe("Fotos del rodaje");
+
+    const blankSubtitle = resolveRoomProcessSection({
+      room: { ...room, processTitle: "", processSubtitle: "   " },
+      settings,
+      photos: [photo("uno", 1)],
+    });
+    expect(blankSubtitle.title).toBe("El proceso");
+    expect(blankSubtitle.subtitle).toBeUndefined();
   });
 });

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { homePage } from "@/sanity/schemas/home-page";
 import { project } from "@/sanity/schemas/project";
 import { room } from "@/sanity/schemas/room";
+import { processPhoto } from "@/sanity/schemas/process-photo";
 import { escuadronaPage } from "@/sanity/schemas/escuadrona-page";
 import { newsletterPage } from "@/sanity/schemas/newsletter-page";
 import { siteSettings } from "@/sanity/schemas/site-settings";
@@ -26,7 +27,7 @@ const EXPECTED: Record<string, { groups: [string, string][]; fields: string[] }>
   },
   room: {
     groups: [["portada", "Portada"], ["proceso", "Proceso"], ["orden", "Orden"]],
-    fields: ["title", "number", "slug", "summary", "image", "imageAlt", "processTitle", "processSubtitle", "processEmptyMessage", "position"],
+    fields: ["title", "number", "slug", "summary", "image", "imageAlt", "processTitle", "processSubtitle", "processEmptyMessage", "showProcess", "position"],
   },
   escuadronaPage: {
     groups: [["portada", "Portada"], ["artista", "Artista"], ["equipo", "Equipo"], ["creditos", "Créditos"]],
@@ -62,7 +63,7 @@ describe("S1/S2 — schema groups and field assignment", () => {
     expect(find(homePage as Schema, "projectIntro").description).toMatch(/legado/i);
     for (const [schema, name] of [
       [project, "subtitle"], [room, "number"], [room, "processTitle"], [room, "processSubtitle"],
-      [room, "processEmptyMessage"], [newsletterPage, "heroImage"], [newsletterPage, "heroImageAlt"],
+      [room, "processEmptyMessage"], [room, "showProcess"], [newsletterPage, "heroImage"], [newsletterPage, "heroImageAlt"],
       [newsletterPage, "archiveCountTemplate"], [newsletterPage, "archiveEmptyTitle"],
       [newsletterPage, "archiveEmptyBody"], [newsletterPage, "editionReadLabel"],
       [teamMember, "statement"], [escuadronaPage, "eyebrow"], [escuadronaPage, "intro"],
@@ -81,6 +82,15 @@ describe("S1/S2 — schema groups and field assignment", () => {
     expect(find(escuadronaPage as Schema, "intro").description).toMatch(/no se muestra/i);
     expect(find(room as Schema, "processSubtitle").description).toMatch(/no se reemplaza/i);
     expect(find(room as Schema, "processEmptyMessage").description).toMatch(/no se muestra/i);
+    expect(find(room as Schema, "showProcess").description).toMatch(/oculta/i);
+  });
+
+  it("keeps the room reference optional and explains the Escuadrona fallback", () => {
+    const schema = processPhoto as unknown as Schema;
+    const field = schema.fields?.find((f) => f.name === "room");
+    expect(field).toMatchObject({ name: "room", type: "reference" });
+    expect(field?.description).toMatch(/Escuadrona/i);
+    expect(field?.description).toMatch(/sin sala/i);
   });
 
   it("assigns roomNumberLabel to the general group", () => {
@@ -111,6 +121,7 @@ describe("S4/S6/S7 — seed invariants and GROQ null tolerance", () => {
       expect(roomSeed.content.processTitle).toBe("");
       expect(roomSeed.content.processSubtitle).toBe("");
       expect(roomSeed.content.processEmptyMessage).toBe("");
+      expect(roomSeed.content.showProcess).toBe(true);
     }
   });
 
@@ -133,7 +144,7 @@ describe("S4/S6/S7 — seed invariants and GROQ null tolerance", () => {
         const content: Record<string, unknown> = { ...newsletterPageSeed.content, heroImageUrl: null, heroImageAlt: null, archiveCountTemplate: null, archiveEmptyTitle: null, archiveEmptyBody: null, editionReadLabel: null };
         result = { _id: "newsletter-page", _updatedAt: "2026-12-01T00:00:00Z", content };
       } else if (query.includes('_type == "room"')) {
-        const content: Record<string, unknown> = { ...roomSeeds[0]!.content, number: null, processTitle: null, processSubtitle: null, processEmptyMessage: null };
+        const content: Record<string, unknown> = { ...roomSeeds[0]!.content, number: null, processTitle: null, processSubtitle: null, processEmptyMessage: null, showProcess: null };
         result = [{ _id: "room-la-distopia", _updatedAt: "2026-12-01T00:00:00Z", slug: "la-distopia", content }];
       }
       return new Response(JSON.stringify({ result }), { status: 200, headers: { "content-type": "application/json" } });
@@ -151,8 +162,10 @@ describe("S4/S6/S7 — seed invariants and GROQ null tolerance", () => {
     for (const key of ["processTitle", "processSubtitle", "processEmptyMessage"]) {
       expect(rooms[0]!.content[key as "processTitle" | "processSubtitle" | "processEmptyMessage"]).toBe("");
     }
+    expect(rooms[0]!.content.showProcess).toBe(true);
     expect(queries[0]).toContain("subtitle");
     expect(queries[1]).toContain('"heroImageUrl": heroImage.asset->url');
     expect(queries[2]).toContain("processEmptyMessage");
+    expect(queries[2]).toContain("showProcess");
   });
 });

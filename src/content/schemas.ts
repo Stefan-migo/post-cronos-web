@@ -231,6 +231,8 @@ export const roomContentSchema = z.strictObject({
   processTitle: clearableText(120),
   processSubtitle: clearableText(300),
   processEmptyMessage: clearableText(300),
+  /** Studio toggle (S15): hide the room process carousel without deleting photos. */
+  showProcess: z.boolean().default(true),
   position,
 });
 

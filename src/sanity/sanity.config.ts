@@ -21,7 +21,19 @@ export default defineConfig({
     structureTool({ structure }),
     visionTool({ defaultApiVersion: sanityEnv.apiVersion }),
   ],
-  schema: { types: schemaTypes },
+  schema: {
+    types: schemaTypes,
+    templates: [
+      {
+        id: "processPhoto-room",
+        title: "Foto de proceso de la sala",
+        schemaType: "processPhoto",
+        parameters: [{ name: "roomId", type: "string" }],
+        value: ({ roomId }: { roomId?: string }) =>
+          roomId ? { room: { _type: "reference", _ref: roomId } } : {},
+      },
+    ],
+  },
   document: {
     actions: (previous, context) =>
       context.schemaType === "newsletterEdition"

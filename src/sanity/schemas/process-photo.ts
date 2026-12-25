@@ -41,6 +41,8 @@ export const processPhoto = defineType({
       title: "Sala",
       type: "reference",
       to: [{ type: "room" }],
+      description:
+        "Sala a la que pertenece esta foto. Sin sala, la foto aparece en el proceso de La Escuadrona.",
     }),
     defineField({
       name: "position",

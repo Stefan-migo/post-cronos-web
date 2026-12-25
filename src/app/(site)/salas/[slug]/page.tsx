@@ -3,9 +3,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getContentProvider } from "@/content";
-import { ProcessGrid } from "@/components/gallery/process-grid";
+import { ProcessGallery } from "@/components/gallery/process-gallery";
 import { absoluteUrl } from "@/lib/navigation";
-import { resolveRoomProcessCopy, roomDisplayNumber } from "@/lib/rooms";
+import { resolveRoomProcessSection, roomDisplayNumber } from "@/lib/rooms";
 
 /**
  * One page per room (S19, S20). The slug is the room's own identifier, so the
@@ -15,8 +15,8 @@ import { resolveRoomProcessCopy, roomDisplayNumber } from "@/lib/rooms";
  *
  * The process photographs are not copied into the page: they are the existing
  * `process-photos` collection, selected by the optional `roomSlug` on the
- * document and rendered by the room process block (S5), which owns the
- * 0/1/many presentation and never restores a retired empty message.
+ * document and rendered with the shared gallery of La Escuadrona (S15). The
+ * room toggle `showProcess` can hide the whole section without deleting photos.
  */
 export const revalidate = 300;
 export const dynamicParams = true;
@@ -80,7 +80,11 @@ export default async function RoomPage({ params }: { params: Promise<{ slug: str
   if (!room) notFound();
 
   const roomPhotos = photos.filter((photo) => photo.content.roomSlug === room.slug);
-  const processCopy = resolveRoomProcessCopy(room.content, settings.content);
+  const processSection = resolveRoomProcessSection({
+    room: room.content,
+    settings: settings.content,
+    photos: roomPhotos,
+  });
   const nextRoom = rooms.length > 1 ? rooms[(index + 1) % rooms.length] : undefined;
   const nextSlug = nextRoom?.slug;
 
@@ -119,12 +123,15 @@ export default async function RoomPage({ params }: { params: Promise<{ slug: str
         <p className="prose-pc max-w-2xl text-lg text-starlight">{room.content.summary}</p>
       </div>
 
-      <ProcessGrid
-        photos={roomPhotos}
-        title={processCopy.title}
-        subtitle={processCopy.subtitle}
-        emptyMessage={processCopy.emptyMessage}
-      />
+      {processSection.visible ? (
+        <section className="border-t border-line/60 bg-night">
+          <ProcessGallery
+            photos={processSection.photos}
+            title={processSection.title}
+            subtitle={processSection.subtitle}
+          />
+        </section>
+      ) : null}
 
       {nextSlug ? (
         <div className="container-pc">
