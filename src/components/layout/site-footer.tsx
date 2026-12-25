@@ -33,7 +33,7 @@ export async function SiteFooter() {
   return (
     <footer className="border-t border-line/60 bg-night">
       <div className="container-pc py-14 md:py-16">
-        <div className="mx-auto flex max-w-4xl flex-col items-center gap-10 text-center lg:flex-row lg:items-start lg:justify-center lg:gap-16 lg:text-left">
+        <div className="mx-auto flex max-w-5xl flex-col items-center gap-10 text-center lg:flex-row lg:items-start lg:justify-center lg:gap-16 lg:text-left">
           <div className="flex max-w-xs flex-col items-center lg:items-start">
             <Link
               href="/"
@@ -50,7 +50,7 @@ export async function SiteFooter() {
 
           <nav
             aria-label="Enlaces del pie"
-            className="grid w-full gap-8 sm:grid-cols-3 sm:gap-10 lg:w-auto lg:min-w-[32rem]"
+            className="grid w-full gap-8 sm:grid-cols-3 sm:gap-8 lg:w-auto lg:min-w-[38rem] lg:gap-8"
           >
             {footerNavGroups.map((group) => (
               <div key={group.title}>
@@ -78,7 +78,7 @@ export async function SiteFooter() {
                 <li>
                   <a
                     href={`mailto:${settings.contactEmail}`}
-                    className={`break-all ${linkClass}`}
+                    className={`whitespace-nowrap ${linkClass}`}
                   >
                     {settings.contactEmail}
                   </a>
