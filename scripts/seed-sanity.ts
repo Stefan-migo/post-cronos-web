@@ -383,6 +383,7 @@ async function buildDocuments(uploader: ImageUploader): Promise<{
         processTitle: content.processTitle,
         processSubtitle: content.processSubtitle,
         processEmptyMessage: content.processEmptyMessage,
+        showProcess: content.showProcess,
         position: content.position,
       }),
     });

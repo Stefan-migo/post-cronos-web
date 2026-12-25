@@ -22,3 +22,4 @@ supabase/.temp/
 # Local render exports: source material, not site assets
 docs/fotos\ render-*/
 docs/imagenes\ carousel\ escuadrona/
+.vercel

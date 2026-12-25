@@ -40,6 +40,7 @@ export default async function EscuadronaPage() {
   ]);
 
   const cards = cardMembers(team);
+  const processPhotos = photos.filter((photo) => !photo.content.roomSlug);
   const eyebrow = page.content.eyebrow.trim();
   const intro = page.content.intro.trim();
   const hasEyebrow = eyebrow.length > 0;
@@ -94,10 +95,10 @@ export default async function EscuadronaPage() {
         </div>
       </section>
 
-      {photos.length > 0 ? (
+      {processPhotos.length > 0 ? (
         <section className="border-t border-line/60 bg-night">
           <ProcessGallery
-            photos={photos}
+            photos={processPhotos}
             title={settings.content.processTitle}
             subtitle={settings.content.processSubtitle}
           />

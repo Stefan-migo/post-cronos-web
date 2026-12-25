@@ -130,6 +130,7 @@ describe("optional content fields", () => {
       processTitle: "Proceso de la sala",
       processSubtitle: "Imágenes del montaje.",
       processEmptyMessage: "Todavía no hay fotografías aprobadas.",
+      showProcess: false,
     });
     expect(parsed.success, JSON.stringify(parsed.error?.issues)).toBe(true);
     if (parsed.success) {
@@ -137,6 +138,7 @@ describe("optional content fields", () => {
       expect(parsed.data.processTitle).toBe("Proceso de la sala");
       expect(parsed.data.processSubtitle).toBe("Imágenes del montaje.");
       expect(parsed.data.processEmptyMessage).toBe("Todavía no hay fotografías aprobadas.");
+      expect(parsed.data.showProcess).toBe(false);
     }
 
     const legacyRoom: Record<string, unknown> = { ...room.content };
@@ -144,6 +146,7 @@ describe("optional content fields", () => {
     delete legacyRoom.processTitle;
     delete legacyRoom.processSubtitle;
     delete legacyRoom.processEmptyMessage;
+    delete legacyRoom.showProcess;
     const legacyParsed = roomContentSchema.safeParse(legacyRoom);
     expect(legacyParsed.success, JSON.stringify(legacyParsed.error?.issues)).toBe(true);
     if (legacyParsed.success) {
@@ -151,8 +154,18 @@ describe("optional content fields", () => {
       expect(legacyParsed.data.processTitle).toBe("");
       expect(legacyParsed.data.processSubtitle).toBe("");
       expect(legacyParsed.data.processEmptyMessage).toBe("");
+      expect(legacyParsed.data.showProcess).toBe(true);
     }
     expect(roomContentSchema.safeParse({ ...room.content, unexpected: "x" }).success).toBe(false);
+  });
+
+  it("parses the seeded rooms with showProcess enabled", () => {
+    for (const room of roomSeeds) {
+      expect(room.content.showProcess, room.id).toBe(true);
+      const parsed = roomContentSchema.safeParse(room.content);
+      expect(parsed.success, `${room.id}: ${JSON.stringify(parsed.error?.issues)}`).toBe(true);
+      if (parsed.success) expect(parsed.data.showProcess).toBe(true);
+    }
   });
 
   it("accepts the optional project subtitle and parses the seeded project without it", () => {
@@ -200,6 +213,7 @@ describe("optional content fields", () => {
     expect(room.processTitle).toBe("");
     expect(room.processSubtitle).toBe("");
     expect(room.processEmptyMessage).toBe("");
+    expect(room.showProcess).toBe(true);
 
     const team = teamContentSchema.parse({
       name: "Hora French",

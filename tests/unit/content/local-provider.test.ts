@@ -11,6 +11,7 @@ describe("local provider", () => {
       "La utopía",
       "La tienda de los deseos",
     ]);
+    expect(rooms.every((room) => room.content.showProcess)).toBe(true);
   });
 
   it("orders team members by position and keeps the dossier names", async () => {

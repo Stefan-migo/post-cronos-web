@@ -126,7 +126,7 @@ const ROOMS_QUERY = `*[_type == "room"] | order(position asc, _id asc){
   _id, _updatedAt,
   "slug": slug.current,
   "content": {
-    title, summary, number, processTitle, processSubtitle, processEmptyMessage,
+    title, summary, number, processTitle, processSubtitle, processEmptyMessage, showProcess,
     position, imageAlt,
     "imageUrl": image.asset->url,
     "imageWidth": image.asset->metadata.dimensions.width,

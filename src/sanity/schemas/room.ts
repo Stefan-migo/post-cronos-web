@@ -113,6 +113,15 @@ export const room = defineType({
       validation: (Rule) => Rule.max(300),
     }),
     defineField({
+      name: "showProcess",
+      title: "Mostrar carrusel del proceso",
+      type: "boolean",
+      initialValue: true,
+      description:
+        "Si se desactiva, se oculta toda la sección de proceso de esta sala sin borrar las fotografías cargadas.",
+      group: "proceso",
+    }),
+    defineField({
       name: "position",
       title: "Posición",
       type: "number",

@@ -20,8 +20,14 @@ export const COLLECTION_TYPES = [
   "newsletterEdition",
 ] as const;
 
-export const structure: StructureResolver = (S) =>
-  S.list()
+export const structure: StructureResolver = (S) => {
+  const escuadronaPhotos = S.documentTypeList("processPhoto").title("Fotos del proceso");
+  const unassignedPhotos =
+    typeof escuadronaPhotos.filter === "function"
+      ? escuadronaPhotos.filter('_type == "processPhoto" && !defined(room)')
+      : escuadronaPhotos;
+
+  return S.list()
     .title("Contenido")
     .items([
       S.listItem()
@@ -55,9 +61,36 @@ export const structure: StructureResolver = (S) =>
         .title("Salas · /salas")
         .id("rooms")
         .child(
-          S.documentTypeList("room")
+          S.list()
             .title("Salas · /salas")
-            .defaultOrdering([{ field: "position", direction: "asc" }]),
+            .items([
+              S.listItem()
+                .title("Salas")
+                .id("rooms-list")
+                .child(
+                  S.documentTypeList("room")
+                    .title("Salas · /salas")
+                    .defaultOrdering([{ field: "position", direction: "asc" }]),
+                ),
+              S.listItem()
+                .title("Fotos de proceso por sala")
+                .id("room-process-photos")
+                .child(
+                  S.documentTypeList("room")
+                    .title("Fotos de proceso por sala")
+                    .defaultOrdering([{ field: "position", direction: "asc" }])
+                    .child((roomId) =>
+                      S.documentTypeList("processPhoto")
+                        .title("Fotos de proceso de la sala")
+                        .filter('_type == "processPhoto" && room._ref == $roomId')
+                        .params({ roomId })
+                        .defaultOrdering([{ field: "position", direction: "asc" }])
+                        .initialValueTemplates(
+                          S.initialValueTemplateItem("processPhoto-room", { roomId }),
+                        ),
+                    ),
+                ),
+            ]),
         ),
       S.listItem()
         .title("La Escuadrona · /escuadrona")
@@ -91,7 +124,7 @@ export const structure: StructureResolver = (S) =>
               S.listItem()
                 .title("Fotos del proceso")
                 .id("process-photos")
-                .child(S.documentTypeList("processPhoto").title("Fotos del proceso")),
+                .child(unassignedPhotos),
             ]),
         ),
       S.listItem()
@@ -128,3 +161,4 @@ export const structure: StructureResolver = (S) =>
             .title("Configuración del sitio"),
         ),
     ]);
+};

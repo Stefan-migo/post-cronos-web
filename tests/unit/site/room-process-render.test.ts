@@ -1,9 +1,9 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { ProcessGrid } from "@/components/gallery/process-grid";
-import { RoomProcessCarousel } from "@/components/gallery/room-process-carousel";
+import { ProcessGallery } from "@/components/gallery/process-gallery";
 import type { ProcessPhotoDocument } from "@/content/types";
+import { resolveRoomProcessSection } from "@/lib/rooms";
 
 function photo(
   id: string,
@@ -31,77 +31,95 @@ function photo(
 const first = photo("proceso-01", "Pintura sobre la mesa", "Alt de la primera foto", 0);
 const second = photo("proceso-02", "Trabajo con respiradores", "Alt de la segunda foto", 1);
 
-describe("RoomProcessCarousel render", () => {
-  it("renders previous/next controls and a named carousel region for 2+ photos", () => {
+const settings = {
+  processTitle: "El proceso",
+  processSubtitle: "Selección de fotografías del montaje.",
+};
+
+const room = {
+  showProcess: true,
+  processTitle: "",
+  processSubtitle: "",
+  processEmptyMessage: "",
+};
+
+function renderRoomSection(photos: ProcessPhotoDocument[], showProcess = true, roomOverrides = {}) {
+  const section = resolveRoomProcessSection({
+    room: { ...room, showProcess, ...roomOverrides },
+    settings,
+    photos,
+  });
+  if (!section.visible) return "";
+  return renderToStaticMarkup(
+    createElement(ProcessGallery, {
+      photos: section.photos,
+      title: section.title,
+      subtitle: section.subtitle,
+    }),
+  );
+}
+
+describe("ProcessGallery render", () => {
+  it("renders nothing with zero photos", () => {
     const markup = renderToStaticMarkup(
-      createElement(RoomProcessCarousel, { photos: [first, second], label: "Proceso de la sala" }),
+      createElement(ProcessGallery, { photos: [], title: "El proceso" }),
     );
-    expect(markup).toContain('role="region"');
-    expect(markup).toContain('aria-roledescription="carrusel"');
-    expect(markup).toContain('aria-label="Proceso de la sala: fotografías del proceso"');
-    expect(markup).toContain('aria-label="Imagen anterior"');
-    expect(markup).toContain('aria-label="Imagen siguiente"');
+    expect(markup).toBe("");
+  });
+
+  it("renders a single photo without carousel controls", () => {
+    const markup = renderToStaticMarkup(
+      createElement(ProcessGallery, {
+        photos: [first],
+        title: "El proceso",
+        subtitle: "Fotos del montaje",
+      }),
+    );
+    expect(markup).toContain("El proceso");
+    expect(markup).toContain("Fotos del montaje");
     expect(markup).toContain('alt="Alt de la primera foto"');
-    expect(markup).toContain("1 / 2");
-  });
-
-  it("renders either photo as the active image (both alts are wired)", () => {
-    const forward = renderToStaticMarkup(
-      createElement(RoomProcessCarousel, { photos: [first, second], label: "Proceso" }),
-    );
-    const reversed = renderToStaticMarkup(
-      createElement(RoomProcessCarousel, { photos: [second, first], label: "Proceso" }),
-    );
-    expect(forward).toContain('alt="Alt de la primera foto"');
-    expect(reversed).toContain('alt="Alt de la segunda foto"');
-    for (const markup of [forward, reversed]) {
-      expect(markup).toContain('aria-label="Imagen anterior"');
-      expect(markup).toContain('aria-label="Imagen siguiente"');
-    }
-  });
-
-  it("renders a single photo without navigation controls", () => {
-    const markup = renderToStaticMarkup(
-      createElement(RoomProcessCarousel, { photos: [first], label: "Proceso" }),
-    );
     expect(markup).not.toContain("Imagen anterior");
     expect(markup).not.toContain("Imagen siguiente");
     expect(markup).not.toContain('aria-roledescription="carrusel"');
-    expect(markup).toContain('alt="Alt de la primera foto"');
   });
 
-  it("renders nothing with zero photos", () => {
-    expect(
-      renderToStaticMarkup(createElement(RoomProcessCarousel, { photos: [], label: "Proceso" })),
-    ).toBe("");
+  it("renders the Escuadrona Flex gallery band for 2+ photos", () => {
+    const markup = renderToStaticMarkup(
+      createElement(ProcessGallery, {
+        photos: [first, second],
+        title: "El proceso",
+        subtitle: "Fotos del montaje",
+      }),
+    );
+    expect(markup).toContain('aria-labelledby="process-title"');
+    expect(markup).toContain('<h2 id="process-title"');
+    expect(markup).toContain("El proceso");
+    expect(markup).toContain("Fotos del montaje");
+    expect(markup).toContain("height:clamp(22rem, 46vw, 40rem)");
+    expect(markup).not.toContain('aria-label="Imagen anterior"');
   });
 });
 
-describe("ProcessGrid render", () => {
-  it("never renders the empty message or a carousel when there are no photos", () => {
-    const markup = renderToStaticMarkup(
-      createElement(ProcessGrid, {
-        photos: [],
-        title: "Proceso",
-        subtitle: "",
-        emptyMessage: "Mensaje",
-      }),
-    );
-    expect(markup).toContain("Proceso");
-    expect(markup).not.toContain("Mensaje");
-    expect(markup).not.toContain("carrusel");
-    expect(markup).not.toContain('role="region"');
+describe("room process section render", () => {
+  it("renders nothing when the Studio toggle is off or there are no photos", () => {
+    expect(renderRoomSection([first, second], false)).toBe("");
+    expect(renderRoomSection([], true, { processTitle: "Proceso de la sala" })).toBe("");
   });
 
-  it("renders nothing at all with no photos and no useful text", () => {
-    const markup = renderToStaticMarkup(
-      createElement(ProcessGrid, {
-        photos: [],
-        title: "",
-        subtitle: "",
-        emptyMessage: "Mensaje",
-      }),
-    );
-    expect(markup).toBe("");
+  it("renders the single photo for one room photo", () => {
+    const markup = renderRoomSection([first]);
+    expect(markup).toContain('alt="Alt de la primera foto"');
+    expect(markup).not.toContain('aria-roledescription="carrusel"');
+  });
+
+  it("renders the shared gallery for two or more room photos with room copy", () => {
+    const markup = renderRoomSection([first, second], true, {
+      processTitle: "Proceso de La Distopía",
+      processSubtitle: "Fotos del montaje",
+    });
+    expect(markup).toContain("Proceso de La Distopía");
+    expect(markup).toContain("Fotos del montaje");
+    expect(markup).toContain('aria-labelledby="process-title"');
+    expect(markup).toContain("height:clamp(22rem, 46vw, 40rem)");
   });
 });

@@ -1,4 +1,8 @@
-import type { RoomContent, SiteSettingsContent } from "@/content/types";
+import type {
+  ProcessPhotoDocument,
+  RoomContent,
+  SiteSettingsContent,
+} from "@/content/types";
 
 type RoomProcessSource = Pick<
   RoomContent,
@@ -35,77 +39,57 @@ export function resolveRoomProcessCopy(
   return { title, subtitle, emptyMessage };
 }
 
-export type RoomProcessMode = "hidden" | "text" | "single" | "carousel";
+export type RoomProcessSectionMode = "hidden" | "single" | "gallery";
 
-export interface RoomProcessView {
+export interface RoomProcessSection {
   visible: boolean;
-  mode: RoomProcessMode;
-  showHeading: boolean;
-  showSubtitle: boolean;
-  showMedia: boolean;
-  showControls: boolean;
+  mode: RoomProcessSectionMode;
+  photos: ProcessPhotoDocument[];
+  title: string;
+  subtitle?: string;
 }
 
-export interface RoomProcessViewInput {
-  title?: string;
-  subtitle?: string;
-  /** Accepted for completeness but never rendered (S5 retires empty messages). */
-  emptyMessage?: string;
-  photoCount: number;
+export interface RoomProcessSectionInput {
+  room: Pick<
+    RoomContent,
+    "showProcess" | "processTitle" | "processSubtitle" | "processEmptyMessage"
+  >;
+  settings: Pick<SiteSettingsContent, "processTitle" | "processSubtitle">;
+  photos: readonly ProcessPhotoDocument[];
 }
 
 /**
- * Pure view model of the room process block (S5):
- * - 0 photos: hide the carousel and every residual container; hide the whole
- *   block when no useful title/subtitle remains.
- * - 1 photo: a single image without navigation controls.
- * - 2+ photos: a carousel with previous/next controls, keyboard and swipe.
+ * Process section of a room page (S15):
+ * - the Studio toggle `showProcess` hides the whole section when off, without
+ *   deleting the photographs;
+ * - with zero photographs the block is hidden entirely (no lone heading);
+ * - one photograph renders as a single image without controls;
+ * - two or more render the shared gallery used by La Escuadrona.
  */
-export function resolveRoomProcessView(input: RoomProcessViewInput): RoomProcessView {
-  const showHeading = Boolean(nonEmpty(input.title));
-  const showSubtitle = Boolean(nonEmpty(input.subtitle));
-  const photoCount = Number.isFinite(input.photoCount)
-    ? Math.max(0, Math.floor(input.photoCount))
-    : 0;
+export function resolveRoomProcessSection({
+  room,
+  settings,
+  photos,
+}: RoomProcessSectionInput): RoomProcessSection {
+  const copy = resolveRoomProcessCopy(room, settings);
+  const sectionPhotos = [...photos];
+  const enabled = room.showProcess !== false;
 
-  if (photoCount === 0) {
-    if (!showHeading && !showSubtitle) {
-      return {
-        visible: false,
-        mode: "hidden",
-        showHeading: false,
-        showSubtitle: false,
-        showMedia: false,
-        showControls: false,
-      };
-    }
+  if (!enabled || sectionPhotos.length === 0) {
     return {
-      visible: true,
-      mode: "text",
-      showHeading,
-      showSubtitle,
-      showMedia: false,
-      showControls: false,
-    };
-  }
-
-  if (photoCount === 1) {
-    return {
-      visible: true,
-      mode: "single",
-      showHeading,
-      showSubtitle,
-      showMedia: true,
-      showControls: false,
+      visible: false,
+      mode: "hidden",
+      photos: [],
+      title: copy.title,
+      subtitle: copy.subtitle,
     };
   }
 
   return {
     visible: true,
-    mode: "carousel",
-    showHeading,
-    showSubtitle,
-    showMedia: true,
-    showControls: true,
+    mode: sectionPhotos.length === 1 ? "single" : "gallery",
+    photos: sectionPhotos,
+    title: copy.title,
+    subtitle: copy.subtitle,
   };
 }
