@@ -23,7 +23,7 @@ export const teamMember = defineType({
       type: "text",
       rows: 5,
       description:
-        "Puede quedar vacía: la tarjeta deja de girar y el elemento no se muestra.",
+        "Puede quedar vacía: el elemento no se muestra. La tarjeta se sigue girando mientras tenga sitio web o red social; solo no gira si no tiene declaración, ni sitio web, ni red social.",
       validation: (Rule) => Rule.max(700),
     }),
     defineField({

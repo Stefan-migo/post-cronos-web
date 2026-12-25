@@ -36,6 +36,22 @@
 
 .back {
   transform: rotateY(180deg);
+  pointer-events: none;
+}
+
+/* `backface-visibility: hidden` hides the hidden face visually but it still
+   receives pointer events on the same screen area. Only the facing side takes
+   clicks, so the links and the close button on the back stay reachable. */
+.front {
+  pointer-events: auto;
+}
+
+.open .front {
+  pointer-events: none;
+}
+
+.open .back {
+  pointer-events: auto;
 }
 
 .field {

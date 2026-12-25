@@ -77,7 +77,8 @@ describe("S1/S2 — schema groups and field assignment", () => {
 
   it("explains in Spanish that clearable editorial fields hide or stop their element", () => {
     const find = (schema: Schema, name: string) => (schema.fields ?? []).find((f) => f.name === name)!;
-    expect(find(teamMember as Schema, "statement").description).toMatch(/deja de girar/i);
+    expect(find(teamMember as Schema, "statement").description).toMatch(/se sigue girando/i);
+    expect(find(teamMember as Schema, "statement").description).toMatch(/no gira si no tiene declaración/i);
     expect(find(escuadronaPage as Schema, "eyebrow").description).toMatch(/no se muestra/i);
     expect(find(escuadronaPage as Schema, "intro").description).toMatch(/no se muestra/i);
     expect(find(room as Schema, "processSubtitle").description).toMatch(/no se reemplaza/i);

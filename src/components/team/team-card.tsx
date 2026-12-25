@@ -149,6 +149,8 @@ export function TeamCard({
               aria-expanded={isOpen}
               aria-controls={backId}
               aria-label={`Abrir presentación de ${name}`}
+              inert={isOpen}
+              aria-hidden={isOpen || undefined}
               onClick={onToggle}
             >
               {frontContent}
