@@ -43,15 +43,15 @@ export function ScrollCue({ targetId = "muestra" }: { targetId?: string }) {
           href={`#${targetId}`}
           aria-label="Ir a la presentación"
           onClick={handleClick}
-          className="scroll-cue inline-flex h-10 w-10 items-center justify-center rounded-full border border-starlight/25 bg-void/35 text-starlight/80 backdrop-blur-sm transition-colors hover:border-ember hover:text-ember focus-visible:border-ember focus-visible:text-ember"
+          className="scroll-cue inline-flex h-10 w-10 items-center justify-center text-starlight/80 transition-colors hover:text-ember focus-visible:text-ember"
         >
           <span aria-hidden="true" className="animate-scroll-cue inline-flex">
             <svg
               viewBox="0 0 24 24"
-              className="h-4 w-4"
+              className="h-5 w-5"
               fill="none"
               stroke="currentColor"
-              strokeWidth="1.5"
+              strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
               focusable="false"
