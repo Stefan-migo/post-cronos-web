@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createSubscriberStore, StoreUnavailableError } from "@/lib/newsletter/store";
+import { newsletterEmailOrigin } from "@/lib/newsletter/origin";
 import { createEmailProvider } from "@/lib/newsletter/resend";
 import { requestSubscription } from "@/lib/newsletter/subscribe";
 import { checkRateLimit, clientRateLimitKey } from "@/lib/newsletter/rate-limit";
@@ -18,7 +19,7 @@ function deps(request: Request) {
     store,
     email: createEmailProvider(),
     now: new Date(),
-    origin: new URL(request.url).origin,
+    origin: newsletterEmailOrigin(request.url),
     tokenSecret: process.env.NEWSLETTER_TOKEN_SECRET?.trim() || null,
   };
 }

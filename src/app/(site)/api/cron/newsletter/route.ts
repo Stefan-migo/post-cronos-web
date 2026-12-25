@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { createEmailProvider } from "@/lib/newsletter/resend";
+import { newsletterEmailOrigin } from "@/lib/newsletter/origin";
 import { runScheduledNewsletters } from "@/lib/newsletter/schedule";
 import { createSubscriberStore, StoreUnavailableError } from "@/lib/newsletter/store";
 import type { SanitySendConfiguration } from "@/lib/newsletter/send-edition";
@@ -57,7 +58,7 @@ export async function GET(request: Request): Promise<Response> {
       sanity: readSanityConfiguration(),
       store: readStore(),
       email: createEmailProvider(),
-      origin: process.env.NEXT_PUBLIC_SITE_URL?.trim() || new URL(request.url).origin,
+      origin: newsletterEmailOrigin(request.url),
       tokenSecret: process.env.NEWSLETTER_TOKEN_SECRET?.trim() || null,
       now: new Date(),
     });
