@@ -150,9 +150,9 @@ export async function SiteFooter() {
               aria-label="Colaboradores institucionales"
               className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2"
             >
-              {INSTITUTIONAL_PARTNERS.map((partner) => (
-                <li key={partner.name} className="inline-flex items-center">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
+              {INSTITUTIONAL_PARTNERS.map((partner) => {
+                const mark = (
+                  // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={partner.src}
                     alt={partner.name}
@@ -160,8 +160,26 @@ export async function SiteFooter() {
                     decoding="async"
                     className={`w-auto ${partner.height}`}
                   />
-                </li>
-              ))}
+                );
+
+                return (
+                  <li key={partner.name} className="inline-flex items-center">
+                    {partner.href ? (
+                      <a
+                        href={partner.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center rounded-sm transition-opacity hover:opacity-80 focus-visible:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember"
+                      >
+                        {mark}
+                        <span className="sr-only"> (se abre en una pestaña nueva)</span>
+                      </a>
+                    ) : (
+                      mark
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           </div>
 

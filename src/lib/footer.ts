@@ -13,12 +13,14 @@ export interface InstitutionalPartner {
   name: string;
   src: string;
   height: string;
+  /** Official site when the partner has one; the museum mark stays unlinked. */
+  href?: string;
 }
 
 /** Institutional marks in the bottom bar, sized by optical weight. */
 export const INSTITUTIONAL_PARTNERS: readonly InstitutionalPartner[] = [
-  { name: "Cabustra", src: "/brand/cabustra.svg", height: "h-4" },
-  { name: "Hora French", src: "/brand/hora-french.svg", height: "h-3" },
+  { name: "Cabustra", src: "/brand/cabustra.svg", height: "h-4", href: "https://cabustra.com/" },
+  { name: "Hora French", src: "/brand/hora-french.svg", height: "h-3", href: "https://horafrench.com/" },
   { name: "Museo Evita", src: "/brand/museo-evita-blanco.svg", height: "h-7" },
 ];
 

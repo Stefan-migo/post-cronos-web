@@ -79,6 +79,11 @@ describe("footer constants", () => {
       "/brand/hora-french.svg",
       "/brand/museo-evita-blanco.svg",
     ]);
+    expect(INSTITUTIONAL_PARTNERS.map((partner) => partner.href)).toEqual([
+      "https://cabustra.com/",
+      "https://horafrench.com/",
+      undefined,
+    ]);
   });
 });
 
