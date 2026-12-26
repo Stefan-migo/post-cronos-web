@@ -33,6 +33,11 @@ export interface SubscriberStore {
   markWelcomeSent?(email: string, requestedAt: string, sentAt: string): Promise<void>;
   /** Every subscriber with status `confirmed`, normalized addresses only. */
   listConfirmed(): Promise<{ email: string }[]>;
+  /**
+   * Best-effort read of a single row so the Supabase free project receives
+   * activity and does not pause after a week without signups or sends.
+   */
+  ping?(): Promise<void>;
 }
 
 /** The state the UI must show when no durable store exists. */

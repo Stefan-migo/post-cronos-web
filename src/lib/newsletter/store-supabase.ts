@@ -33,6 +33,7 @@ export function readSupabaseConfiguration(env: NodeJS.ProcessEnv = process.env):
 export interface SupabaseSubscriberStore extends SubscriberStore {
   claim(record: SubscriberRecord): Promise<SubscriberRecord | null>;
   markWelcomeSent(email: string, requestedAt: string, sentAt: string): Promise<void>;
+  ping(): Promise<void>;
 }
 
 export function createSupabaseSubscriberStore(
@@ -46,7 +47,7 @@ export function createSupabaseSubscriberStore(
     "content-type": "application/json",
   };
 
-  async function request(operation: "get" | "put" | "claim" | "mark_welcome" | "list", url: string, init: RequestInit): Promise<Response> {
+  async function request(operation: "get" | "put" | "claim" | "mark_welcome" | "list" | "ping", url: string, init: RequestInit): Promise<Response> {
     let response: Response;
     try {
       response = await fetchImpl(url, { ...init, signal: AbortSignal.timeout(8000) });
@@ -151,6 +152,14 @@ export function createSupabaseSubscriberStore(
         method: "PATCH",
         headers: { ...headers, Prefer: "return=minimal" },
         body: JSON.stringify({ welcome_sent_at: sentAt }),
+      });
+    },
+    async ping() {
+      // Single-row read: activity for the free project, never a write.
+      const query = new URLSearchParams({ select: "email", limit: "1" });
+      await request("ping", `${baseUrl}/rest/v1/newsletter_subscribers?${query}`, {
+        method: "GET",
+        headers,
       });
     },
     async listConfirmed() {

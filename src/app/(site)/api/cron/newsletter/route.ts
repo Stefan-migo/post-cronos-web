@@ -52,11 +52,23 @@ export async function GET(request: Request): Promise<Response> {
     return NextResponse.json({ ok: false, error: "unauthorized" }, { status: 401 });
   }
 
+  const store = readStore();
+  // Keep-alive for the Supabase free project: one single-row read a day. Best
+  // effort on purpose — a sleeping or unreachable database must never stop the
+  // newsletter run below.
+  if (store?.ping) {
+    try {
+      await store.ping();
+    } catch {
+      // Ignored: the ping is not part of the sending contract.
+    }
+  }
+
   let result;
   try {
     result = await runScheduledNewsletters({
       sanity: readSanityConfiguration(),
-      store: readStore(),
+      store,
       email: createEmailProvider(),
       origin: newsletterEmailOrigin(request.url),
       tokenSecret: process.env.NEWSLETTER_TOKEN_SECRET?.trim() || null,

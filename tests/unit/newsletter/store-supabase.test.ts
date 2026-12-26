@@ -30,6 +30,17 @@ describe("Supabase subscriber store", () => {
     expect(await store.get(record.email)).toEqual(record);
   });
 
+  it("pings with a single-row read so the free project does not pause", async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response("[]", { status: 200 }));
+    const store = createSupabaseSubscriberStore({ url, serviceRoleKey: key }, fetcher);
+    await store.ping();
+    const [request, init] = fetcher.mock.calls[0]!;
+    const query = new URL(String(request)).searchParams;
+    expect(query.get("select")).toBe("email");
+    expect(query.get("limit")).toBe("1");
+    expect(init?.method).toBe("GET");
+  });
+
   it("encodes the email in the query", async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response("[]", { status: 200 }));
     await createSupabaseSubscriberStore({ url, serviceRoleKey: key }, fetcher).get("a+b@c.com");
